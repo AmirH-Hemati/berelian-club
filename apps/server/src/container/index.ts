@@ -21,6 +21,7 @@ import { PermissionService } from "../modules/permission/permission.service.js";
 import ContractService from "../modules/contract/contract.service.js";
 import { notificationQueue } from "../infrastructure/queues/notification.queue.js";
 import { createNotificationWorker } from "../infrastructure/queues/notification.worker.js";
+import { SmsTemplateService } from "../modules/sms-templates/sms-template.service.js";
 
 const SmsProvider = new SmsService();
 const otpService = new OtpService(SmsProvider);
@@ -48,6 +49,8 @@ export let dashboardService: DashboardService;
 
 export const followUpService = new FollowUpService();
 export const sessionReportService = new SessionReportService(followUpService);
+
+export const smsTemplateService = new SmsTemplateService();
 
 export const initializeSocketServices = (io: Server) => {
   socketService = new SocketService(io);
