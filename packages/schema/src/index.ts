@@ -5,3 +5,5 @@ export * from "./appointment.schema.js";
 export * from "./file.schema.js";
 export * from "./sessionReport.schema.js";
 export * from "./notification.schema.js";
+export * from "./sms-campaign.schema.js";
+export * from "./sms-template.schema.js";

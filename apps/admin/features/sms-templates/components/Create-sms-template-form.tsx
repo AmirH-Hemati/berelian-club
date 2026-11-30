@@ -1,59 +1,17 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 
-import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Separator,
-} from "@repo/ui";
+import { Badge, Button, Separator, FormField, TextareaFiled } from "@repo/ui";
+import {SmsTemplateFormValues,
+smsTemplateSchema} from "@repo/schema"
 
-import { FormField, TextareaFiled } from "@repo/ui";
-
-import {
-  AlignLeft,
-  Eye,
-  FileText,
-  MessageSquareText,
-  Send,
-  Smartphone,
-  AlertCircle,
-} from "lucide-react";
+import { AlignLeft, FileText, Send } from "lucide-react";
 import { useCreateSmsTemplate } from "../hooks/use-create-sms-template";
 import { useSmsTemplateVariables } from "../hooks/use-sms-template-variables";
-
-// --------------------------------------------------
-// Validation
-// --------------------------------------------------
-
-const smsTemplateSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, "نام قالب را وارد کنید")
-    .max(100, "نام قالب نمی‌تواند بیشتر از ۱۰۰ کاراکتر باشد"),
-
-  description: z
-    .string()
-    .trim()
-    .max(500, "توضیحات نمی‌تواند بیشتر از ۵۰۰ کاراکتر باشد"),
-
-  content: z
-    .string()
-    .trim()
-    .min(1, "متن پیامک را وارد کنید")
-    .max(2000, "متن پیامک نمی‌تواند بیشتر از ۲۰۰۰ کاراکتر باشد"),
-});
-
-type SmsTemplateFormValues = z.infer<typeof smsTemplateSchema>;
+import { SmsTemplatePreview } from "./SmsTemplatePreview";
 
 // --------------------------------------------------
 // Helpers
@@ -74,10 +32,6 @@ function renderPreview(
     (_, variable: string) => sampleVariables[variable] ?? `[${variable}]`,
   );
 }
-
-// --------------------------------------------------
-// Component
-// --------------------------------------------------
 
 export function CreateSmsTemplateForm() {
   const createTemplate = useCreateSmsTemplate();
@@ -151,7 +105,7 @@ export function CreateSmsTemplateForm() {
   const isSubmitting = createTemplate.isPending;
   return (
     <form onSubmit={handleSubmit(handleCreate)} dir="rtl" className="space-y-5">
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,3fr)_1fr]">
         {/* Form fields */}
         <div className="min-w-0 space-y-5">
           <div className="space-y-1">
@@ -318,119 +272,13 @@ export function CreateSmsTemplateForm() {
         </div>
 
         {/* Preview */}
-        <div className="space-y-4 lg:sticky lg:top-0">
-          <Card className="overflow-hidden">
-            <CardHeader className="border-b bg-muted/20 p-4">
-              <div className="flex items-center justify-between">
-                <div className="space-y-1">
-                  <CardTitle className="flex items-center gap-2 text-sm">
-                    <Eye className="size-4 text-primary" />
-                    پیش‌نمایش پیامک
-                  </CardTitle>
 
-                  <CardDescription className="text-xs">
-                    نمایش تقریبی پیام برای گیرنده
-                  </CardDescription>
-                </div>
-
-                <Smartphone className="size-5 text-muted-foreground" />
-              </div>
-            </CardHeader>
-
-            <CardContent className="p-4">
-              <div className="mx-auto max-w-[280px] rounded-[28px] border-[5px] border-muted bg-background p-3 shadow-sm">
-                <div className="mb-4 flex justify-center">
-                  <div className="h-1.5 w-14 rounded-full bg-muted-foreground/30" />
-                </div>
-
-                <div className="mb-4 space-y-1 text-center">
-                  <div className="mx-auto flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
-                    <MessageSquareText className="size-5" />
-                  </div>
-
-                  <p className="text-sm font-semibold">پیامک</p>
-
-                  <p className="text-xs text-muted-foreground">
-                    پیش‌نمایش قالب
-                  </p>
-                </div>
-
-                <div className="min-h-[220px] rounded-2xl bg-muted/40 p-3">
-                  {previewContent.trim() ? (
-                    <div className="max-w-[95%] rounded-2xl rounded-tr-sm bg-primary/10 px-3 py-3 text-sm leading-7">
-                      <p className="whitespace-pre-wrap break-words">
-                        {previewContent}
-                      </p>
-
-                      <p className="mt-2 text-left text-[10px] text-muted-foreground">
-                        اکنون
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="flex min-h-[190px] flex-col items-center justify-center gap-3 text-center">
-                      <MessageSquareText className="size-6 text-muted-foreground" />
-
-                      <p className="text-xs leading-6 text-muted-foreground">
-                        با وارد کردن متن پیامک، پیش‌نمایش آن اینجا نمایش داده
-                        می‌شود.
-                      </p>
-                    </div>
-                  )}
-                </div>
-
-                <div className="mt-3 flex justify-center">
-                  <div className="h-1 w-20 rounded-full bg-muted-foreground/20" />
-                </div>
-              </div>
-
-              {/* Preview details */}
-              <div className="mt-4 space-y-3 rounded-xl border p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs text-muted-foreground">
-                    نام قالب
-                  </span>
-
-                  <span className="max-w-[65%] truncate text-sm font-medium">
-                    {name?.trim() || "بدون نام"}
-                  </span>
-                </div>
-
-                <Separator />
-
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">
-                    تعداد کاراکتر
-                  </span>
-
-                  <span className="text-sm font-medium tabular-nums">
-                    {(content ?? "").length}
-                  </span>
-                </div>
-
-                <Separator />
-
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">
-                    تعداد متغیرها
-                  </span>
-
-                  <span className="text-sm font-medium tabular-nums">
-                    {variables.length}
-                  </span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <div className="flex gap-2 rounded-xl border border-dashed p-3">
-            <AlertCircle className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-
-            <p className="text-xs leading-6 text-muted-foreground">
-              مقادیر متغیرها در پیش‌نمایش نمونه هستند و هنگام ارسال، اطلاعات
-              واقعی کاربر جایگزین آن‌ها می‌شود.
-            </p>
-          </div>
-        </div>
+        <SmsTemplatePreview
+          name={name}
+          content={content ?? ""}
+          variables={variables}
+          previewContent={previewContent}
+        />
       </div>
 
       {/* Footer */}

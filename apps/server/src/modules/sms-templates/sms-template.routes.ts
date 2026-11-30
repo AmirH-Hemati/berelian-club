@@ -1,10 +1,8 @@
+import { validateZod } from "./../../middlewares/validateZod";
 import { Router } from "express";
 import { protectedRoute } from "../../middlewares/auth.middleware.js";
 import { restrictTo } from "../../middlewares/authorization.middleware.js";
-import {
-  createSmsTemplateSchema,
-  getSmsTemplatesQuerySchema,
-} from "./sms-template.validation.js";
+import { smsTemplateSchema } from "@repo/schema";
 import {
   createTemplate,
   deleteTemplate,
@@ -26,10 +24,7 @@ router.get(
 
 router
   .route("/")
-  .post(
-    // validateRequest(createSmsTemplateSchema),
-    createTemplate,
-  )
+  .post(validateZod(smsTemplateSchema), createTemplate)
   .get(
     // validateRequest(getSmsTemplatesQuerySchema, "query"),
     getAllTemplates,

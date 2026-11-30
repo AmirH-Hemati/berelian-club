@@ -1,7 +1,11 @@
 import mongoose from "mongoose";
 
 export type UserRole = "admin" | "investor" | "reception" | "consultant";
-
+export interface UserContractVirtual {
+  _id: mongoose.Types.ObjectId;
+  startDate: Date;
+  endDate: Date;
+}
 export interface UserDocument extends mongoose.Document {
   firstName: string;
   lastName: string;
@@ -14,6 +18,7 @@ export interface UserDocument extends mongoose.Document {
   birthDay: number;
   role: UserRole;
   permissions: mongoose.Types.ObjectId[] | [];
+  contract?: UserContractVirtual | null;
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;

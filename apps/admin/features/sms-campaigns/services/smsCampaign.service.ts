@@ -1,0 +1,8 @@
+import { axiosInstance } from "@repo/auth";
+import { CreateSmsCampaignInput } from "@repo/schema";
+
+export async function createSmsCampaign(payload: CreateSmsCampaignInput) {
+  const response = await axiosInstance.post("/sms-campaigns", payload);
+
+  return response.data.data;
+}

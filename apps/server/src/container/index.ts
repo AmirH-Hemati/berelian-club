@@ -19,11 +19,13 @@ import { OtpService } from "../modules/verification/verification.service.js";
 import { SmsService } from "../services/sms/sms.service.js";
 import { PermissionService } from "../modules/permission/permission.service.js";
 import ContractService from "../modules/contract/contract.service.js";
-import { notificationQueue } from "../infrastructure/queues/notification.queue.js";
 import { createNotificationWorker } from "../infrastructure/queues/notification.worker.js";
 import { SmsTemplateService } from "../modules/sms-templates/sms-template.service.js";
+import { SmsCampaignService } from "../modules/sms-campaigns/sms-campaign.service.js";
+import { smsQueue } from "../infrastructure/sms/sms.queue.js";
+import { createSmsWorker } from "../infrastructure/sms/sms.worker.js";
 
-const SmsProvider = new SmsService();
+export const SmsProvider = new SmsService();
 const otpService = new OtpService(SmsProvider);
 
 export const tokenService = new TokenService();
@@ -52,6 +54,7 @@ export const sessionReportService = new SessionReportService(followUpService);
 
 export const smsTemplateService = new SmsTemplateService();
 
+export const smsCampaignService = new SmsCampaignService(userService, smsQueue);
 export const initializeSocketServices = (io: Server) => {
   socketService = new SocketService(io);
 
@@ -88,4 +91,6 @@ export const initializeSocketServices = (io: Server) => {
   const notificationWorker = createNotificationWorker({
     notificationService,
   });
+
+  const smsWorker = createSmsWorker();
 };

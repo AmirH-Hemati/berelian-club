@@ -22,6 +22,7 @@ import messagesRoutes from "./modules/message/message.route.js";
 import permissionRoutes from "./modules/permission/permission.routes.js";
 import contractRoutes from "./modules/contract/contract.routes.js";
 import smsTemplateRoutes from "./modules/sms-templates/sms-template.routes.js";
+import smsCampaignRouter from "./modules/sms-campaigns/sms-campaign.routes.js";
 
 const app = express();
 
@@ -43,13 +44,14 @@ app.use(express.static(path.join(process.cwd(), "/public")));
 app.use(express.json());
 
 app.use(cookiePraser());
-app.use(morgan("dev"));
+// app.use(morgan("dev"));
 
 app.use("/api", generalLimiter);
 
 app.use("/api/v1/dashboard", dashboardRoutes);
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/sms-templates", smsTemplateRoutes);
+app.use("/api/v1/sms-campaigns", smsCampaignRouter);
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/permissions", permissionRoutes);
 app.use("/api/v1/contracts", contractRoutes);

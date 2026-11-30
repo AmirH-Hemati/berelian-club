@@ -11,3 +11,9 @@ export async function getVariables() {
 
   return response.data.data;
 }
+
+export async function getAllTemplates() {
+  const response = await axiosInstance.get("/sms-templates");
+
+  return response.data.data;
+}
