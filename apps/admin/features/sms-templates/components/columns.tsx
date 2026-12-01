@@ -30,7 +30,7 @@ function TemplateNameCell({ template }: { template: SmsTemplate }) {
         <MessageSquareText className="size-5" />
       </div>
 
-      <div>
+      <div className="flex-1">
         <p className="truncate text-200 font-semibold text-foreground">
           {template.name || "بدون نام"}
         </p>

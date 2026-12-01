@@ -22,11 +22,19 @@ export type SmsRecipientRole = z.infer<typeof smsRecipientRoleSchema>;
 
 export type SmsCampaign = {
   _id: string;
-  templateId: string;
-  recipientRole: SmsRecipientRole;
-  status: "pending" | "processing" | "completed" | "failed";
+  template: string;
+  templateSnapshot: {
+    name: string;
+    content: string;
+    variables: string[];
+  };
+  recipientRole: "all" | "investor" | "admin" | "consultant" | "reception";
+  createdBy: string;
   totalRecipients: number;
+  queuedCount: number;
   sentCount: number;
   failedCount: number;
+  status: "queued" | "processing" | "completed" | "failed";
   createdAt: string;
+  updatedAt: string;
 };

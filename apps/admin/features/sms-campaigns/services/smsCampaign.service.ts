@@ -6,3 +6,9 @@ export async function createSmsCampaign(payload: CreateSmsCampaignInput) {
 
   return response.data.data;
 }
+
+export async function getSmsCampaigns() {
+  const response = await axiosInstance.get("/sms-campaigns");
+
+  return response.data.data;
+}
