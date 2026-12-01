@@ -1,9 +1,20 @@
-export interface SmsJobData {
-  campaignId: string;
-  recipientId: string;
-  localId: string;
-}
-
+export type SmsJobData =
+  | {
+      source: "campaign";
+      campaignId: string;
+      recipientId: string;
+      localId: string;
+    }
+  | {
+      source: "reminder";
+      reminderType: "birthday" | "contract_start" | "contract_expiry";
+      recipientId: string;
+      templateSnapshot: {
+        content: string;
+      };
+      deduplicationKey: string;
+      localId: string;
+    };
 export interface KavenegarSendParams {
   receptor: string;
   message: string;

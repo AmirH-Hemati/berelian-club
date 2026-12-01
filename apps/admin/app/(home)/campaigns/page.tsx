@@ -7,6 +7,7 @@ import { MessageSquareText } from "lucide-react";
 import { CreateSmsCampaignDialog } from "@/features/sms-campaigns/components/CreateSmsCampaignDialog";
 import { useSmsTemplates } from "@/features/sms-templates/hooks/useSmsTemplates";
 import { useCreateSmsCampaign } from "@/features/sms-campaigns/hooks/useCreateSmsCampaign";
+import BirthdaySmsTemplateSetting from "@/features/reminders/components/BirthdaySmsTemplateSetting";
 
 export default function SmsCampaignPage() {
   const [open, setOpen] = useState(false);
@@ -20,7 +21,6 @@ export default function SmsCampaignPage() {
   } = useSmsTemplates();
 
   const isPending = false;
-
 
   if (isLoadingTemplates) {
     return <Spinner />;
@@ -38,9 +38,10 @@ export default function SmsCampaignPage() {
           onOpenChange={setOpen}
           templates={templates}
           isLoadingTemplates={isLoadingTemplates}
-          isPending={isPending}
         />
       </Dialog>
+
+      <BirthdaySmsTemplateSetting />
     </>
   );
 }

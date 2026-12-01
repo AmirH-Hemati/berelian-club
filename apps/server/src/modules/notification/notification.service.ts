@@ -52,7 +52,7 @@ export class NotificationService {
     });
 
     if (jobs.length === 0) return [];
-
+    console.log(jobs)
     return notificationQueue.addBulk(jobs);
   }
 

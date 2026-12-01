@@ -23,6 +23,7 @@ import permissionRoutes from "./modules/permission/permission.routes.js";
 import contractRoutes from "./modules/contract/contract.routes.js";
 import smsTemplateRoutes from "./modules/sms-templates/sms-template.routes.js";
 import smsCampaignRouter from "./modules/sms-campaigns/sms-campaign.routes.js";
+import reminderTemplateSettingRoutes from "./modules/ReminderTemplateSetting/reminder-template-setting.routes.js";
 
 const app = express();
 
@@ -64,6 +65,8 @@ app.use("/api/v1/sessionReports", sessionReportRoutes);
 app.use("/api/v1/followUps", followUpsRoutes);
 app.use("/api/v1/conversations", conversationsRoutes);
 app.use("/api/v1/messages", messagesRoutes);
+
+app.use("/api/v1/reminder-template-settings", reminderTemplateSettingRoutes);
 
 app.use((req, res, next) => {
   next(new AppError(`مسیر ${req.originalUrl} پیدا نشد`, 404));

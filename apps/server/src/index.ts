@@ -29,10 +29,10 @@ mongoose
 
 await seedPermissions();
 const io = createSocketServer(server);
-initializeSocketServices(io);
 
 const port = process.env.PORT || 5000;
-server.listen(port, () => {
+server.listen(port, async () => {
   console.log(`server listen on port ${port}`);
-  ReminderEngine.start();
+  await initializeSocketServices(io);
+  // ReminderEngine.start();
 });

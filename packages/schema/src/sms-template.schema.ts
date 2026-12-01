@@ -10,6 +10,7 @@ export const smsTemplateSchema = z.object({
   description: z
     .string()
     .trim()
+    .min(1, "توضیحات قالب را وارد کنید")
     .max(500, "توضیحات نمی‌تواند بیشتر از ۵۰۰ کاراکتر باشد"),
 
   content: z

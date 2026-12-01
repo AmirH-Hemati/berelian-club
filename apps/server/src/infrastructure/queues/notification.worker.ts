@@ -1,6 +1,5 @@
 import { Worker } from "bullmq";
 
-import type { NotificationService } from "../../modules/notification/notification.service.js";
 
 import type {
   SendNotificationJobData,
@@ -8,6 +7,7 @@ import type {
 } from "./notification.types.js";
 
 import { redisQueueConnection } from "./redis-queue.connection.js";
+import type { NotificationService } from "../../modules/notification/notification.service.js";
 
 type Dependencies = {
   notificationService: NotificationService;

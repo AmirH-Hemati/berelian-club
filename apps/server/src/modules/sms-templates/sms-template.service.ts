@@ -6,6 +6,7 @@ import type {
 import { AppError } from "../../utils/AppError.js";
 import SmsTemplateModel from "./sms-template.model.js";
 import { ApiFeatures } from "../../utils/ApiFeatures.js";
+import UserModel from "../../models/user.model.js";
 
 function extractTemplateVariables(content: string): string[] {
   const matches = content.matchAll(/{{\s*([a-zA-Z][a-zA-Z0-9_]*)\s*}}/g);
@@ -141,5 +142,39 @@ export class SmsTemplateService {
     await template.save();
 
     return template;
+  }
+
+  async getUserVariables(userId: string) {
+    const user = await UserModel.findById(userId).populate("contract").lean();
+
+    if (!user) {
+      throw new Error(`User ${userId} not found`);
+    }
+
+    if (!user.isActive) {
+      throw new Error(`Recipient ${userId} is inactive`);
+    }
+
+    if (!user.phoneNumber) {
+      throw new Error(`Recipient ${userId} has no phone number`);
+    }
+
+    const contract = user.contract;
+
+    return {
+      firstName: user.firstName ?? "",
+      lastName: user.lastName ?? "",
+      fullName: `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim(),
+      phoneNumber: user.phoneNumber ?? "",
+      birthDate: user.birthDate
+        ? new Date(user.birthDate).toLocaleDateString("fa-IR")
+        : "",
+      contractStartDate: contract?.startDate
+        ? new Date(contract.startDate).toLocaleDateString("fa-IR")
+        : "",
+      contractEndDate: contract?.endDate
+        ? new Date(contract.endDate).toLocaleDateString("fa-IR")
+        : "",
+    };
   }
 }

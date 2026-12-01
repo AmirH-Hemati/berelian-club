@@ -19,11 +19,13 @@ import { OtpService } from "../modules/verification/verification.service.js";
 import { SmsService } from "../services/sms/sms.service.js";
 import { PermissionService } from "../modules/permission/permission.service.js";
 import ContractService from "../modules/contract/contract.service.js";
-import { createNotificationWorker } from "../infrastructure/queues/notification.worker.js";
 import { SmsTemplateService } from "../modules/sms-templates/sms-template.service.js";
 import { SmsCampaignService } from "../modules/sms-campaigns/sms-campaign.service.js";
 import { smsQueue } from "../infrastructure/sms/sms.queue.js";
-import { createSmsWorker } from "../infrastructure/sms/sms.worker.js";
+import { createNotificationWorker } from "../infrastructure/queues/notification.worker.js";
+import { registerReminderScheduler } from "../infrastructure/reminder/reminder.scheduler.js";
+
+import "../infrastructure/reminder/reminder.worker.js";
 
 export const SmsProvider = new SmsService();
 const otpService = new OtpService(SmsProvider);
@@ -55,7 +57,8 @@ export const sessionReportService = new SessionReportService(followUpService);
 export const smsTemplateService = new SmsTemplateService();
 
 export const smsCampaignService = new SmsCampaignService(userService, smsQueue);
-export const initializeSocketServices = (io: Server) => {
+
+export const initializeSocketServices = async (io: Server) => {
   socketService = new SocketService(io);
 
   notificationService = new NotificationService(socketService);
@@ -88,9 +91,9 @@ export const initializeSocketServices = (io: Server) => {
 
   setupSocketGateway(io, socketService);
 
-  const notificationWorker = createNotificationWorker({
+  createNotificationWorker({
     notificationService,
   });
 
-  const smsWorker = createSmsWorker();
+  await registerReminderScheduler();
 };
