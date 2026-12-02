@@ -23,6 +23,7 @@ import { SmsTemplateService } from "../modules/sms-templates/sms-template.servic
 import { SmsCampaignService } from "../modules/sms-campaigns/sms-campaign.service.js";
 import { smsQueue } from "../infrastructure/sms/sms.queue.js";
 import { createNotificationWorker } from "../infrastructure/queues/notification.worker.js";
+import { createSmsWorker } from "../infrastructure/sms/sms.worker.js";
 import { registerReminderScheduler } from "../infrastructure/reminder/reminder.scheduler.js";
 
 import "../infrastructure/reminder/reminder.worker.js";
@@ -94,6 +95,8 @@ export const initializeSocketServices = async (io: Server) => {
   createNotificationWorker({
     notificationService,
   });
+
+  createSmsWorker();
 
   await registerReminderScheduler();
 };

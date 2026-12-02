@@ -45,6 +45,8 @@ export class UserService {
       permissions: permissionIds,
     });
 
+    console.log(userData);
+
     if (user.role === "investor" && contract) {
       await this.contractService.createContract({
         ...contract,

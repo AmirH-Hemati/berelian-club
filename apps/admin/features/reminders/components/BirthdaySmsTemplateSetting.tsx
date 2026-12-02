@@ -1,3 +1,4 @@
+"use client";
 import { useMemo, useState } from "react";
 import {
   Check,
@@ -43,9 +44,6 @@ function getTemplateId(
   if (typeof template === "string") return template;
   return template._id;
 }
-
-
-
 
 /* -------------------------------------------------------------------------- */
 /*                              Template Row Card                             */
@@ -271,7 +269,7 @@ export default function BirthdaySmsTemplateSetting() {
   /* ------------------------------- Render ------------------------------ */
   return (
     <div dir="rtl" className="space-y-6">
-      <PageHeader saved={!!savedTemplateId} />
+      {/* <PageHeader saved={!!savedTemplateId} /> */}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
         {/* ستون لیست */}

@@ -17,3 +17,11 @@ export async function getAllTemplates() {
 
   return response.data.data;
 }
+
+
+
+export async function deleteSmsTemplate(id: string) {
+  const response = await axiosInstance.delete(`/sms-templates/${id}`);
+
+  return response.data.data;
+}

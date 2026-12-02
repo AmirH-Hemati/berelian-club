@@ -1,80 +1,118 @@
+import { redisQueueConnection } from "../../infrastructure/queues/redis-queue.connection.js";
 import { smsQueue } from "../../infrastructure/sms/sms.queue.js";
 import UserModel from "../../models/user.model.js";
 import ReminderTemplateSettingModel from "../../modules/ReminderTemplateSetting/reminder-template-setting.model.js";
+import type { SmsTemplateDocument } from "../../modules/sms-templates/sms-template.types.js";
+
+// infrastructure/sms/clear-sms-queue.ts
+import { Queue } from "bullmq";
+
+export async function clearSmsQueueOnDev() {
+  if (process.env.NODE_ENV === "production") return;
+
+  const smsQueue = new Queue("sms", { connection: redisQueueConnection });
+
+  try {
+    const schedulers = await smsQueue.getJobSchedulers();
+    for (const s of schedulers) await smsQueue.removeJobScheduler(s.key);
+
+    await smsQueue.obliterate({ force: true });
+    console.log("🧹 smsQueue cleared (dev mode)");
+  } finally {
+    await smsQueue.close();
+  }
+}
+
+function getTehranDateParts(date) {
+  const dateKey = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Tehran",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+
+  const [year, month, day] = dateKey.split("-").map(Number);
+  return { dateKey, year, month, day };
+}
+
+function isLeapYear(y) {
+  return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+}
 
 class BirthdayReminder {
-  async run(today: Date) {
-    today.setHours(0, 0, 0, 0);
+  async run(input) {
+    const { dateKey, year, month, day } = getTehranDateParts(input);
 
-    const month = today.getMonth() + 1;
-    const day = today.getDate();
+    const isLastDayOfFebNonLeap =
+      month === 2 && day === 28 && !isLeapYear(year);
 
-    const dateKey = [
-      today.getFullYear(),
-      String(month).padStart(2, "0"),
-      String(day).padStart(2, "0"),
-    ].join("-");
+    const birthdayQuery = isLastDayOfFebNonLeap
+      ? {
+          $or: [
+            { birthMonth: 2, birthDay: 28 },
+            { birthMonth: 2, birthDay: 29 },
+          ],
+          isActive: true,
+        }
+      : { birthMonth: month, birthDay: day, isActive: true };
 
-    // 1. پیدا کردن کاربران متولد امروز
-    const users = await UserModel.find({
-      birthMonth: month,
-      birthDay: day,
-      isActive: true,
-    })
-      .select("_id")
-      .lean();
+    const users = await UserModel.find(birthdayQuery).select("_id").lean();
 
     if (!users.length) {
-      console.log("No birthday users found");
-      return;
+      console.log(`[Birthday] No users found for ${dateKey}`);
+      return { queued: 0, reason: "no-users" };
     }
 
-    // 2. دریافت تنظیمات Reminder تولد و تمپلت انتخاب‌شده
     const reminderSetting = await ReminderTemplateSettingModel.findOne({
       reminderType: "birthday",
       isActive: true,
-    }).populate("smsTemplate");
+    }).populate<{ smsTemplate: SmsTemplateDocument }>(
+      "smsTemplate",
+      "content _id isActive",
+    );
 
-    if (!reminderSetting || !reminderSetting.smsTemplate) {
-      console.log("Birthday SMS template is not configured");
-      return;
+    const smsTemplate = reminderSetting?.smsTemplate;
+
+    if (!smsTemplate || !smsTemplate.isActive) {
+      console.log(`[Birthday] Template not configured/inactive (${dateKey})`);
+      return { queued: 0, reason: "no-template" };
     }
 
-    // 3. محتوای تمپلت
-    const templateContent = reminderSetting.smsTemplate.content;
-
-    if (!templateContent) {
-      throw new Error("Birthday SMS template content is empty");
+    if (!smsTemplate.content) {
+      const err = new Error("Birthday SMS template content is empty");
+      err.code = "INVALID_TEMPLATE";
+      throw err;
     }
 
-    // 4. ساخت SMS Jobs
+    const templateSnapshot = {
+      templateId: smsTemplate._id.toString(),
+      content: smsTemplate.content,
+    };
+
     const jobs = users.map((user) => {
       const userId = user._id.toString();
-
       const deduplicationKey = `birthday-sms-${dateKey}-${userId}`;
 
       return {
-        name: "send-sms" as const,
+        name: "send-sms",
         data: {
           source: "reminder" as const,
           reminderType: "birthday" as const,
           recipientId: userId,
-          templateSnapshot: {
-            content: templateContent,
-          },
+          templateSnapshot,
           deduplicationKey,
           localId: deduplicationKey,
         },
-        opts: {
-          jobId: deduplicationKey,
-        },
+        opts: { jobId: deduplicationKey },
       };
     });
-
-    // 5. اضافه کردن Jobها به صف پیامک
     await smsQueue.addBulk(jobs);
 
-    console.log(`Birthday SMS jobs queued: ${jobs.length}`);
+    console.log(
+      `[Birthday] Queued ${jobs.length} SMS jobs for ${dateKey} (template ${templateSnapshot.templateId})`,
+    );
+
+    return { queued: jobs.length };
   }
 }
 

@@ -64,16 +64,11 @@ export function CreateUserForm({ user, onCloseDialog }: Props) {
     defaultValues: isEditSession
       ? {
           ...user,
-          birthDate: user?.birthDate ? new Date(user.birthDate) : undefined,
+          birthDate: user?.birthDate || "",
 
           contract: {
-            startDate: user?.contract?.startDate
-              ? new Date(user.contract.startDate)
-              : undefined,
-
-            endDate: user?.contract?.endDate
-              ? new Date(user.contract.endDate)
-              : undefined,
+            startDate: user?.contract?.startDate || "",
+            endDate: user?.contract?.endDate || "",
           },
 
           role: user?.role || "investor",
@@ -85,12 +80,13 @@ export function CreateUserForm({ user, onCloseDialog }: Props) {
           phoneNumber: "",
           nationalCode: "",
           email: "",
-          birthDate: new Date(),
+          // رشته خالی، نه Date
+          birthDate: "",
           role: "investor",
           permissions: [],
           contract: {
-            startDate: new Date(),
-            endDate: new Date(),
+            startDate: "",
+            endDate: "",
           },
         },
   });
@@ -178,6 +174,7 @@ export function CreateUserForm({ user, onCloseDialog }: Props) {
 
         if (hasDuplicate) return;
 
+        console.log(form.formState.errors);
         // for submit admin
         if (!needsPermissions && !isInvestor) {
           await form.handleSubmit(handleSubmit)();

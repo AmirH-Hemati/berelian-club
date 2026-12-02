@@ -1,45 +1,129 @@
-import { notificationService } from "../../container/index.js";
-import UserModel from "../../models/user.model.js";
+import { smsQueue } from "../../infrastructure/sms/sms.queue.js";
+import ReminderTemplateSettingModel from "../../modules/ReminderTemplateSetting/reminder-template-setting.model.js";
+import type { SmsTemplateDocument } from "../../modules/sms-templates/sms-template.types.js";
+import type { UserDocument } from "../../models/user.model.js";
+import { ContractModel } from "../../models/contract.model.js";
+
+const REMINDER_TYPE = "contract_expiry" as const;
+const WARNING_DAYS = 2;
+
+function getTehranDateParts(date: Date) {
+  const dateKey = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Tehran",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+
+  const [year, month, day] = dateKey.split("-").map(Number);
+  return { dateKey, year, month, day };
+}
+
+function getTehranDayRange(input: Date) {
+  // بازه‌ی یک روز کامل به وقت تهران (برای query روی endDate)
+  const dateKey = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Tehran",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(input);
+
+  // نیمه‌شب تهران = 20:30 روز قبل UTC (تهران +3:30)
+  const start = new Date(`${dateKey}T00:00:00.000+03:30`);
+  const end = new Date(`${dateKey}T23:59:59.999+03:30`);
+
+  return { start, end, dateKey };
+}
 
 class ContractExpiryReminder {
-  async run(today: Date) {
-    today.setHours(0, 0, 0, 0);
+  async run(input: Date) {
+    // 1. محاسبه روز هدف (۲ روز بعد) به وقت تهران
+    const targetDate = new Date(input);
+    targetDate.setDate(targetDate.getDate() + WARNING_DAYS);
 
-    const targetDayStart = new Date(today);
-    targetDayStart.setDate(today.getDate() + 2);
+    const {
+      start: targetStart,
+      end: targetEnd,
+      dateKey,
+    } = getTehranDayRange(targetDate);
 
-    const targetDayEnd = new Date(targetDayStart);
-    targetDayEnd.setHours(23, 59, 59, 999);
-    const dateKey = today.toISOString().split("T")[0];
-
-    const users = await UserModel.find({
-      isActive: true,
-      contractEndDate: {
-        $gte: targetDayStart,
-        $lte: targetDayEnd,
-      },
+    const contracts = await ContractModel.find({
+      status: "active",
+      endDate: { $gte: targetStart, $lte: targetEnd },
     })
-      .select("_id firstName lastName contractEndDate")
+      .populate<{ user: UserDocument }>("user", "firstName lastName isActive")
+      .select("_id user endDate")
       .lean();
 
-    if (!users.length) return;
+    if (!contracts.length) {
+      console.log(`[ContractExpiry] No contracts expiring on ${dateKey}`);
+      return { queued: 0, reason: "no-contracts" };
+    }
 
-    const notifications = users.map((user) => ({
-      userId: user._id.toString(),
+    // فیلتر کاربران فعال
+    const validContracts = contracts.filter((c) => c.user?.isActive);
 
-      title: "⏳ یادآوری پایان قرارداد",
+    if (!validContracts.length) {
+      console.log(`[ContractExpiry] No active users for ${dateKey}`);
+      return { queued: 0, reason: "no-active-users" };
+    }
 
-      message: `سلام ${user.firstName} ${user.lastName}،
-قرارداد شما در تاریخ ${new Date(user.contractEndDate).toLocaleDateString(
-        "fa-IR",
-      )} به پایان می‌رسد.
-لطفاً برای تمدید قرارداد اقدام نمایید.`,
+    // 3. تنظیمات + قالب
+    const reminderSetting = await ReminderTemplateSettingModel.findOne({
+      reminderType: REMINDER_TYPE,
+      isActive: true,
+    }).populate<{ smsTemplate: SmsTemplateDocument }>(
+      "smsTemplate",
+      "content _id isActive",
+    );
 
-      type: "contract_expiry" as const,
-      deduplicationKey: `${user._id}-contract_expiry-${dateKey}`,
-    }));
+    const smsTemplate = reminderSetting?.smsTemplate;
 
-    await notificationService.sendMany(notifications);
+    if (!smsTemplate || !smsTemplate.isActive) {
+      console.log(
+        `[ContractExpiry] Template not configured/inactive (${dateKey})`,
+      );
+      return { queued: 0, reason: "no-template" };
+    }
+
+    if (!smsTemplate.content) {
+      const err = new Error("Contract expiry SMS template content is empty");
+      err.code = "INVALID_TEMPLATE";
+      throw err;
+    }
+
+    const templateSnapshot = {
+      templateId: smsTemplate._id.toString(),
+      content: smsTemplate.content,
+    };
+
+    // 4. ساخت jobs
+    const jobs = validContracts.map((contract) => {
+      const userId = contract.user._id.toString();
+      const deduplicationKey = `contract-expiry-sms-${dateKey}-${userId}`;
+
+      return {
+        name: "send-sms",
+        data: {
+          source: "reminder" as const,
+          reminderType: REMINDER_TYPE,
+          recipientId: userId,
+          templateSnapshot,
+          deduplicationKey,
+          localId: deduplicationKey,
+        },
+        opts: { jobId: deduplicationKey },
+      };
+    });
+
+    // 5. enqueue
+    await smsQueue.addBulk(jobs);
+
+    console.log(
+      `[ContractExpiry] Queued ${jobs.length} SMS jobs for ${dateKey}`,
+    );
+
+    return { queued: jobs.length };
   }
 }
 

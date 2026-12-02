@@ -12,3 +12,8 @@ export async function getSmsCampaigns() {
 
   return response.data.data;
 }
+export async function deleteSmsCampaigns(id: string) {
+  const response = await axiosInstance.delete(`/sms-campaigns/${id}`);
+
+  return response.data.data;
+}

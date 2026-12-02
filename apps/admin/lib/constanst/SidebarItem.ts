@@ -5,6 +5,8 @@ import {
   FolderOpen,
   LayoutDashboard,
   Users,
+  MessageSquareText,
+  Megaphone,
 } from "lucide-react";
 
 export const sidebarData = [
@@ -37,5 +39,15 @@ export const sidebarData = [
     label: "پیگیری گزارشات",
     icon: ClipboardCheck,
     href: "/followUps",
+  },
+  {
+    label: "قالب‌های پیامکی",
+    icon: MessageSquareText,
+    href: "/smsTemplates",
+  },
+  {
+    label: "کمپین‌های پیامکی",
+    icon: Megaphone,
+    href: "/smsCampaigns",
   },
 ];

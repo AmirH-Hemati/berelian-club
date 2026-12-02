@@ -10,6 +10,7 @@ export type SmsJobData =
       reminderType: "birthday" | "contract_start" | "contract_expiry";
       recipientId: string;
       templateSnapshot: {
+        templateId: string;
         content: string;
       };
       deduplicationKey: string;

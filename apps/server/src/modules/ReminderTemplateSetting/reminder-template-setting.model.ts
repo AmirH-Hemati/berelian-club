@@ -1,9 +1,10 @@
 import mongoose, { Schema, Types } from "mongoose";
 import type { ReminderType } from "./reminder-template-setting.types.js";
+import type { SmsTemplateDocument } from "../sms-templates/sms-template.types.js";
 
 export interface ReminderTemplateSettingDocument extends mongoose.Document {
   reminderType: ReminderType;
-  smsTemplate: Types.ObjectId;
+  smsTemplate: Types.ObjectId | SmsTemplateDocument;
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;

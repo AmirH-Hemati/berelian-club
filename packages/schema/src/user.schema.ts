@@ -1,8 +1,14 @@
 import { z } from "zod";
 
+const dateStringSchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "فرمت تاریخ باید YYYY-MM-DD باشد")
+  .refine((val) => !isNaN(Date.parse(val)), {
+    message: "تاریخ معتبر نیست",
+  });
+
 export const createUserSchema = z
   .object({
-    // Identity
     firstName: z
       .string()
       .nonempty("نام کاربر نمی‌تواند خالی باشد")
@@ -25,44 +31,59 @@ export const createUserSchema = z
 
     email: z.email("ایمیل معتبر نیست").nonempty("ایمیل نمی‌تواند خالی باشد"),
 
-    birthDate: z.date("تاریخ تولد نمی‌تواند خالی باشد"),
+    birthDate: dateStringSchema,
 
-    // Role
     role: z.enum(["admin", "investor", "reception", "consultant"]),
 
-    // Permissions
-    permissions: z.array(z.string()).optional().default([]),
-    // Contract
+    permissions: z.array(z.string()).optional(),
+
     contract: z
       .object({
-        startDate: z.date().optional(),
-        endDate: z.date().optional(),
+        startDate: z.string().optional(),
+        endDate: z.string().optional(),
       })
       .optional(),
   })
   .superRefine((data, ctx) => {
     if (data.role !== "investor") return;
 
-    if (!data.contract?.startDate) {
+    const startDate = data.contract?.startDate;
+    const endDate = data.contract?.endDate;
+
+    if (!startDate) {
       ctx.addIssue({
         code: "custom",
         path: ["contract", "startDate"],
         message: "تاریخ شروع قرارداد الزامی است",
       });
+    } else if (!dateStringSchema.safeParse(startDate).success) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["contract", "startDate"],
+        message: "فرمت تاریخ باید YYYY-MM-DD باشد",
+      });
     }
 
-    if (!data.contract?.endDate) {
+    if (!endDate) {
       ctx.addIssue({
         code: "custom",
         path: ["contract", "endDate"],
         message: "تاریخ پایان قرارداد الزامی است",
       });
+    } else if (!dateStringSchema.safeParse(endDate).success) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["contract", "endDate"],
+        message: "فرمت تاریخ باید YYYY-MM-DD باشد",
+      });
     }
 
     if (
-      data.contract?.startDate &&
-      data.contract?.endDate &&
-      data.contract.endDate <= data.contract.startDate
+      startDate &&
+      endDate &&
+      dateStringSchema.safeParse(startDate).success &&
+      dateStringSchema.safeParse(endDate).success &&
+      endDate <= startDate
     ) {
       ctx.addIssue({
         code: "custom",
@@ -74,7 +95,7 @@ export const createUserSchema = z
   .superRefine((data, ctx) => {
     if (
       (data.role === "reception" || data.role === "consultant") &&
-      data.permissions.length === 0
+      data?.permissions?.length === 0
     ) {
       ctx.addIssue({
         code: "custom",

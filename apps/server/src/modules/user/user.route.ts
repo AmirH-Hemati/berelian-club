@@ -36,7 +36,7 @@ router
   .get(restrictTo("admin", "consultant", "reception"), getUsers)
   .post(
     restrictTo("admin"),
-    convertDateFields(["birthDate", "contract.startDate", "contract.endDate"]),
+    // convertDateFields(["birthDate", "contract.startDate", "contract.endDate"]),
     validateZod(createUserSchema),
     createUser,
   );
