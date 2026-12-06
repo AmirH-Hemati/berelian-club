@@ -62,12 +62,13 @@ export class UserService {
       );
     }
 
-    const normalizedBank = bank
-      ? {
-          ...bank,
-          cardNumber: bank.cardNumber.replace(/\D/g, ""),
-        }
-      : undefined;
+    const normalizedBank =
+      bank && Object.keys(bank).length > 0
+        ? {
+            ...bank,
+            cardNumber: bank.cardNumber?.replace(/\D/g, "") ?? "",
+          }
+        : undefined;
 
     const session = await mongoose.startSession();
 
@@ -117,12 +118,13 @@ export class UserService {
   async updateUser(userId: string, data: UpdateUserInput) {
     const { bank, contract, permissions, ...userData } = data;
 
-    const normalizedBank = bank
-      ? {
-          ...bank,
-          cardNumber: bank.cardNumber.replace(/\D/g, ""),
-        }
-      : undefined;
+    const normalizedBank =
+      bank && Object.keys(bank).length > 0
+        ? {
+            ...bank,
+            cardNumber: bank.cardNumber?.replace(/\D/g, "") ?? "",
+          }
+        : undefined;
 
     const session = await mongoose.startSession();
 
