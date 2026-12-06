@@ -2,6 +2,7 @@ import type { ClientSession } from "mongoose";
 import { ConversationModel } from "../../models/conversation.model.js";
 
 import { AppError } from "../../utils/AppError.js";
+import type mongoose from "mongoose";
 
 export class ConversationService {
   async findById(conversationId: string) {
@@ -60,38 +61,24 @@ export class ConversationService {
     return conversation;
   }
 
-  async createOrActivateForRequest(
+  async createForRequest(
     requestId: string,
     userId: string,
     receptionId: string,
+    session: mongoose.ClientSession,
   ) {
-    let conversation = await ConversationModel.findOne({
-      request: requestId,
-    });
-
-    if (!conversation) {
-      conversation = await ConversationModel.create({
-        participants: [userId, receptionId],
-        request: requestId,
-        isActive: true,
-      });
-    } else {
-      conversation.isActive = true;
-      conversation.closedAt = null;
-
-      await ConversationModel.updateOne(
-        { _id: conversation._id },
+    const conversation = await ConversationModel.create(
+      [
         {
-          $addToSet: {
-            participants: receptionId,
-          },
+          participants: [userId, receptionId],
+          request: requestId,
+          isActive: true,
         },
-      );
+      ],
+      { session },
+    );
 
-      await conversation.save();
-    }
-
-    return conversation;
+    return conversation[0];
   }
 
   async closeConversation(
@@ -141,7 +128,7 @@ export class ConversationService {
         lastMessage: messageId,
       },
       {
-        new: true,
+        returnDocument: "after",
       },
     );
   }

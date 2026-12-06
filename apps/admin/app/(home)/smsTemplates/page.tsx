@@ -4,7 +4,7 @@ import PageSpinner from "@/components/PageSpinner";
 import { MessageSquareText } from "lucide-react";
 import { Suspense } from "react";
 import SmsTemplatesTable from "@/features/sms-templates/components/SmsTemplatesTable";
-import { CreateSmsTemplateForm } from "@/features/sms-templates/components/CreateSmsTemplateForm";
+import { CreateSmsTemplateDialog } from "@/features/sms-templates/components/CreateSmsTemplateDialog";
 
 export default function SmsTemplatesPage() {
   return (
@@ -24,7 +24,7 @@ export default function SmsTemplatesPage() {
             </p>
           </div>
         </div>
-        <CreateSmsTemplateForm />
+        <CreateSmsTemplateDialog />
       </div>
 
       {/* Templates Table */}

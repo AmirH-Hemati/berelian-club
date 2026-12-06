@@ -3,6 +3,8 @@ import CatchError from "../../utils/catchAsync.js";
 import type { UserDocument } from "../../models/user.model.js";
 import { smsTemplateService } from "../../container/index.js";
 import { smsTemplateVariables } from "./sms-template.variables.js";
+import mongoose from "mongoose";
+import { AppError } from "../../utils/AppError.js";
 
 export const createTemplate = CatchError(
   async (req: Request, res: Response) => {
@@ -72,15 +74,31 @@ export const updateTemplate = CatchError(
     });
   },
 );
+export const toggleSmsTemplateActive = CatchError(async (req, res) => {
+  const adminId = (req.user as UserDocument)._id.toString();
+  const templateId = req.params.id as string;
+
+  if (!mongoose.Types.ObjectId.isValid(templateId)) {
+    throw new AppError("شناسه قالب پیامکی معتبر نیست", 400);
+  }
+
+  const template = await smsTemplateService.toggleSmsTemplateActive(
+    templateId,
+    adminId,
+  );
+
+  res.status(200).json({
+    status: "success",
+    message: template.isActive
+      ? "قالب پیامکی با موفقیت فعال شد"
+      : "قالب پیامکی با موفقیت غیرفعال شد",
+    data: template,
+  });
+});
 
 export const deleteTemplate = CatchError(
   async (req: Request, res: Response) => {
-    const adminId = (req.user as UserDocument)._id.toString();
-
-    await smsTemplateService.deleteSmsTemplate(
-      req.params.id as string,
-      adminId,
-    );
+    await smsTemplateService.deleteSmsTemplate(req.params.id as string);
 
     res.status(200).json({
       status: "success",

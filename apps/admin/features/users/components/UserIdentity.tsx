@@ -1,6 +1,7 @@
 "use client";
+
 import CustomDatePicker from "@/components/CustomDatePicker";
-import { CreateUserInputTypes } from "@repo/schema";
+import type { CreateUserInputTypes } from "@repo/schema";
 import {
   Field,
   FieldError,
@@ -21,32 +22,134 @@ import {
   Shield,
   User,
 } from "lucide-react";
-import { Control, Controller, UseFormReturn, useWatch } from "react-hook-form";
+import { useState } from "react";
+import { Controller, useFormContext } from "react-hook-form";
+
+import { useCheckUserDuplicates } from "../hooks/useCheckUserDuplicates";
+import UserFormActions from "./UserFormActions";
 
 type Props = {
-  control: Control<CreateUserInputTypes>;
+  role: CreateUserInputTypes["role"];
   handleRoleChange: (value: CreateUserInputTypes["role"]) => void;
-  form: UseFormReturn<CreateUserInputTypes>;
+  nextStep: () => void;
+  isEditSession?: boolean;
+  editId?: string;
+  isSubmitting?: boolean;
 };
 
+const IDENTITY_FIELDS = [
+  "firstName",
+  "lastName",
+  "phoneNumber",
+  "nationalCode",
+  "email",
+  "birthDate",
+  "role",
+] as const;
+
 export default function UserIdentity({
-  control,
+  role,
   handleRoleChange,
-  form,
+  nextStep,
+  isEditSession = false,
+  editId = "",
+  isSubmitting = false,
 }: Props) {
+  const { control, trigger, getValues, getFieldState, clearErrors, setError } =
+    useFormContext<CreateUserInputTypes>();
+
+  const [isCheckingIdentity, setIsCheckingIdentity] = useState(false);
+
+  const { checkUserDuplicates, isChecking } = useCheckUserDuplicates();
+
+  const handleIdentityNext = async () => {
+    if (isCheckingIdentity || isChecking || isSubmitting) return;
+
+    const isValid = await trigger(IDENTITY_FIELDS);
+
+    if (!isValid) return;
+
+    const duplicateFields = ["phoneNumber", "nationalCode", "email"] as const;
+
+    duplicateFields.forEach((name) => {
+      if (getFieldState(name).error?.type === "duplicate") {
+        clearErrors(name);
+      }
+    });
+
+    clearErrors("root.duplicateCheck");
+
+    const values = getValues();
+
+    setIsCheckingIdentity(true);
+
+    try {
+      const result = await checkUserDuplicates({
+        phoneNumber: values.phoneNumber,
+        nationalCode: values.nationalCode,
+        ...(values.email.trim() && {
+          email: values.email.trim(),
+        }),
+        ...(isEditSession && {
+          excludeUserId: editId,
+        }),
+      });
+
+      let hasDuplicate = false;
+
+      if (result.phoneNumber) {
+        setError("phoneNumber", {
+          type: "duplicate",
+          message: "این شماره موبایل قبلاً ثبت شده است",
+        });
+        hasDuplicate = true;
+      }
+
+      if (result.nationalCode) {
+        setError("nationalCode", {
+          type: "duplicate",
+          message: "این کد ملی قبلاً ثبت شده است",
+        });
+        hasDuplicate = true;
+      }
+
+      if (result.email) {
+        setError("email", {
+          type: "duplicate",
+          message: "این ایمیل قبلاً ثبت شده است",
+        });
+        hasDuplicate = true;
+      }
+
+      if (hasDuplicate) return;
+
+      // اطلاعات هویتی معتبر است؛ رفتن به مرحله بعد
+      nextStep();
+    } catch {
+      setError("root.duplicateCheck", {
+        type: "server",
+        message: "بررسی اطلاعات با خطا مواجه شد. لطفاً دوباره تلاش کنید.",
+      });
+    } finally {
+      setIsCheckingIdentity(false);
+    }
+  };
+
+  const isLoading = isCheckingIdentity || isChecking || isSubmitting;
+
   return (
     <div className="space-y-5">
       <div>
         <h3 className="font-semibold">اطلاعات هویتی کاربر</h3>
-        <p className="text-sm text-muted-foreground mt-1">
+        <p className="mt-1 text-sm text-muted-foreground">
           اطلاعات شخصی و راه‌های ارتباطی کاربر را وارد کنید.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <FormField
           name="firstName"
-          control={form.control}
+          control={control}
           label="نام"
           placeholder="مثال: رضا"
           icon={User}
@@ -54,17 +157,17 @@ export default function UserIdentity({
 
         <FormField
           name="lastName"
-          control={form.control}
+          control={control}
           label="نام خانوادگی"
           placeholder="مثال: حسینی"
           icon={User}
         />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <FormField
           name="phoneNumber"
-          control={form.control}
+          control={control}
           label="شماره موبایل"
           placeholder="۰۹۱۲۳۴۵۶۷۸۹"
           icon={Phone}
@@ -72,7 +175,7 @@ export default function UserIdentity({
 
         <FormField
           name="nationalCode"
-          control={form.control}
+          control={control}
           label="کد ملی"
           placeholder="۱۲۳۴۵۶۷۸۹۰"
           icon={IdCard}
@@ -81,7 +184,7 @@ export default function UserIdentity({
 
       <FormField
         name="email"
-        control={form.control}
+        control={control}
         label="ایمیل"
         type="email"
         placeholder="example@gmail.com"
@@ -90,7 +193,7 @@ export default function UserIdentity({
 
       <Controller
         name="role"
-        control={form.control}
+        control={control}
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel htmlFor="role">نقش کاربر</FieldLabel>
@@ -141,10 +244,12 @@ export default function UserIdentity({
         )}
       />
 
-      <CustomDatePicker
-        control={form.control}
-        name="birthDate"
-        label="تاریخ تولد"
+      <CustomDatePicker control={control} name="birthDate" label="تاریخ تولد" />
+
+      <UserFormActions
+        isFirstStep
+        isLoading={isLoading}
+        onNext={handleIdentityNext}
       />
     </div>
   );

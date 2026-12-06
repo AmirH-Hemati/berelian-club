@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useUser } from "@repo/auth";
+import Link from "next/link";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,8 +17,10 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
+  Separator,
 } from "@repo/ui";
-import { MoreVertical, XCircle } from "lucide-react";
+import { MoreVertical, XCircle, FileText } from "lucide-react";
+
 import { useCloseConversation } from "../hooks/useCloseConversation";
 
 interface ChatMenuProps {
@@ -31,7 +35,13 @@ export function ChatMenu({
   requestId,
 }: ChatMenuProps) {
   const [closeDialogOpen, setCloseDialogOpen] = useState(false);
+  const { user } = useUser();
+
   const { closeConversation, isClosing } = useCloseConversation();
+
+  if (user?.role === "investor") {
+    return null;
+  }
 
   const handleClose = () => {
     closeConversation(conversationId);
@@ -64,6 +74,16 @@ export function ChatMenu({
               بستن گفتگو
             </DropdownMenuItem>
           )}
+
+          <DropdownMenuItem asChild>
+            <Link
+              href={`/requests/${requestId}`}
+              className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-sm"
+            >
+              <FileText className="size-4" />
+              مشاهده درخواست
+            </Link>
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 

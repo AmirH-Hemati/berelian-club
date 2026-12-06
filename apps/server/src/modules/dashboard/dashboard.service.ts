@@ -6,6 +6,8 @@ import type { RequestService } from "../request/request.service.js";
 import type { NotificationService } from "../notification/notification.service.js";
 import type { AppointmentService } from "../appointment/appointment.service.js";
 import type { FollowUpService } from "../follow-up/follow-up.service.js";
+import { SmsRecipientLogModel } from "../../models/sms-recipient-log.model.js";
+import type { SmsService } from "../../services/sms/sms.service.js";
 
 export class DashboardService {
   constructor(
@@ -14,6 +16,7 @@ export class DashboardService {
     private readonly notificationService: NotificationService,
     private readonly appointmentService: AppointmentService,
     private readonly followUpService: FollowUpService,
+    private readonly smsService: SmsService,
   ) {}
 
   async getUserStats(userId: string) {
@@ -67,18 +70,17 @@ export class DashboardService {
       monthlyRequests,
       monthlyAppointments,
       unreadNotificationsCount,
+      smsDashboard,
     ] = await Promise.all([
       this.userService.countUsersByRole("investor"),
       this.requestService.countNewRequests(),
       this.appointmentService.countPendingAppointments(),
       this.userService.getUsersByRole("reception"),
       this.userService.getUsersByRole("consultant"),
-
       this.requestService.getYearlyRequestStats(yearBoundaries),
-
       this.appointmentService.getYearlyAppointmentStats(yearBoundaries),
-
       this.notificationService.countUnread(userId),
+      this.getSmsDashboardStats(),
     ]);
 
     const [receptionPerformance, consultantPerformance] = await Promise.all([
@@ -108,6 +110,8 @@ export class DashboardService {
         pendingAppointments: pendingAppointmentsCount,
         unreadNotifications: unreadNotificationsCount,
       },
+
+      smsDashboard,
 
       activityChart,
 
@@ -254,7 +258,74 @@ export class DashboardService {
       notifications,
     };
   }
+  private async getSmsDashboardStats() {
+    const [smsStats, accountResult] = await Promise.all([
+      SmsRecipientLogModel.aggregate([
+        {
+          $group: {
+            _id: null,
 
+            total: { $sum: 1 },
+
+            sent: {
+              $sum: {
+                $cond: [{ $eq: ["$status", "sent"] }, 1, 0],
+              },
+            },
+
+            failed: {
+              $sum: {
+                $cond: [{ $eq: ["$status", "failed"] }, 1, 0],
+              },
+            },
+
+            queued: {
+              $sum: {
+                $cond: [{ $eq: ["$status", "queued"] }, 1, 0],
+              },
+            },
+
+            processing: {
+              $sum: {
+                $cond: [{ $eq: ["$status", "processing"] }, 1, 0],
+              },
+            },
+          },
+        },
+      ]),
+
+      this.smsService.getAccountInfo().then(
+        (account) => ({ success: true as const, account }),
+        () => ({ success: false as const, account: null }),
+      ),
+    ]);
+
+    const stats = smsStats[0] ?? {
+      total: 0,
+      sent: 0,
+      failed: 0,
+      queued: 0,
+      processing: 0,
+    };
+
+    return {
+      stats: {
+        total: stats.total,
+        sent: stats.sent,
+        failed: stats.failed,
+        queued: stats.queued,
+        processing: stats.processing,
+      },
+
+      account: {
+        connectionStatus: accountResult.success ? "connected" : "disconnected",
+
+        balance: accountResult.account?.balanceToman ?? null,
+        balanceUnit: "تومان",
+        expireDate: accountResult.account?.expireDate ?? null,
+      },
+    };
+  }
   private fillYearlyChartData(data: { month: number; count: number }[]) {
     const dataMap = new Map(data.map((item) => [item.month, item.count]));
 

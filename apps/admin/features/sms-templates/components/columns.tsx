@@ -19,11 +19,13 @@ import {
   UserRound,
 } from "lucide-react";
 
-import { SmsTemplate } from "@/features/reminders/services/reminder-template-settings.service";
 import { formatDate } from "@/utils/helper";
 import { DeleteSmsTemplateDialog } from "./DeleteSmsTemplateDialog";
+import Link from "next/link";
+import { ToggleSmsTemplateActive } from "./ToggleSmsTemplateActive";
+import { EditSmsTemplateDialog } from "./EditSmsTemplateDialog";
 
-function TemplateNameCell({ template }: { template: SmsTemplate }) {
+function TemplateNameCell({ template }: { template: any }) {
   return (
     <div className="flex min-w-48 items-start gap-3">
       <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-primary/10 text-primary">
@@ -34,9 +36,9 @@ function TemplateNameCell({ template }: { template: SmsTemplate }) {
         <p className="truncate text-200 font-semibold text-foreground">
           {template.name || "بدون نام"}
         </p>
-        {template.description ? (
+        {template.content ? (
           <p className="mt-1 text-100 text-muted-foreground whitespace-pre-wrap line-clamp-2">
-            {template.description}
+            {template.content}
           </p>
         ) : (
           <p className="mt-1 text-xs text-muted-foreground">بدون توضیح</p>
@@ -80,7 +82,7 @@ function CreatedByCell({
   );
 }
 
-function TemplateActions({ template }: { template: SmsTemplate }) {
+function TemplateActions({ template }: { template: any }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -98,28 +100,33 @@ function TemplateActions({ template }: { template: SmsTemplate }) {
         <DropdownMenuLabel>عملیات قالب</DropdownMenuLabel>
         <DropdownMenuSeparator />
 
-        <DropdownMenuItem className="flex cursor-pointer items-center gap-2">
-          <FileText className="size-4" />
-          مشاهده جزئیات
-        </DropdownMenuItem>
-
-        <DropdownMenuItem className="flex cursor-pointer items-center gap-2">
-          <Pencil className="size-4" />
-          ویرایش قالب
-        </DropdownMenuItem>
+        <EditSmsTemplateDialog
+          template={template}
+          trigger={
+            <DropdownMenuItem onSelect={(event) => event.preventDefault()}>
+              <Pencil className="ml-2 size-4" />
+              مشاهده و ویرایش قالب
+            </DropdownMenuItem>
+          }
+        />
 
         <DropdownMenuItem asChild>
-          <a
+          <Link
             href={`/users/${template.createdBy?._id}`}
             className="flex cursor-pointer items-center gap-2"
           >
             <UserRound className="size-4" />
             مشاهده ایجادکننده
-          </a>
+          </Link>
         </DropdownMenuItem>
 
         <DropdownMenuSeparator />
+        <ToggleSmsTemplateActive
+          templateId={template._id}
+          isActive={template.isActive}
+        />
 
+        <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" asChild>
           <DeleteSmsTemplateDialog templateId={template._id} />
         </DropdownMenuItem>
@@ -128,7 +135,7 @@ function TemplateActions({ template }: { template: SmsTemplate }) {
   );
 }
 
-export const columns: ColumnDef<SmsTemplate>[] = [
+export const columns: ColumnDef<any>[] = [
   {
     accessorKey: "name",
     header: "نام قالب",

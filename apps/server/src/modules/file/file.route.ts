@@ -1,21 +1,31 @@
 import express from "express";
+
 import {
   deleteFile,
   downloadFileById,
   getAllFiles,
   uploadFile,
 } from "./file.controller.js";
+
 import { protectedRoute } from "../../middlewares/auth.middleware.js";
-import { restrictTo } from "../../middlewares/authorization.middleware.js";
+import { requiredPermissions } from "../../middlewares/require-permission.js";
 import { upload } from "../../config/multer.config.js";
 
 const router = express.Router();
 
 router.use(protectedRoute);
-router.use(restrictTo("admin" , "consultant"));
 
-router.get("/downloadById/:id", downloadFileById);
-router.route("/").get(getAllFiles).post(upload.single("file"), uploadFile);
-router.route("/:id").delete(deleteFile);
+router.get(
+  "/downloadById/:id",
+  requiredPermissions("files.read"),
+  downloadFileById,
+);
+
+router
+  .route("/")
+  .get(requiredPermissions("files.read"), getAllFiles)
+  .post(requiredPermissions("files.create"), upload.single("file"), uploadFile);
+
+router.delete("/:id", requiredPermissions("files.delete"), deleteFile);
 
 export default router;

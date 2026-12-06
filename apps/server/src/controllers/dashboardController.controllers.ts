@@ -10,7 +10,7 @@ export const getStats = CatchError(async (req, res) => {
   const userId = (req.user as UserDocument)._id;
 
   const [user, pendingRequests, unreadNotifications] = await Promise.all([
-    userModel.findById(userId),
+    userModel.findById(userId).populate("contract"),
     RequestModel.countDocuments({
       user: userId,
       status: "pending",
@@ -23,7 +23,7 @@ export const getStats = CatchError(async (req, res) => {
   res.json({
     status: "success",
     data: {
-      activeContractDays: user?.contractDaysRemaining ?? 0,
+      activeContractDays: user?.contract?.contractDaysRemaining ?? 0,
       pendingRequests,
       unreadNotifications,
       xp: 100,

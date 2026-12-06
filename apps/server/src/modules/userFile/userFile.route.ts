@@ -1,4 +1,5 @@
 import express from "express";
+
 import {
   deleteUserFile,
   downloadUserFile,
@@ -6,20 +7,26 @@ import {
   sendFileToAllInvestors,
   sendFileToUser,
 } from "./userFile.controller.js";
+
 import { protectedRoute } from "../../middlewares/auth.middleware.js";
-import { restrictTo } from "../../middlewares/authorization.middleware.js";
+import { requiredPermissions } from "../../middlewares/require-permission.js";
 
 const router = express.Router();
 
 router.use(protectedRoute);
 
 router.get("/myFiles", getUserFiles);
+
 router.get("/downloadById/:id", downloadUserFile);
+
 router.delete("/:id", deleteUserFile);
 
-router.use(restrictTo("admin" ,  "consultant"));
+router.post("/", requiredPermissions("userFiles.create"), sendFileToUser);
 
-router.route("/").post(sendFileToUser);
-router.post("/send-to-all", sendFileToAllInvestors);
+router.post(
+  "/send-to-all",
+  requiredPermissions("userFiles.create"),
+  sendFileToAllInvestors,
+);
 
 export default router;

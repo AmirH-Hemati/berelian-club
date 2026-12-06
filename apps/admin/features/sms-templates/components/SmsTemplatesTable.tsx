@@ -5,13 +5,8 @@ import { useSmsTemplates } from "../hooks/useSmsTemplates";
 import { columns } from "./columns";
 
 export default function SmsTemplatesTable() {
-  const {
-    data: templates,
-    isLoading,
-    isError,
-    refetch,
-    error,
-  } = useSmsTemplates();
+  const { templates, pagination, isLoading, isError, refetch, error } =
+    useSmsTemplates();
 
   return (
     <DataTable
@@ -24,6 +19,9 @@ export default function SmsTemplatesTable() {
         (error as any)?.response?.data?.message ||
         "دریافت قالب‌های پیامکی با خطا مواجه شد."
       }
+      currentPage={pagination?.page ?? 1}
+      totalPages={pagination?.totalPages ?? 1}
+      limit={pagination?.limit ?? 10}
     />
   );
 }

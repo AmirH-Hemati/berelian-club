@@ -1,7 +1,7 @@
 import cron from "node-cron";
 
 import BirthdayReminder from "./BirthdayReminder.js";
-import ContractStartReminder from "./ContractStartReminder.js";
+// import ContractStartReminder from "./ContractStartReminder.js";
 import ContractExpiryReminder from "./ContractExpiryReminder.js";
 const DAILY_AT_8_AM = "0 8 * * *";
 // const DAILY_AT_8_AM = "* * * * * *";
@@ -15,7 +15,7 @@ class ReminderScheduler {
 
       const results = await Promise.allSettled([
         BirthdayReminder.run(today),
-        ContractStartReminder.run(today),
+        // ContractStartReminder.run(today),
         ContractExpiryReminder.run(today),
       ]);
 

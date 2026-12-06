@@ -52,7 +52,7 @@ export class NotificationService {
     });
 
     if (jobs.length === 0) return [];
-    console.log(jobs)
+    console.log(jobs);
     return notificationQueue.addBulk(jobs);
   }
 
@@ -127,7 +127,7 @@ export class NotificationService {
         isRead: true,
       },
       {
-        new: true,
+        returnDocument: "after",
       },
     );
 

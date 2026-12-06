@@ -36,3 +36,16 @@ server.listen(port, async () => {
   await initializeSocketServices(io);
   // ReminderEngine.start();
 });
+
+
+
+//todos
+// ۱	طراحی و ساخت SmsOutbox Model yes
+// ۲	تغییر createCampaign و استفاده از Transaction
+// ۳	ساخت Outbox Dispatcher
+// ۴	اتصال Dispatcher به BullMQ
+// ۵	اصلاح Worker و مدیریت Idempotency
+// ۶	اصلاح شمارنده‌های کمپین با Transaction
+// ۷	مدیریت Retry و خطاهای مبهم Kavenegar
+// ۸	مدیریت وضعیت نهایی کمپین
+// ۹	انتقال Reminder Scheduler به معماری جدید

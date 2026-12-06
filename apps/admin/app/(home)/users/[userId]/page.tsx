@@ -79,11 +79,9 @@ export default function Page() {
       </Breadcrumb>
 
       <UserDataBox user={user} />
-
+      <ContractStatus user={user} />
       {isInvestor && (
         <>
-          <ContractStatus user={user} />
-
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <RequestList
               requests={requests}

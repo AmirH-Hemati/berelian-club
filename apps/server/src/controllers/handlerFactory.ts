@@ -53,7 +53,7 @@ export const getAll = <T>(Model: Model<T>) =>
 export const updateOne = <T>(Model: Model<T>) =>
   CatchError(async (req, res, next) => {
     const document = await Model.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     });
 

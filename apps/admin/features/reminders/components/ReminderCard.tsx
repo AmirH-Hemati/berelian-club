@@ -1,35 +1,46 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, CheckCircle2, Clock, Settings2 } from "lucide-react";
+import type { ComponentType } from "react";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Clock,
+  Settings2,
+} from "lucide-react";
+
 import { Badge, Card, CardContent, cn } from "@repo/ui";
 import { BirthdayReminderDialog } from "./BirthdayReminderDialog";
 
+type ReminderDialogProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+};
 
 type Props = {
-  reminder: any;
+  reminder: {
+    type: string;
+    label: string;
+    description: string;
+    icon: ComponentType<{ className?: string }>;
+    enabled: boolean;
+  };
   isConfigured?: boolean;
   isLoading?: boolean;
 };
 
-/* -------------------------------------------------------------------------- */
-/*                      map: reminder type -> dialog component                */
-/* -------------------------------------------------------------------------- */
-
 const reminderDialogs: Record<
   string,
-  React.ComponentType<{ open: boolean; onOpenChange: (open: boolean) => void }>
+  ComponentType<ReminderDialogProps>
 > = {
   birthday: BirthdayReminderDialog,
-  // "contract-expiry": ContractExpiryReminderDialog,
-  // "contract-start": ContractStartReminderDialog,
 };
 
-/* -------------------------------------------------------------------------- */
-/*                                  Card                                      */
-/* -------------------------------------------------------------------------- */
-
-export function ReminderCard({ reminder, isConfigured, isLoading }: Props) {
+export function ReminderCard({
+  reminder,
+  isConfigured,
+  isLoading,
+}: Props) {
   const [open, setOpen] = useState(false);
 
   const Icon = reminder.icon;
@@ -40,8 +51,8 @@ export function ReminderCard({ reminder, isConfigured, isLoading }: Props) {
     if (isDisabled) {
       return (
         <Badge variant="outline" className="gap-1 text-[10px]">
-          <Clock className="size-3 text-muted-foreground" />
-          به زودی
+          <Clock className="size-3" />
+          به‌زودی
         </Badge>
       );
     }
@@ -49,7 +60,7 @@ export function ReminderCard({ reminder, isConfigured, isLoading }: Props) {
     if (isLoading) {
       return (
         <Badge variant="outline" className="gap-1 text-[10px]">
-          <span className="size-2 animate-pulse rounded-full bg-muted-foreground/40" />
+          <span className="size-2 animate-pulse rounded-full bg-muted-foreground/50" />
           در حال بررسی
         </Badge>
       );
@@ -59,7 +70,7 @@ export function ReminderCard({ reminder, isConfigured, isLoading }: Props) {
       return (
         <Badge
           variant="outline"
-          className="gap-1 border-emerald-200 bg-emerald-50 text-[10px] text-emerald-700"
+          className="gap-1 border-emerald-200 bg-emerald-50 text-[10px] text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-400"
         >
           <CheckCircle2 className="size-3" />
           تنظیم شده
@@ -70,7 +81,7 @@ export function ReminderCard({ reminder, isConfigured, isLoading }: Props) {
     return (
       <Badge
         variant="outline"
-        className="gap-1 border-amber-200 bg-amber-50 text-[10px] text-amber-700"
+        className="gap-1 border-amber-200 bg-amber-50 text-[10px] text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-400"
       >
         <Settings2 className="size-3" />
         تنظیم نشده
@@ -81,41 +92,39 @@ export function ReminderCard({ reminder, isConfigured, isLoading }: Props) {
   const card = (
     <Card
       className={cn(
-        "group h-full transition-all",
+        "h-full transition-all duration-200 bg-muted",
         isDisabled
-          ? "opacity-60 cursor-not-allowed"
-          : "hover:border-primary/40 hover:shadow-md cursor-pointer",
+          ? "cursor-not-allowed opacity-60"
+          : "group-hover:border-primary/40 group-hover:shadow-sm",
       )}
     >
-      <CardContent className="flex h-full flex-col gap-3 p-5">
-        <div className="flex items-start justify-between gap-2">
-          <div
-            className={cn(
-              "flex size-10 items-center justify-center rounded-xl",
-              isDisabled
-                ? "bg-muted text-muted-foreground"
-                : "bg-primary/10 text-primary",
-            )}
-          >
-            <Icon className="size-5" />
-          </div>
-          {statusBadge}
+      <CardContent className="flex items-center gap-3 p-3.5">
+        <div
+          className={cn(
+            "flex size-10 shrink-0 items-center justify-center rounded-xl",
+            isDisabled
+              ? "bg-muted text-muted-foreground"
+              : "bg-primary/10 text-primary",
+          )}
+        >
+          <Icon className="size-5" />
         </div>
 
-        <div className="space-y-1">
-          <h3 className="text-sm font-semibold text-foreground">
-            {reminder.label}
-          </h3>
-          <p className="text-xs leading-5 text-muted-foreground">
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-sm font-semibold text-foreground">
+              {reminder.label}
+            </h3>
+            {statusBadge}
+          </div>
+
+          <p className="line-clamp-1 text-xs text-muted-foreground">
             {reminder.description}
           </p>
         </div>
 
-        {!isDisabled && (
-          <div className="mt-auto flex items-center gap-1 text-xs font-medium text-primary">
-            تنظیمات
-            <ArrowLeft className="size-3 transition-transform group-hover:-translate-x-0.5" />
-          </div>
+        {!isDisabled && DialogComponent && (
+          <ArrowLeft className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-1 group-hover:text-primary" />
         )}
       </CardContent>
     </Card>
@@ -130,7 +139,8 @@ export function ReminderCard({ reminder, isConfigured, isLoading }: Props) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="block h-full w-full text-right"
+        className="group block h-full w-full text-right"
+        aria-label={`تنظیمات ${reminder.label}`}
       >
         {card}
       </button>

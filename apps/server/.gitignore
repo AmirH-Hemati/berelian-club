@@ -2,3 +2,5 @@ private-uploads
 public
 .env
 node_modules
+
+/src/__tests__

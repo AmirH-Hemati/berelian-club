@@ -32,8 +32,7 @@ export interface RequestType extends CreateRequestTypes {
     photo: string;
   } | null;
   assignedAt: Date | null;
-  type:
-    "consultation" | "renew_contract" | "increase_capital" | "decrease_capital";
+  type: "renew_contract" | "increase_capital" | "decrease_capital";
   status: "pending" | "approved" | "completed" | "cancelled";
   cancellationReason?: string;
   cancelledBy?: { firstName: string; lastName: string };

@@ -68,14 +68,9 @@ const smsCampaignSchema = new mongoose.Schema<SmsCampaignDocument>(
 
     status: {
       type: String,
-      enum: [
-        "queued",
-        "processing",
-        "completed",
-        "partially_failed",
-        "failed",
-      ] satisfies SmsCampaignStatus[],
+      enum: ["queued", "processing", "sent", "failed", "delivered"],
       default: "queued",
+      index: true,
     },
 
     startedAt: {

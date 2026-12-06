@@ -37,7 +37,12 @@ export function SendFileToAllModal() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" className="gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          className="h-10 gap-2  border-border/80 bg-background px-4 text-sm font-medium transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary"
+        >
           <Users className="size-4" />
           ارسال فایل به همه
         </Button>

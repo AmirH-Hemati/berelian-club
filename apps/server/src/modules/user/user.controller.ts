@@ -43,7 +43,17 @@ export const checkDuplicates = CatchError(async (req, res) => {
     data: result,
   });
 });
-export const updateUser = updateOne<UserDocument>(userModel);
+export const updateUser = CatchError(async (req, res, next) => {
+  const user = await userService.updateUser(req.params.id as string, req.body);
+
+  res.status(200).json({
+    status: "success",
+    message: "اطلاعات کاربر با موفقیت بروزرسانی شد.",
+    data: {
+      user,
+    },
+  });
+});
 export const deleteUser = deleteOne<UserDocument>(userModel);
 
 export const setUserId = (req: Request, res: Response, next: NextFunction) => {

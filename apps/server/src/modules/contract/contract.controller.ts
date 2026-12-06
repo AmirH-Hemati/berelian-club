@@ -2,12 +2,13 @@ import type { Request, Response } from "express";
 
 import CatchError from "../../utils/catchAsync.js";
 import type { UserDocument } from "../../models/user.model.js";
+import { contractService } from "../../container/index.js";
 
 export const createContract = CatchError(
   async (req: Request, res: Response) => {
     const user = req.user as UserDocument;
 
-    const contract = await contractService.createContract(req.body, user.role);
+    const contract = await contractService.createContract(req.body);
 
     res.status(201).json({
       status: "success",

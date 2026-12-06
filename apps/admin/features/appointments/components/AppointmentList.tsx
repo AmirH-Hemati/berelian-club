@@ -132,12 +132,12 @@ export default function AppointmentList({
                     className={`rounded-xl border p-3 transition-colors ${
                       isPending
                         ? "border-primary/15 bg-primary/4 hover:bg-primary/[0.07]"
-                        : "border-border/60 bg-background hover:bg-muted/30"
+                        : "border-border/60 bg-muted hover:bg-muted/30"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex min-w-0 items-center gap-2">
-                        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-background text-primary shadow-sm">
+                        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-primary shadow-sm">
                           <Icon className="size-4" />
                         </div>
 

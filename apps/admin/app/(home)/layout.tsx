@@ -18,9 +18,9 @@ export default function RootLayout({
           <AuthListener />
           <AppSidebar />
 
-          <main className="mx-auto max-w-7xl w-full overflow-x-hidden">
+          <main className="mx-auto max-w-7xl! w-full overflow-x-hidden">
             <Navbar />
-            <div className="px-4">{children}</div>
+            <div className="px-4 mt-3">{children}</div>
           </main>
         </SocketProvider>
       </SidebarProvider>

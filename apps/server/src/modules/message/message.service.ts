@@ -154,6 +154,37 @@ export class MessageService {
     };
   }
 
+  async markMessagesAsRead(
+    requestId: string,
+    userId: string,
+    isAdmin: boolean,
+  ) {
+    const conversation =
+      await this.conversationService.getConversationByRequest(
+        requestId,
+        userId,
+        isAdmin,
+      );
+
+    const result = await MessageModel.updateMany(
+      {
+        conversation: conversation._id,
+        receiver: userId,
+        isRead: false,
+      },
+      {
+        $set: {
+          isRead: true,
+          readAt: new Date(),
+        },
+      },
+    );
+
+    return {
+      modifiedCount: result.modifiedCount,
+    };
+  }
+
   async sendFileMessage(
     conversationId: string,
     senderId: string,

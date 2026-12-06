@@ -1,12 +1,8 @@
 import mongoose from "mongoose";
+import type { UserBankDocument } from "../modules/bank/userBank.model.js";
+import type { ContractDocument, ContractStatus } from "./contract.model.js";
 
 export type UserRole = "admin" | "investor" | "reception" | "consultant";
-
-export interface UserContractVirtual {
-  _id: mongoose.Types.ObjectId;
-  startDate: Date;
-  endDate: Date;
-}
 
 export interface UserDocument extends mongoose.Document {
   firstName: string;
@@ -22,7 +18,8 @@ export interface UserDocument extends mongoose.Document {
 
   role: UserRole;
   permissions: mongoose.Types.ObjectId[] | [];
-  contract?: UserContractVirtual | null;
+  contract?: ContractDocument | null;
+  bank?: UserBankDocument | null;
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -95,6 +92,13 @@ userSchema.pre("findOneAndUpdate", function () {
 });
 userSchema.virtual("contract", {
   ref: "Contract",
+  localField: "_id",
+  foreignField: "user",
+  justOne: true,
+});
+
+userSchema.virtual("bank", {
+  ref: "UserBank",
   localField: "_id",
   foreignField: "user",
   justOne: true,

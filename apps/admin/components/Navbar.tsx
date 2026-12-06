@@ -25,7 +25,7 @@ export default function Navbar() {
     : undefined;
 
   return (
-    <nav className="flex items-center border-b justify-between p-3   z-10">
+    <nav className="flex items-center border-b justify-between px-4 py-3">
       {/* left */}
 
       <SidebarTrigger />

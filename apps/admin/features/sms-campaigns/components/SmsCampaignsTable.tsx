@@ -5,7 +5,8 @@ import { useSmsCampaigns } from "../hooks/useSmsCampaigns";
 import { columns } from "./columns";
 
 export default function SmsCampaignsTable() {
-  const { campaigns, isLoading, isError, refetch, error } = useSmsCampaigns();
+  const { campaigns, isLoading, isError, refetch, error, pagination } =
+    useSmsCampaigns();
 
   return (
     <DataTable
@@ -18,6 +19,9 @@ export default function SmsCampaignsTable() {
         (error as any)?.response?.data?.message ||
         "دریافت کمپین‌های پیامکی با خطا مواجه شد."
       }
+      totalPages={pagination?.totalPages}
+      currentPage={pagination?.currentPage}
+      limit={pagination?.limit}
     />
   );
 }

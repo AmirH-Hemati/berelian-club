@@ -15,10 +15,29 @@ export async function getVariables() {
 export async function getAllTemplates() {
   const response = await axiosInstance.get("/sms-templates");
 
+  return response.data;
+}
+
+export async function updateSmsTemplate(
+  id: string,
+  data: {
+    name: string;
+    description?: string;
+    content: string;
+  },
+) {
+  const response = await axiosInstance.patch(`/sms-templates/${id}`, data);
+
   return response.data.data;
 }
 
+export const toggleSmsTemplateActive = async (id: string) => {
+  const { data } = await axiosInstance.patch(
+    `/sms-templates/${id}/toggle-active`,
+  );
 
+  return data;
+};
 
 export async function deleteSmsTemplate(id: string) {
   const response = await axiosInstance.delete(`/sms-templates/${id}`);

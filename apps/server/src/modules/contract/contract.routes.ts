@@ -1,7 +1,8 @@
 import { Router } from "express";
 
 import { protectedRoute } from "../../middlewares/auth.middleware.js";
-import { restrictTo } from "../../middlewares/authorization.middleware.js";
+import { requiredPermissions } from "../../middlewares/require-permission.js";
+
 import {
   deleteContract,
   createContract,
@@ -13,14 +14,16 @@ import {
 const router = Router();
 
 router.use(protectedRoute);
-router.use(restrictTo("admin"));
 
-router.route("/").get(getAllContracts).post(createContract);
+router
+  .route("/")
+  .get(requiredPermissions("contracts.read"), getAllContracts)
+  .post(requiredPermissions("contracts.create"), createContract);
 
 router
   .route("/:id")
-  .get(getContract)
-  .patch(updateContract)
-  .delete(deleteContract);
+  .get(requiredPermissions("contracts.read"), getContract)
+  .patch(requiredPermissions("contracts.update"), updateContract)
+  .delete(requiredPermissions("contracts.delete"), deleteContract);
 
 export default router;

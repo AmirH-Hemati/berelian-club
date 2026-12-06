@@ -8,7 +8,7 @@ export interface MessageDocument extends mongoose.Document {
   type: "text" | "file";
   file?: mongoose.Types.ObjectId;
   isRead: boolean;
-  readAt?: Date;
+  readAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -50,6 +50,10 @@ const messageSchema = new mongoose.Schema<MessageDocument>(
       type: Boolean,
       default: false,
     },
+    readAt: {
+      type: Date,
+      default: null,
+    },
   },
   { timestamps: true },
 );
@@ -64,6 +68,11 @@ messageSchema.index({
   conversation: 1,
   createdAt: -1,
   _id: -1,
+});
+messageSchema.index({
+  receiver: 1,
+  isRead: 1,
+  conversation: 1,
 });
 
 export const MessageModel = mongoose.model<MessageDocument>(

@@ -1,5 +1,6 @@
 import express from "express";
 import { protectedRoute } from "../../middlewares/auth.middleware.js";
+import { restrictTo } from "../../middlewares/authorization.middleware.js";
 
 import {
   createPermission,
@@ -10,33 +11,24 @@ import {
   updatePermission,
 } from "./permission.controller.js";
 
-import { requiredPermissions } from "../../middlewares/require-permission.js";
-import { restrictTo } from "../../middlewares/authorization.middleware.js";
-
 const router = express.Router();
 
-router.use(protectedRoute);
+router.use(protectedRoute, restrictTo("admin"));
 
-router
-  .route("/")
-  .get(requiredPermissions("permissions.manage"), getAllPermission)
-  .post(
-    requiredPermissions("permissions.manage"),
-    //   validate(createPermissionSchema),
+router.route("/").get(getAllPermission).post(
+  // validate(createPermissionSchema),
+  createPermission,
+);
 
-    createPermission,
-  );
-
-router.get("/defaults/:role", restrictTo("admin"), getDefaultPermissions);
+router.get("/defaults/:role", getDefaultPermissions);
 
 router
   .route("/:id")
-  .get(requiredPermissions("permissions.manage"), getOnePermission)
+  .get(getOnePermission)
   .patch(
-    requiredPermissions("permissions.manage"),
-    //   validate(updatePermissionSchema),
+    // validate(updatePermissionSchema),
     updatePermission,
   )
-  .delete(requiredPermissions("permissions.manage"), deletePermissionn);
+  .delete(deletePermissionn);
 
 export default router;

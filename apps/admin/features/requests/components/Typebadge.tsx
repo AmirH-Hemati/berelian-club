@@ -1,11 +1,8 @@
 import { Badge } from "@repo/ui";
 
 const typesMap = {
-  consultation: {
-    label: "مشاوره با مدیر سبد",
-  },
   renew_contract: {
-    label: "تمدید قرار داد",
+    label: "تمدید قرارداد",
   },
   increase_capital: {
     label: "افزایش سرمایه",
@@ -15,8 +12,19 @@ const typesMap = {
   },
 };
 
-type Props = { type: keyof typeof typesMap };
+type Props = {
+  type: keyof typeof typesMap;
+};
+
 export default function Typebadge({ type }: Props) {
   const { label } = typesMap[type];
-  return <Badge variant="secondary">{label}</Badge>;
+
+  return (
+    <Badge
+      variant="secondary"
+      className="rounded-full px-2.5 py-1 text-[11px] font-medium"
+    >
+      {label}
+    </Badge>
+  );
 }

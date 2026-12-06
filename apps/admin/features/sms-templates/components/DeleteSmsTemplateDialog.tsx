@@ -12,11 +12,12 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@repo/ui";
+import { useDeleteSmsTemplate } from "../hooks/useDeleteSmsTemplate";
 
 type Props = { templateId: string };
 
 export function DeleteSmsTemplateDialog({ templateId }: Props) {
-  // const mutation = useDeleteSmsTemplate();
+  const mutation = useDeleteSmsTemplate();
 
   return (
     <AlertDialog>
@@ -36,7 +37,7 @@ export function DeleteSmsTemplateDialog({ templateId }: Props) {
           <AlertDialogAction
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             onClick={() => {
-              /* mutation.mutate(templateId) */
+              mutation.mutate(templateId);
             }}
           >
             حذف

@@ -156,25 +156,23 @@ export default function RequestDataBox({ request }: Props) {
               value={formatDate(request.createdAt)}
             />
           </div>
-
-         
         </section>
 
-{/* Request Description */}
-<Separator />
+        {/* Request Description */}
+        <Separator />
 
-<section className="space-y-4">
-  <SectionTitle
-    icon={<FileText className="size-5" />}
-    title="توضیحات درخواست"
-  />
+        <section className="space-y-4">
+          <SectionTitle
+            icon={<FileText className="size-5" />}
+            title="توضیحات درخواست"
+          />
 
-  <div className="rounded-xl bg-muted/50 p-4">
-    <p className="text-sm leading-7 whitespace-pre-wrap">
-      {request.description || "توضیحاتی ثبت نشده است."}
-    </p>
-  </div>
-</section>
+          <div className="rounded-xl bg-muted/50 p-4">
+            <p className="text-sm leading-7 whitespace-pre-wrap">
+              {request.description || "توضیحاتی ثبت نشده است."}
+            </p>
+          </div>
+        </section>
         <Separator />
 
         {/* Assignment Information */}
@@ -278,7 +276,7 @@ export default function RequestDataBox({ request }: Props) {
         <>
           <Separator />
 
-          <CardFooter className="flex flex-wrap justify-end gap-2 py-4">
+          <CardFooter className="flex flex-wrap justify-end gap-3 py-5">
             {request.status === "pending" && (
               <>
                 <RejectRequestDialog requestId={request._id} />
@@ -286,8 +284,9 @@ export default function RequestDataBox({ request }: Props) {
                 <Button
                   onClick={() => approveRequest(request._id)}
                   disabled={isPending}
+                  className="h-11 min-w-36 gap-2 px-5 text-sm font-medium shadow-sm"
                 >
-                  <CheckCircle className="size-4" />
+                  <CheckCircle className="size-[18px]" />
                   {isPending ? "در حال تأیید..." : "تأیید درخواست"}
                 </Button>
               </>
@@ -297,8 +296,9 @@ export default function RequestDataBox({ request }: Props) {
               <Button
                 onClick={() => completeRequest(request._id)}
                 disabled={isCompleting}
+                className="h-11 min-w-36 gap-2 px-5 text-sm font-medium shadow-sm"
               >
-                <CheckCircle className="size-4" />
+                <CheckCircle className="size-[18px]" />
                 {isCompleting ? "در حال تکمیل..." : "تکمیل درخواست"}
               </Button>
             )}

@@ -4,7 +4,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 
 export function useUpdateQueryParams() {
-  const pathName = usePathname();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -20,9 +20,18 @@ export function useUpdateQueryParams() {
         }
       });
 
-      router.push(`${pathName}?${urlParams.toString()}`, { scroll: false });
+      const currentQuery = searchParams.toString();
+      const nextQuery = urlParams.toString();
+
+      if (currentQuery === nextQuery) return;
+
+      const queryString = nextQuery ? `?${nextQuery}` : "";
+
+      router.replace(`${pathname}${queryString}`, {
+        scroll: false,
+      });
     },
-    [pathName, searchParams, router],
+    [pathname, searchParams, router],
   );
 
   return updateQueryParams;

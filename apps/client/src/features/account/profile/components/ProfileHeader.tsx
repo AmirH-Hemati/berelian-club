@@ -10,13 +10,31 @@ import {
   Badge,
 } from "@repo/ui";
 
-import { Camera, Phone, UserRound } from "lucide-react";
+import { AlertCircle, Camera, CheckCircle2, Clock3, Phone, UserRound } from "lucide-react";
 import { useRef } from "react";
 import { UserType } from "@repo/schema";
 import { useUpdateAvatar } from "../hooks/useUpdateAvatar";
 
 type Props = {
   user: UserType;
+};
+
+const CONTRACT_STATUS_META = {
+  not_started: {
+    label: "قرارداد شروع نشده",
+    icon: Clock3,
+    className: "border-amber-500/20 bg-amber-500/10 text-amber-600",
+  },
+  active: {
+    label: "قرارداد فعال",
+    icon: CheckCircle2,
+    className: "border-emerald-500/20 bg-emerald-500/10 text-emerald-600",
+  },
+  expired: {
+    label: "قرارداد منقضی شده",
+    icon: AlertCircle,
+    className: "border-destructive/20 bg-destructive/10 text-destructive",
+  },
 };
 
 export default function ProfileHeader({ user }: Props) {
@@ -38,6 +56,11 @@ export default function ProfileHeader({ user }: Props) {
   const imageUrl = user.photo
     ? `${process.env.NEXT_PUBLIC_API_URL}/images/users/${user.photo}`
     : undefined;
+
+  const contractStatus = user.contract?.status ?? "not_started";
+
+  const statusMeta = CONTRACT_STATUS_META[contractStatus as keyof typeof CONTRACT_STATUS_META];
+  const StatusIcon = statusMeta.icon;
 
   return (
     <Card className="overflow-hidden">
@@ -79,13 +102,11 @@ export default function ProfileHeader({ user }: Props) {
             <h1 className="text-400 font-bold">{fullName || "کاربر برلیان"}</h1>
 
             <Badge
-              variant={
-                user.contractStatus === "active" ? "outline" : "destructive"
-              }
+              variant="outline"
+              className={`gap-1.5 border ${statusMeta.className}`}
             >
-              {user.contractStatus === "active"
-                ? "قرارداد فعال"
-                : "قرارداد غیرفعال"}
+              <StatusIcon className="size-3.5" />
+              {statusMeta.label}
             </Badge>
           </div>
 

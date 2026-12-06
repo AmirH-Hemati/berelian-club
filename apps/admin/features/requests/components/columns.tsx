@@ -119,7 +119,7 @@ function RequestActions({ request }: { request: RequestType }) {
         <DropdownMenuLabel>عملیات درخواست</DropdownMenuLabel>
         <DropdownMenuSeparator />
 
-        {request.status === "approved" && (
+        {["approved", "completed"].includes(request.status) && (
           <>
             <DropdownMenuItem asChild>
               <Link
@@ -127,9 +127,10 @@ function RequestActions({ request }: { request: RequestType }) {
                 className="flex cursor-pointer items-center gap-2"
               >
                 <MessageCircle className="size-4" />
-                گفتگو با سرمایه گذار
+                مشاهده تاریخچه گفتگو
               </Link>
             </DropdownMenuItem>
+
             <DropdownMenuSeparator />
           </>
         )}

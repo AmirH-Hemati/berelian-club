@@ -46,7 +46,7 @@ class ReminderTemplateSettingService {
         }),
       },
       {
-        new: true,
+        returnDocument: "after",
         upsert: true,
         runValidators: true,
       },
@@ -60,7 +60,7 @@ class ReminderTemplateSettingService {
       { reminderType },
       { isActive },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       },
     ).populate("smsTemplate");

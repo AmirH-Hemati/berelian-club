@@ -63,7 +63,7 @@ export default function ChatPage({ renderSendFileIconAction }: Props) {
   );
 
   return (
-    <div className="flex flex-col h-[calc(100vh-4rem)] max-w-4xl mx-auto">
+    <div className="flex flex-col h-[calc(100vh-5rem)]">
       <ChatHeader
         conversationId={conversation._id}
         isActive={conversation.isActive}

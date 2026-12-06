@@ -9,6 +9,9 @@ import { ApiFeatures } from "../../utils/ApiFeatures.js";
 import type { UserDocument } from "../../models/user.model.js";
 import { AppError } from "../../utils/AppError.js";
 import type { SessionReportService } from "../session-report/session-report.service.js";
+import type { SmsJobData } from "../../infrastructure/sms/sms.types.js";
+import { SmsRecipientLogModel } from "../../models/sms-recipient-log.model.js";
+import SmsOutboxModel from "../../models/sms-outbox.model.js";
 
 export class AppointmentService {
   constructor(
@@ -97,48 +100,128 @@ export class AppointmentService {
     appointmentId: string,
     consultantId: mongoose.Types.ObjectId,
   ) {
-    const appointment = await AppointmentModel.findOneAndUpdate(
-      {
-        _id: appointmentId,
-        status: "pending",
-        consultant: null,
-      },
-      {
-        $set: {
-          consultant: consultantId,
-          status: "approved",
-        },
-      },
-      {
-        new: true,
-        runValidators: true,
-      },
-    );
+    const session = await mongoose.startSession();
 
-    if (!appointment) {
-      const existingAppointment =
-        await AppointmentModel.findById(appointmentId);
+    try {
+      const result = await session.withTransaction(async () => {
+        const appointment = await AppointmentModel.findOneAndUpdate(
+          {
+            _id: appointmentId,
+            status: "pending",
+            consultant: null,
+          },
+          {
+            $set: {
+              consultant: consultantId,
+              status: "approved",
+            },
+          },
+          {
+            returnDocument: "after",
+            runValidators: true,
+            session,
+          },
+        ).populate<{
+          investor: {
+            _id: mongoose.Types.ObjectId;
+            phoneNumber: string;
+          };
+        }>("investor", "_id phoneNumber");
+        if (!appointment) {
+          const existingAppointment =
+            await AppointmentModel.findById(appointmentId).session(session);
 
-      if (!existingAppointment) {
-        throw new AppError("نوبت مشاوره پیدا نشد", 404);
+          if (!existingAppointment) {
+            throw new AppError("نوبت مشاوره پیدا نشد", 404);
+          }
+
+          throw new AppError(
+            "این نوبت قبلاً توسط مشاور دیگری بررسی شده یا در وضعیت قابل تأیید نیست",
+            400,
+          );
+        }
+
+        if (!appointment.investor) {
+          throw new AppError("اطلاعات کاربر درخواست‌کننده یافت نشد", 404);
+        }
+
+        const userId = appointment.investor._id;
+
+        const localId = `appointment-approved-${appointment._id.toString()}`;
+
+        const templateSnapshot = {
+          templateId: "consultation_approved",
+          content: `سلام {{firstName}} {{lastName}} عزیز
+نوبت مشاوره شما در تاریخ ${formatPersianDate(
+            appointment.appointmentDate,
+          )} با موفقیت تأیید شد.
+برای مشاهده جزئیات نوبت و اطلاعات بیشتر، به پنل کاربری خود مراجعه کنید.`,
+        };
+
+        const jobData: SmsJobData = {
+          source: "reminder",
+          reminderType: "contract_approved",
+          recipientId: userId.toString(),
+          templateSnapshot,
+          deduplicationKey: localId,
+          localId,
+        };
+
+        await SmsRecipientLogModel.create(
+          [
+            {
+              source: "reminder",
+              reminderType: "contract_approved",
+              userId,
+              phoneNumber: appointment?.investor?.phoneNumber,
+              localId,
+              status: "queued",
+            },
+          ],
+          { session },
+        );
+
+        await SmsOutboxModel.create(
+          [
+            {
+              eventType: "sms.send",
+              source: "reminder",
+              recipientId: userId,
+              localId,
+              payload: jobData,
+              status: "pending",
+              attempts: 0,
+              nextAttemptAt: new Date(),
+            },
+          ],
+          { session },
+        );
+
+        return {
+          appointment,
+          userId: userId.toString(),
+        };
+      });
+
+      if (!result) {
+        throw new Error("تأیید نوبت مشاوره با موفقیت انجام نشد");
       }
 
-      throw new AppError(
-        "این نوبت قبلاً توسط مشاور دیگری بررسی شده یا در وضعیت قابل تأیید نیست",
-        400,
-      );
+      await this.notificationService.enqueue({
+        userId: result.userId,
+        title: "تأیید نوبت مشاوره",
+        message: `نوبت مشاوره شما در تاریخ ${formatPersianDate(
+          result.appointment.appointmentDate,
+        )} تأیید شد.`,
+        type: "appointment_approved",
+        link: `/appointments/${result.appointment._id}`,
+        deduplicationKey: `appointment-approved-${result.appointment._id}`,
+      });
+
+      return result.appointment;
+    } finally {
+      await session.endSession();
     }
-
-    await this.notificationService.enqueue({
-      userId: appointment.investor._id.toString(),
-      title: "تأیید نوبت مشاوره",
-      message: `نوبت مشاوره شما در تاریخ ${formatPersianDate(appointment.appointmentDate)} تأیید شد.`,
-      type: "appointment_approved",
-      link: `/appointments/${appointment._id}`,
-      deduplicationKey: `appointment-approved-${appointment._id}`,
-    });
-
-    return appointment;
   }
   async rejectAppointment(
     appointmentId: string,
@@ -158,7 +241,7 @@ export class AppointmentService {
         },
       },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       },
     );
@@ -198,7 +281,7 @@ export class AppointmentService {
         },
       },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       },
     );
@@ -256,7 +339,7 @@ export class AppointmentService {
         },
       },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       },
     );

@@ -1,20 +1,29 @@
 "use client";
-import { Button } from "@repo/ui";
-import { Dialog, DialogContent, DialogTrigger } from "@repo/ui";
-import { CreateUserForm } from "./CreateUserForm";
+
 import { useState } from "react";
+import { UserPlus } from "lucide-react";
+
+import { Button, Dialog, DialogContent, DialogTrigger } from "@repo/ui";
+
+import { CreateUserForm } from "./CreateUserForm";
 
 export default function AddNewUserDialog() {
   const [open, setOpen] = useState(false);
+
   function handleCloseDialog() {
     setOpen(false);
   }
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm">اضافه کردن کاربر جدید</Button>
+        <Button size="sm" className="h-10 w-full gap-2 px-4 shadow-sm sm:w-fit">
+          <UserPlus className="size-4" />
+          افزودن کاربر
+        </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-3xl! p-6! w-full max-h-[80vh] overflow-y-auto">
+
+      <DialogContent className="max-h-[80vh] w-full max-w-3xl! overflow-y-auto p-6!">
         <CreateUserForm onCloseDialog={handleCloseDialog} />
       </DialogContent>
     </Dialog>

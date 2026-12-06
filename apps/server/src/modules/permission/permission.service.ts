@@ -18,31 +18,61 @@ type UpdatePermissionInput = {
   description?: string;
   isActive?: boolean;
 };
-
 const groupInfo: Record<string, { title: string; description: string }> = {
   users: {
     title: "مدیریت کاربران",
-    description: "دسترسی به ایجاد و مدیریت کاربران",
+    description: "دسترسی به مشاهده، ایجاد، ویرایش و حذف کاربران",
   },
+
   requests: {
     title: "مدیریت درخواست‌ها",
-    description: "دسترسی به مشاهده و مدیریت درخواست‌ها",
+    description: "دسترسی به مشاهده، ایجاد، ویرایش، تأیید، رد و حذف درخواست‌ها",
   },
+
   appointments: {
     title: "مدیریت نوبت‌ها",
-    description: "دسترسی به مشاهده و مدیریت نوبت‌های مشاوره",
+    description: "دسترسی به مشاهده، ایجاد، ویرایش و مدیریت نوبت‌های مشاوره",
   },
-  conversations: {
-    title: "مدیریت گفتگوها",
-    description: "دسترسی به مشاهده و پاسخگویی به گفتگوها",
-  },
+
   files: {
     title: "مدیریت فایل‌ها",
-    description: "دسترسی به مشاهده و ارسال فایل‌ها",
+    description: "دسترسی به مشاهده، دانلود، آپلود و حذف فایل‌ها",
   },
+
+  userFiles: {
+    title: "مدیریت فایل‌های کاربران",
+    description: "دسترسی به ارسال فایل برای یک کاربر یا تمام کاربران",
+  },
+
+  userBank: {
+    title: "اطلاعات بانکی کاربران",
+    description: "دسترسی به استعلام اطلاعات بانکی کاربران",
+  },
+
+  "sms-templates": {
+    title: "مدیریت قالب‌های پیامکی",
+    description: "دسترسی به مشاهده، ایجاد، ویرایش و حذف قالب‌های پیامکی",
+  },
+
+  "sms-campaigns": {
+    title: "مدیریت کمپین‌های پیامکی",
+    description:
+      "دسترسی به مشاهده، ایجاد، ارسال، ویرایش و حذف کمپین‌های پیامکی",
+  },
+
+  sessionReports: {
+    title: "مدیریت گزارش جلسات",
+    description: "دسترسی به مشاهده، ثبت، ویرایش و حذف گزارش جلسات مشاوره",
+  },
+
   followUps: {
     title: "مدیریت پیگیری‌ها",
-    description: "دسترسی به ایجاد و مدیریت پیگیری‌ها",
+    description: "دسترسی به مشاهده، ایجاد، ویرایش، تکمیل و حذف پیگیری‌ها",
+  },
+
+  contracts: {
+    title: "مدیریت قراردادها",
+    description: "دسترسی به مشاهده، ایجاد، ویرایش و حذف قراردادها",
   },
 };
 
@@ -137,11 +167,10 @@ export class PermissionService {
   async getDefaultPermissions(role: UserRole) {
     const permissionKeys = ROLE_PERMISSION_PRESETS[role];
 
-    const permissions = await PermissionModel
-      .find({
-        key: { $in: permissionKeys },
-        isActive: true,
-      })
+    const permissions = await PermissionModel.find({
+      key: { $in: permissionKeys },
+      isActive: true,
+    })
       .select("_id")
       .lean();
 
@@ -165,7 +194,7 @@ export class PermissionService {
   }
 
   async update(id: string, data: UpdatePermissionInput) {
-    const permission = await getById(id);
+    const permission = await this.getById(id);
 
     if (permission.isSystem && data.isActive === false) {
       throw new AppError("Permissionهای سیستمی قابل غیرفعال‌سازی نیستند", 400);
@@ -179,7 +208,7 @@ export class PermissionService {
   }
 
   async delete(id: string) {
-    const permission = await getById(id);
+    const permission = await this.getById(id);
 
     if (permission.isSystem) {
       throw new AppError("Permission سیستمی قابل حذف نیست", 400);

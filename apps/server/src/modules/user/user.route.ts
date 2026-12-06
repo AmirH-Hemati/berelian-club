@@ -1,4 +1,5 @@
 import express from "express";
+
 import {
   deleteUser,
   createUser,
@@ -9,6 +10,7 @@ import {
   getUsersByRole,
   checkDuplicates,
 } from "./user.controller.js";
+
 import { validateZod } from "../../middlewares/validateZod.js";
 
 import {
@@ -16,42 +18,42 @@ import {
   createUserSchema,
   updateUserSchema,
 } from "@repo/schema";
-import { convertDateFields } from "../../middlewares/convertDateFields.js";
+
 import { protectedRoute } from "../../middlewares/auth.middleware.js";
-import { restrictTo } from "../../middlewares/authorization.middleware.js";
+import { requiredPermissions } from "../../middlewares/require-permission.js";
+
 const router = express.Router();
 
 router.use(protectedRoute);
+
 router.get("/me", setUserId, getUser);
 
 router.post(
   "/check-duplicates",
-  restrictTo("admin"),
+  requiredPermissions("users.create"),
   validateZod(checkUserDuplicatesSchema),
   checkDuplicates,
 );
 
+router.get("/by-role/:role", requiredPermissions("users.read"), getUsersByRole);
+
 router
   .route("/")
-  .get(restrictTo("admin", "consultant", "reception"), getUsers)
+  .get(requiredPermissions("users.read"), getUsers)
   .post(
-    restrictTo("admin"),
-    // convertDateFields(["birthDate", "contract.startDate", "contract.endDate"]),
+    requiredPermissions("users.create"),
     validateZod(createUserSchema),
     createUser,
   );
 
-router.get("/by-role/:role", restrictTo("admin"), getUsersByRole);
-
 router
   .route("/:id")
-  .get(restrictTo("admin", "consultant", "reception"), getUser)
+  .get(requiredPermissions("users.read"), getUser)
   .patch(
-    restrictTo("admin"),
-    convertDateFields(["birthDate", "contractStartDate", "contractEndDate"]),
+    requiredPermissions("users.update"),
     validateZod(updateUserSchema),
     updateUser,
   )
-  .delete(restrictTo("admin"), deleteUser);
+  .delete(requiredPermissions("users.delete"), deleteUser);
 
 export default router;

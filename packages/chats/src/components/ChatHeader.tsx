@@ -54,7 +54,7 @@ export function ChatHeader({
           <div className="mt-1 flex flex-wrap items-center gap-2">
             <span className="flex items-center gap-1 text-xs text-muted-foreground">
               <FileText className="size-3.5" />
-              درخواست #{requestId}
+              درخواست #{requestId.slice(0,6)}
             </span>
 
             <Badge

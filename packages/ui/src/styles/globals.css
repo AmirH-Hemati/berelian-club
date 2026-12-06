@@ -60,7 +60,6 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 }
-
 :root,
 :root.light {
   --fz-100: clamp(0.5rem, 0.58rem + 0.2vw, 0.75rem);
@@ -74,71 +73,98 @@
   --fz-900: clamp(3rem, 2.4rem + 2.8vw, 5rem);
 
   --radius: 0.625rem;
+
+  --primary: oklch(0.48 0.22 275);
+  --primary-foreground: oklch(0.99 0 0);
+
+  /* پس‌زمینه: توناژ کمتر، نزدیک‌تر به سفید */
+  --background: oklch(0.985 0.003 275);
+  --foreground: oklch(0.22 0.025 275);
+
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0.008 326);
+  --card-foreground: oklch(0.22 0.025 275);
+
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0.008 326);
-  --primary: oklch(0.488 0.243 264.376);
-  --primary-foreground: oklch(0.97 0.014 254.604);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.96 0.003 325.6);
-  --muted-foreground: oklch(0.542 0.034 322.5);
-  --accent: oklch(0.96 0.003 325.6);
-  --accent-foreground: oklch(0.212 0.019 322.12);
+  --popover-foreground: oklch(0.22 0.025 275);
+
+  /* secondary: ملایم‌تر */
+  --secondary: oklch(0.965 0.01 275);
+  --secondary-foreground: oklch(0.3 0.04 275);
+
+  /* muted: کمی روشن‌تر و کم‌توناژتر */
+  --muted: oklch(0.965 0.006 275);
+  --muted-foreground: oklch(0.5 0.02 275);
+
+  /* accent: هم‌خانواده primary (275) */
+  --accent: oklch(0.945 0.025 275);
+  --accent-foreground: oklch(0.35 0.1 275);
+
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0.005 325.62);
-  --input: oklch(0.922 0.005 325.62);
-  --ring: oklch(0.711 0.019 323.02);
-  --chart-1: oklch(0.865 0.012 325.68);
-  --chart-2: oklch(0.542 0.034 322.5);
-  --chart-3: oklch(0.435 0.029 321.78);
-  --chart-4: oklch(0.364 0.029 323.89);
-  --chart-5: oklch(0.263 0.024 320.12);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0.008 326);
-  --sidebar-primary: oklch(0.546 0.245 262.881);
-  --sidebar-primary-foreground: oklch(0.97 0.014 254.604);
-  --sidebar-accent: oklch(0.96 0.003 325.6);
-  --sidebar-accent-foreground: oklch(0.212 0.019 322.12);
-  --sidebar-border: oklch(0.922 0.005 325.62);
-  --sidebar-ring: oklch(0.711 0.019 323.02);
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0.008 326);
+
+  /* border/input: ملایم‌تر، هماهنگ با background جدید */
+  --border: oklch(0.925 0.008 275);
+  --input: oklch(0.925 0.008 275);
+  --ring: oklch(0.58 0.19 275);
+
+  --chart-1: oklch(0.48 0.22 275);
+  --chart-2: oklch(0.62 0.17 305);
+  --chart-3: oklch(0.65 0.14 235);
+  --chart-4: oklch(0.68 0.15 340);
+  --chart-5: oklch(0.6 0.12 190);
+
+  /* sidebar: کمی متمایز از background ولی نزدیک */
+  --sidebar: oklch(0.99 0.002 275);
+  --sidebar-foreground: oklch(0.22 0.025 275);
+  --sidebar-primary: oklch(0.48 0.22 275);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.96 0.012 275);
+  --sidebar-accent-foreground: oklch(0.3 0.04 275);
+  --sidebar-border: oklch(0.925 0.008 275);
+  --sidebar-ring: oklch(0.58 0.19 275);
 }
 
 .dark {
-  --background: oklch(0.145 0.008 326);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.212 0.019 322.12);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.212 0.019 322.12);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.424 0.199 265.638);
-  --primary-foreground: oklch(0.97 0.014 254.604);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.263 0.024 320.12);
-  --muted-foreground: oklch(0.711 0.019 323.02);
-  --accent: oklch(0.263 0.024 320.12);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
+  --primary: oklch(0.62 0.19 285);
+  --primary-foreground: oklch(0.98 0.005 285);
+
+  --background: oklch(0.19 0.018 275);
+  --foreground: oklch(0.95 0.008 275);
+
+  --card: oklch(0.245 0.025 275);
+  --card-foreground: oklch(0.95 0.008 275);
+
+  --popover: oklch(0.27 0.025 275);
+  --popover-foreground: oklch(0.95 0.008 275);
+
+  --secondary: oklch(0.3 0.025 275);
+  --secondary-foreground: oklch(0.93 0.008 275);
+
+  --muted: oklch(0.28 0.02 275);
+  --muted-foreground: oklch(0.72 0.02 275);
+
+  --accent: oklch(0.33 0.045 275);
+  --accent-foreground: oklch(0.94 0.01 275);
+
+  --destructive: oklch(0.68 0.19 25);
+
   --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.542 0.034 322.5);
-  --chart-1: oklch(0.865 0.012 325.68);
-  --chart-2: oklch(0.542 0.034 322.5);
-  --chart-3: oklch(0.435 0.029 321.78);
-  --chart-4: oklch(0.364 0.029 323.89);
-  --chart-5: oklch(0.263 0.024 320.12);
-  --sidebar: oklch(0.212 0.019 322.12);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.623 0.214 259.815);
-  --sidebar-primary-foreground: oklch(0.97 0.014 254.604);
-  --sidebar-accent: oklch(0.263 0.024 320.12);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.62 0.19 285);
+
+  --chart-1: oklch(0.72 0.16 275);
+  --chart-2: oklch(0.75 0.14 305);
+  --chart-3: oklch(0.75 0.12 235);
+  --chart-4: oklch(0.75 0.13 340);
+  --chart-5: oklch(0.72 0.12 190);
+
+  --sidebar: oklch(0.215 0.02 275);
+  --sidebar-foreground: oklch(0.95 0.008 275);
+  --sidebar-primary: oklch(0.62 0.19 285);
+  --sidebar-primary-foreground: oklch(0.98 0.005 285);
+  --sidebar-ring: oklch(0.62 0.19 285);
+  --sidebar-accent: oklch(0.29 0.025 275);
+  --sidebar-accent-foreground: oklch(0.95 0.008 275);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.542 0.034 322.5);
 }
 @layer base {
   * {
@@ -159,4 +185,51 @@
   html {
     @apply font-sans;
   }
+}
+
+/* Toastify - Application Theme */
+.app-toast {
+  background: var(--card) !important;
+  color: var(--card-foreground) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: 0 8px 30px rgb(0 0 0 / 10%) !important;
+  direction: rtl;
+  font-family: inherit;
+}
+
+.app-toast .Toastify__toast-body {
+  color: var(--card-foreground) !important;
+  font-size: var(--fz-300);
+  line-height: 1.8;
+}
+
+.app-toast .Toastify__close-button {
+  color: var(--muted-foreground) !important;
+  opacity: 0.8;
+}
+
+.app-toast .Toastify__close-button:hover {
+  opacity: 1;
+}
+
+.Toastify__progress-bar {
+  background: var(--primary) !important;
+}
+
+/* Toast Types */
+.app-toast.Toastify__toast--success {
+  border-right: 4px solid #16a34a !important;
+}
+
+.app-toast.Toastify__toast--error {
+  border-right: 4px solid var(--destructive) !important;
+}
+
+.app-toast.Toastify__toast--warning {
+  border-right: 4px solid #d97706 !important;
+}
+
+.app-toast.Toastify__toast--info {
+  border-right: 4px solid var(--primary) !important;
 }

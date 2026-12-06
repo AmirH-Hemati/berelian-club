@@ -156,18 +156,23 @@ export default function RequestsTable() {
                         </DropdownMenuTrigger>
 
                         <DropdownMenuContent align="end" className="w-48">
-                          {request.status === "approved" && (
-                            <DropdownMenuItem asChild>
-                              <Link
-                                href={`/account/chat/${request._id}`}
-                                className="flex cursor-pointer items-center gap-2"
-                              >
-                                <MessageCircle className="size-4" />
-                                گفتگو با پذیرش
-                              </Link>
-                            </DropdownMenuItem>
-                          )}
+                          {["approved", "completed"].includes(
+                            request.status,
+                          ) && (
+                            <>
+                              <DropdownMenuItem asChild>
+                                <Link
+                                  href={`/account/chat/${request._id}`}
+                                  className="flex cursor-pointer items-center gap-2"
+                                >
+                                  <MessageCircle className="size-4" />
+                                  مشاهده تاریخچه گفتگو
+                                </Link>
+                              </DropdownMenuItem>
 
+                              <DropdownMenuSeparator />
+                            </>
+                          )}
                           <DropdownMenuItem asChild>
                             <Link
                               href={`requests/${request._id}`}

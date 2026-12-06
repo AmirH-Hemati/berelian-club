@@ -47,13 +47,14 @@ export default function RootLayout({
                 position="top-right"
                 autoClose={5000}
                 hideProgressBar={false}
-                newestOnTop={false}
-                closeOnClick={false}
-                rtl={true}
+                newestOnTop
+                closeOnClick
+                rtl
                 pauseOnFocusLoss
                 draggable
                 pauseOnHover
                 theme="light"
+                toastClassName="app-toast"
               />
             </ThemeProvider>
           </QueryProvider>

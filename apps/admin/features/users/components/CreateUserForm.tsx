@@ -1,10 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
-
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { FormProvider, useForm, useWatch } from "react-hook-form";
 
 import {
   createUserSchema,
@@ -12,17 +9,19 @@ import {
   type UserType,
 } from "@repo/schema";
 
+import { useGetDefaultPermissions } from "@/features/permissions/hooks/useGetDefaultPermissions";
 import { useCreateUser } from "../hooks/useCreateUser";
 import { useUpdateUser } from "../hooks/useUpdateUser";
-import { useCheckUserDuplicates } from "../hooks/useCheckUserDuplicates";
-import { useGetDefaultPermissions } from "@/features/permissions/hooks/useGetDefaultPermissions";
 
+import UserPermissionsStep from "../../permissions/components/UserPermissionsStep";
 import InvestorContractStep from "./InvestorContractStep";
 import UserFormStepper from "./UserFormStepper";
-import UserPermissionsStep from "../../permissions/components/UserPermissionsStep";
 import UserIdentity from "./UserIdentity";
 
-import { Button, DialogDescription, DialogHeader, DialogTitle } from "@repo/ui";
+import { DialogDescription, DialogHeader, DialogTitle } from "@repo/ui";
+import { useCreateUserSteps } from "../hooks/useCreateUserSteps";
+import InvestorBankStep from "./InvestorBankStep";
+import { UserReviewStep } from "./UserReviewStep";
 
 type Props = {
   user?: UserType;
@@ -44,13 +43,14 @@ const PERMISSION_ROLES = ["reception", "consultant"] as const;
 const IDENTITY_STEP = "اطلاعات هویتی";
 const PERMISSIONS_STEP = "سطح دسترسی";
 const CONTRACT_STEP = "اطلاعات قرارداد";
+const BANK_STEP = "اطلاعات بانکی";
+const REVIEW_STEP = "بازبینی نهایی";
 
 export function CreateUserForm({ user, onCloseDialog }: Props) {
-  const [currentStep, setCurrentStep] = useState(1);
-
+  const { currentStep, nextStep, previousStep, goToStep } =
+    useCreateUserSteps();
   const { createUser, isCreating } = useCreateUser();
   const { updateUser, isUpdating } = useUpdateUser();
-  const { checkUserDuplicates, isChecking } = useCheckUserDuplicates();
   const { getDefaultPermissions, isLoadingDefaults } =
     useGetDefaultPermissions();
 
@@ -70,6 +70,12 @@ export function CreateUserForm({ user, onCloseDialog }: Props) {
             startDate: user?.contract?.startDate || "",
             endDate: user?.contract?.endDate || "",
           },
+          bank: {
+            cardNumber: user?.bank?.cardNumber,
+            accountHolderName: user?.bank?.accountHolderName,
+            iban: user?.bank?.iban,
+            bankName: user?.bank?.bankName,
+          },
 
           role: user?.role || "investor",
           permissions: user?.permissions || [],
@@ -80,7 +86,6 @@ export function CreateUserForm({ user, onCloseDialog }: Props) {
           phoneNumber: "",
           nationalCode: "",
           email: "",
-          // رشته خالی، نه Date
           birthDate: "",
           role: "investor",
           permissions: [],
@@ -101,11 +106,11 @@ export function CreateUserForm({ user, onCloseDialog }: Props) {
   const needsPermissions = PERMISSION_ROLES.includes(
     selectedRole as (typeof PERMISSION_ROLES)[number],
   );
-
   const visibleSteps = [
     IDENTITY_STEP,
     ...(needsPermissions ? [PERMISSIONS_STEP] : []),
-    ...(isInvestor ? [CONTRACT_STEP] : []),
+    ...(isInvestor ? [CONTRACT_STEP, BANK_STEP] : []),
+    REVIEW_STEP,
   ];
 
   const handleSubmit = (values: CreateUserInputTypes) => {
@@ -116,97 +121,12 @@ export function CreateUserForm({ user, onCloseDialog }: Props) {
     }
   };
 
-  const handleNext = async () => {
-    if (currentStep === 1) {
-      const isValid = await form.trigger(IDENTITY_FIELDS);
-
-      if (!isValid) return;
-
-      const fields = ["phoneNumber", "nationalCode", "email"] as const;
-
-      fields.forEach((name) => {
-        if (form.getFieldState(name).error?.type === "duplicate") {
-          form.clearErrors(name);
-        }
-      });
-
-      form.clearErrors("root.duplicateCheck");
-
-      const values = form.getValues();
-
-      try {
-        const result = await checkUserDuplicates({
-          phoneNumber: values.phoneNumber,
-          nationalCode: values.nationalCode,
-          ...(values.email.trim() && {
-            email: values.email.trim(),
-          }),
-          ...(isEditSession && {
-            excludeUserId: editId,
-          }),
-        });
-
-        let hasDuplicate = false;
-
-        if (result.phoneNumber) {
-          form.setError("phoneNumber", {
-            type: "duplicate",
-            message: "این شماره موبایل قبلاً ثبت شده است",
-          });
-          hasDuplicate = true;
-        }
-
-        if (result.nationalCode) {
-          form.setError("nationalCode", {
-            type: "duplicate",
-            message: "این کد ملی قبلاً ثبت شده است",
-          });
-          hasDuplicate = true;
-        }
-
-        if (result.email) {
-          form.setError("email", {
-            type: "duplicate",
-            message: "این ایمیل قبلاً ثبت شده است",
-          });
-          hasDuplicate = true;
-        }
-
-        if (hasDuplicate) return;
-
-        console.log(form.formState.errors);
-        // for submit admin
-        if (!needsPermissions && !isInvestor) {
-          await form.handleSubmit(handleSubmit)();
-          return;
-        }
-
-        setCurrentStep(2);
-      } catch {
-        form.setError("root.duplicateCheck", {
-          type: "server",
-          message: "بررسی اطلاعات با خطا مواجه شد. لطفاً دوباره تلاش کنید.",
-        });
-      }
-
-      return;
-    }
-
-    if (currentStep === 2) {
-      await form.handleSubmit(handleSubmit)();
-    }
-  };
-
-  const handlePrevious = () => {
-    setCurrentStep((step) => Math.max(1, step - 1));
-  };
-
   const handleRoleChange = async (role: CreateUserInputTypes["role"]) => {
     form.setValue("role", role, {
       shouldValidate: true,
     });
 
-    setCurrentStep(1);
+    goToStep(1);
 
     form.clearErrors("root.permissions");
 
@@ -254,82 +174,53 @@ export function CreateUserForm({ user, onCloseDialog }: Props) {
       <div className="mt-5 mb-2">
         <UserFormStepper currentStep={currentStep} steps={visibleSteps} />
       </div>
+      <FormProvider {...form}>
+        <form className="mt-5 flex flex-col gap-6">
+          {currentStep === 1 && (
+            <UserIdentity
+              role={selectedRole}
+              handleRoleChange={handleRoleChange}
+              nextStep={nextStep}
+              isEditSession={isEditSession}
+              editId={editId}
+              isSubmitting={isWorking}
+            />
+          )}
 
-      <form
-        onSubmit={form.handleSubmit(handleSubmit)}
-        className="mt-5 flex flex-col gap-6"
-      >
-        {currentStep === 1 && (
-          <UserIdentity
-            control={form.control}
-            handleRoleChange={handleRoleChange}
-            form={form}
-          />
-        )}
+          {currentStep === 2 && needsPermissions && (
+            <UserPermissionsStep onNext={nextStep} onPrevious={previousStep} />
+          )}
 
-        {currentStep === 2 && needsPermissions && (
-          <UserPermissionsStep control={form.control} />
-        )}
+          {currentStep === 2 && isInvestor && (
+            <InvestorContractStep onNext={nextStep} onPrevious={previousStep} />
+          )}
 
-        {currentStep === 2 && isInvestor && (
-          <InvestorContractStep control={form.control} />
-        )}
+          {currentStep === 3 && isInvestor && (
+            <InvestorBankStep onPrevious={previousStep} onNext={nextStep} />
+          )}
+          {currentStep === visibleSteps.length && (
+            <UserReviewStep
+              onPrevious={previousStep}
+              onEditStep={goToStep}
+              onSubmit={form.handleSubmit(handleSubmit)}
+              isSubmitting={isWorking}
+              isEditSession={isEditSession}
+            />
+          )}
 
-        {form.formState.errors.root?.duplicateCheck && (
-          <p className="text-sm text-destructive">
-            {form.formState.errors.root.duplicateCheck.message}
-          </p>
-        )}
+          {form.formState.errors.root?.duplicateCheck && (
+            <p className="text-sm text-destructive">
+              {form.formState.errors.root.duplicateCheck.message}
+            </p>
+          )}
 
-        {form.formState.errors.root?.permissions && (
-          <p className="text-sm text-destructive">
-            {form.formState.errors.root.permissions.message}
-          </p>
-        )}
-
-        <div className="flex items-center gap-3 pt-2 mr-auto border-t">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={currentStep === 1 ? onCloseDialog : handlePrevious}
-            disabled={isWorking || isChecking || isLoadingDefaults}
-          >
-            {currentStep === 1 ? (
-              "انصراف"
-            ) : (
-              <>
-                <ArrowRight className="size-4" />
-                مرحله قبل
-              </>
-            )}
-          </Button>
-
-          <Button
-            type={currentStep === 2 ? "submit" : "button"}
-            onClick={currentStep === 1 ? handleNext : undefined}
-            disabled={isWorking || isChecking || isLoadingDefaults}
-          >
-            {isWorking ? (
-              "در حال ثبت..."
-            ) : isChecking ? (
-              "در حال بررسی اطلاعات..."
-            ) : isLoadingDefaults ? (
-              "در حال دریافت دسترسی‌ها..."
-            ) : currentStep === 2 ? (
-              isEditSession ? (
-                "ذخیره تغییرات"
-              ) : (
-                "ایجاد کاربر"
-              )
-            ) : (
-              <>
-                مرحله بعد
-                <ArrowLeft className="size-4" />
-              </>
-            )}
-          </Button>
-        </div>
-      </form>
+          {form.formState.errors.root?.permissions && (
+            <p className="text-sm text-destructive">
+              {form.formState.errors.root.permissions.message}
+            </p>
+          )}
+        </form>
+      </FormProvider>
     </>
   );
 }

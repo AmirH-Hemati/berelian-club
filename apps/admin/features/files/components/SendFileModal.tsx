@@ -73,10 +73,17 @@ export function SendFileModal({
             <Paperclip className="size-4" />
           </Button>
         ) : (
-          <Button size="sm" variant="secondary" className="w-full sm:w-fit">
-            <FilesIcon />
-            ارسال فایل
-          </Button>
+          <DialogTrigger asChild>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="h-9 gap-2 px-3 text-xs font-medium"
+            >
+              <Paperclip className="size-4" />
+              ارسال فایل
+            </Button>
+          </DialogTrigger>
         )}
       </DialogTrigger>
       <DialogContent

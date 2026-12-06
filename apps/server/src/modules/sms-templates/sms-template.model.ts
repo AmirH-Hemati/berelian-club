@@ -33,12 +33,6 @@ const smsTemplateSchema = new mongoose.Schema<SmsTemplateDocument>(
       default: true,
     },
 
-    isDeleted: {
-      type: Boolean,
-      default: false,
-      select: false,
-    },
-
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

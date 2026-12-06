@@ -26,7 +26,16 @@ export class OtpService {
 
     await verification.save();
 
-    await this.smsProvider.sendOtp(phoneNumber, verificationCode);
+    try {
+      await this.smsProvider.sendOtp(phoneNumber, verificationCode);
+    } catch (error) {
+      await VerificationModel.updateOne(
+        { _id: verification._id },
+        { $set: { isUsed: true } },
+      );
+
+      throw error;
+    }
 
     return {
       verificationCode,

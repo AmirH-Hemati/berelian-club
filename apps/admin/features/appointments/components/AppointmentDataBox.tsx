@@ -8,7 +8,6 @@ import {
   CardContent,
   CardFooter,
   Separator,
-  StatusBadge,
   Button,
   SectionTitle,
   InfoItem,
@@ -145,7 +144,7 @@ export default function AppointmentDataBox({ appointment }: Props) {
               icon={<CalendarCheck className="size-5" />}
               label="وضعیت قرارداد"
               value={
-                contractStatuses[investor?.contractStatus ?? ""] || "نامشخص"
+                contractStatuses[investor?.contract?.status ?? ""] || "نامشخص"
               }
             />
           </div>
@@ -358,7 +357,7 @@ export default function AppointmentDataBox({ appointment }: Props) {
 
       <Separator />
 
-      <CardFooter className="flex flex-wrap justify-end gap-2">
+      <CardFooter className="flex flex-wrap justify-end gap-3 py-5">
         {appointment.status === "pending" && (
           <>
             <RejectAppointmentDialog appointmentId={appointment._id} />
@@ -366,9 +365,10 @@ export default function AppointmentDataBox({ appointment }: Props) {
             <Button
               onClick={() => approveAppointment(appointment._id)}
               disabled={isPending}
+              className="h-11 min-w-36 gap-2 px-5 text-sm font-medium shadow-sm"
             >
-              <CheckCircle className="size-4" />
-              تایید جلسه
+              <CheckCircle className="size-[18px]" />
+              {isPending ? "در حال تأیید..." : "تأیید جلسه"}
             </Button>
           </>
         )}
@@ -377,9 +377,10 @@ export default function AppointmentDataBox({ appointment }: Props) {
           <Button
             onClick={() => completeAppointment(appointment._id)}
             disabled={isPendingComplete}
+            className="h-11 min-w-36 gap-2 px-5 text-sm font-medium shadow-sm"
           >
-            <Check className="size-4" />
-            جلسه انجام شد
+            <Check className="size-[18px]" />
+            {isPendingComplete ? "در حال تکمیل..." : "جلسه انجام شد"}
           </Button>
         )}
 

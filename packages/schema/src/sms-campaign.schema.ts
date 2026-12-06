@@ -35,6 +35,8 @@ export type SmsCampaign = {
   sentCount: number;
   failedCount: number;
   status: "queued" | "processing" | "completed" | "failed";
+  startedAt: Date;
+  completedAt: Date;
   createdAt: string;
   updatedAt: string;
 };

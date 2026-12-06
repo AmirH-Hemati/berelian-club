@@ -177,21 +177,25 @@ export default function BirthdaySmsTemplateSetting() {
   );
 
   const settingQuery = useBirthdayTemplateSetting();
-  const templatesQuery = useSmsTemplates();
+  const {
+    templates,
+    isLoading: isLoadingTemplate,
+    isError,
+    refetch,
+  } = useSmsTemplates();
   const updateMutation = useUpdateBirthdayTemplate();
 
   const setting = settingQuery.data;
-  const templates = templatesQuery.data ?? [];
 
   const savedTemplateId = getTemplateId(setting?.smsTemplate);
 
   const savedTemplate = useMemo(
-    () => templates.find((t) => t._id === savedTemplateId) ?? null,
+    () => templates.find((t: any) => t._id === savedTemplateId) ?? null,
     [templates, savedTemplateId],
   );
 
   const selectedTemplate = useMemo(
-    () => templates.find((t) => t._id === selectedTemplateId) ?? null,
+    () => templates.find((t: any) => t._id === selectedTemplateId) ?? null,
     [templates, selectedTemplateId],
   );
 
@@ -206,7 +210,7 @@ export default function BirthdaySmsTemplateSetting() {
   };
 
   /* ------------------------------ Loading ------------------------------ */
-  if (settingQuery.isLoading || templatesQuery.isLoading) {
+  if (settingQuery.isLoading || isLoadingTemplate) {
     return (
       <div className="flex min-h-[320px] items-center justify-center">
         <div className="flex items-center gap-3 text-sm text-muted-foreground">
@@ -218,7 +222,7 @@ export default function BirthdaySmsTemplateSetting() {
   }
 
   /* ------------------------------- Error ------------------------------- */
-  if (settingQuery.isError || templatesQuery.isError) {
+  if (settingQuery.isError || isError) {
     return (
       <Alert variant="destructive" className="text-right">
         <AlertCircle className="size-4" />
@@ -234,7 +238,7 @@ export default function BirthdaySmsTemplateSetting() {
             size="sm"
             onClick={() => {
               settingQuery.refetch();
-              templatesQuery.refetch();
+              refetch();
             }}
             className="gap-2 border-current bg-transparent text-current hover:bg-current/10"
           >
@@ -289,7 +293,7 @@ export default function BirthdaySmsTemplateSetting() {
           </CardHeader>
 
           <CardContent className="space-y-2.5 p-4 pt-0 sm:p-6 sm:pt-0">
-            {templates.map((template) => {
+            {templates.map((template: any) => {
               const isPicked = selectedTemplateId === template._id;
               const isCurrentlySaved = savedTemplateId === template._id;
 

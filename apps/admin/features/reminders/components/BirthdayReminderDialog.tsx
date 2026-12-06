@@ -22,7 +22,7 @@ export function BirthdayReminderDialog({ open, onOpenChange }: Props) {
         dir="rtl"
         className="
           w-[calc(100%-2rem)]
-          max-w-5xl!
+          max-w-6xl!
           max-h-[90vh]
           overflow-y-auto
           gap-0

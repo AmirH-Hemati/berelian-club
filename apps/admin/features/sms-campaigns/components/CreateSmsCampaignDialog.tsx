@@ -26,6 +26,7 @@ import {
   SelectValue,
   Separator,
   ShadcnFormField,
+  Spinner,
 } from "@repo/ui";
 
 import { SmsTemplatePicker } from "@/features/sms-templates/components/SmsTemplatePicker";
@@ -82,7 +83,7 @@ export function CreateSmsCampaignDialog() {
 
   const queryClient = useQueryClient();
   const createCampaignMutation = useCreateSmsCampaign();
-  const { data: templates, isLoading: isLoadingTemplates } = useSmsTemplates();
+  const { templates, isLoading: isLoadingTemplates } = useSmsTemplates();
 
   const form = useForm<CreateSmsCampaignInput>({
     resolver: zodResolver(createSmsCampaignSchema),
@@ -95,7 +96,7 @@ export function CreateSmsCampaignDialog() {
   const selectedTemplateId = form.watch("templateId");
 
   const selectedTemplate = useMemo(
-    () => templates?.find((t) => t._id === selectedTemplateId) ?? null,
+    () => templates?.find((t: any) => t._id === selectedTemplateId) ?? null,
     [templates, selectedTemplateId],
   );
 
@@ -128,7 +129,7 @@ export function CreateSmsCampaignDialog() {
         dir="rtl"
         className="
           w-[calc(100%-2rem)]
-          max-w-5xl!
+          max-w-6xl!
           max-h-[90vh]
           overflow-y-auto
           gap-5
@@ -207,13 +208,17 @@ export function CreateSmsCampaignDialog() {
               <Separator />
 
               {/* Template picker */}
-              <SmsTemplatePicker
-                control={form.control}
-                name="templateId"
-                label="انتخاب قالب پیامک"
-                templates={templates}
-                isLoading={isLoadingTemplates}
-              />
+              {isLoadingTemplates ? (
+                <Spinner />
+              ) : (
+                <SmsTemplatePicker
+                  control={form.control}
+                  name="templateId"
+                  label="انتخاب قالب پیامک"
+                  templates={templates}
+                  isLoading={isLoadingTemplates}
+                />
+              )}
             </div>
 
             {/* Preview */}

@@ -44,7 +44,7 @@ export class AuthService {
       userId,
       { $set: data },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       },
     ).select("-password");

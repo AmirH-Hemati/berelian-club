@@ -55,7 +55,7 @@ export const createPermission = CatchError(
 
 export const updatePermission = CatchError(
   async (req: Request, res: Response) => {
-    const permission = await permissionService.update(req.params.id, req.body);
+    const permission = await permissionService.update(req.params.id as string, req.body);
 
     res.status(200).json({
       status: "success",
@@ -68,7 +68,7 @@ export const updatePermission = CatchError(
 
 export const deletePermissionn = CatchError(
   async (req: Request, res: Response) => {
-    const permission = await permissionService.delete(req.params.id);
+    const permission = await permissionService.delete(req.params.id as string);
 
     res.status(200).json({
       status: "success",

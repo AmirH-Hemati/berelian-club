@@ -6,7 +6,6 @@ export interface SmsTemplateDocument extends mongoose.Document {
   content: string;
   variables: string[];
   isActive: boolean;
-  isDeleted: boolean;
   createdBy: mongoose.Types.ObjectId;
   updatedBy?: mongoose.Types.ObjectId;
   createdAt: Date;

@@ -137,7 +137,8 @@ export default function UserRequestDataBox({ request }: Props) {
               icon={<CalendarCheck className="size-5" />}
               label="وضعیت قرارداد"
               value={
-                contractStatuses[investor?.contractStatus ?? ""] || "نامشخص"
+                contractStatuses[investor?.contract?.startDate ?? ""] ||
+                "نامشخص"
               }
             />
 
@@ -145,8 +146,8 @@ export default function UserRequestDataBox({ request }: Props) {
               icon={<Clock3 className="size-5" />}
               label="روزهای باقی‌مانده قرارداد"
               value={
-                investor?.contractDaysRemaining != null
-                  ? `${investor.contractDaysRemaining} روز`
+                investor?.contract?.contractDaysRemaining != null
+                  ? `${investor.contract?.contractDaysRemaining} روز`
                   : "—"
               }
             />

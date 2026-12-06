@@ -124,22 +124,39 @@ export class SmsTemplateService {
       throw error;
     }
   }
-
-  async deleteSmsTemplate(id: string, adminId: string) {
-    const template = await SmsTemplateModel.findOne({
-      _id: id,
-      isDeleted: false,
-    });
+  async toggleSmsTemplateActive(id: string, adminId: string) {
+    const template = await SmsTemplateModel.findOneAndUpdate(
+      {
+        _id: id,
+      },
+      [
+        {
+          $set: {
+            isActive: { $not: ["$isActive"] },
+            updatedBy: new mongoose.Types.ObjectId(adminId),
+          },
+        },
+      ],
+      {
+        new: true,
+      },
+    );
 
     if (!template) {
       throw new AppError("قالب پیامکی مورد نظر پیدا نشد", 404);
     }
 
-    template.isDeleted = true;
-    template.isActive = false;
-    template.updatedBy = new mongoose.Types.ObjectId(adminId);
+    return template;
+  }
 
-    await template.save();
+  async deleteSmsTemplate(id: string) {
+    const template = await SmsTemplateModel.findOneAndDelete({
+      _id: id,
+    });
+
+    if (!template) {
+      throw new AppError("قالب پیامکی مورد نظر پیدا نشد", 404);
+    }
 
     return template;
   }
@@ -148,15 +165,19 @@ export class SmsTemplateService {
     const user = await UserModel.findById(userId).populate("contract").lean();
 
     if (!user) {
-      throw new Error(`User ${userId} not found`);
+      throw new Error(`کاربر موردنظر با شناسه ${userId} پیدا نشد.`);
     }
 
     if (!user.isActive) {
-      throw new Error(`Recipient ${userId} is inactive`);
+      throw new Error(
+        `ارسال پیامک انجام نشد؛ حساب کاربری این مخاطب غیرفعال است.`,
+      );
     }
 
     if (!user.phoneNumber) {
-      throw new Error(`Recipient ${userId} has no phone number`);
+      throw new Error(
+        `ارسال پیامک انجام نشد؛ شماره تلفن همراه این مخاطب ثبت نشده است.`,
+      );
     }
 
     const contract = user.contract;

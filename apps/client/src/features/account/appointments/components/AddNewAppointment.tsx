@@ -60,7 +60,7 @@ export default function AddNewAppointment() {
       <DialogTrigger asChild>
         <Button>ثبت مشاوره جدید</Button>
       </DialogTrigger>
-      <DialogContent className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden sm:max-w-lg ">
+      <DialogContent className="flex max-h-[90dvh] flex-col gap-0  sm:max-w-lg ">
         <DialogHeader>
           <DialogTitle> رزرو مشاوره</DialogTitle>
           <DialogDescription>
@@ -73,7 +73,7 @@ export default function AddNewAppointment() {
           onSubmit={form.handleSubmit(handleSubmit)}
         >
           <div
-            className="min-h-0 flex-1 space-y-4  overflow-y-auto overflow-hidden "
+            className="min-h-0 flex-1 space-y-4  overflow-y-auto  "
             style={{ scrollbarWidth: "thin" }}
           >
             <CustomDatePicker

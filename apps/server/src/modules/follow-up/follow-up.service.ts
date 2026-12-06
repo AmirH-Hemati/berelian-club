@@ -73,7 +73,7 @@ export class FollowUpService {
         },
       },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       },
     );

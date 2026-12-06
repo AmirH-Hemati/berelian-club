@@ -1,6 +1,7 @@
 import express from "express";
 import {
   getMessages,
+  markMessagesAsRead,
   sendFileMessage,
   sendMessage,
 } from "./message.controller.js";
@@ -10,6 +11,7 @@ import { restrictTo } from "../../middlewares/authorization.middleware.js";
 const router = express.Router();
 
 router.use(protectedRoute);
+router.patch("/requests/:requestId/read", markMessagesAsRead);
 
 router.get("/:conversationId", getMessages);
 

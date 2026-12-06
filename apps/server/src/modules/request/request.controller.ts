@@ -84,6 +84,18 @@ export const getUserRequests = CatchError(async (req, res) => {
   });
 });
 
+export const getMyActiveRequests = CatchError(async (req, res) => {
+  const userId = (req.user as UserDocument)._id.toString();
+
+  const result = await requestService.getMyActiveRequests(userId, req.query);
+
+  return res.status(200).json({
+    status: "success",
+    data: result.requests,
+    pagination: result.pagination,
+  });
+});
+
 export const getUserRequestsByParams = CatchError(async (req, res) => {
   const userId = req.params.id as string;
 

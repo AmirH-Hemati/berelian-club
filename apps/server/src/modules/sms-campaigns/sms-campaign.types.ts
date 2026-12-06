@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 import type { SmsRecipientRole } from "@repo/schema";
 
 export type SmsCampaignStatus =
-  "queued" | "processing" | "completed" | "partially_failed" | "failed";
+  "queued" | "processing" | "sent" | "partially_failed" | "failed";
 
 export interface SmsCampaignDocument extends mongoose.Document {
   template: mongoose.Types.ObjectId;

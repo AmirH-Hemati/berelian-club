@@ -10,10 +10,11 @@ export function useSmsCampaigns() {
   });
 
   return {
-    campaigns: query.data ?? [],
-    isLoading: query.isLoading,
-    isError: query.isError,
-    error: query.error,
-    refetch: query.refetch,
+    campaigns: query?.data?.data ?? [],
+    pagination: query?.data?.pagination ?? null,
+    isLoading: query?.isLoading,
+    isError: query?.isError,
+    error: query?.error,
+    refetch: query?.refetch,
   };
 }

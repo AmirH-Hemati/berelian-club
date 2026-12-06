@@ -5,6 +5,8 @@ import { ApiFeatures } from "../../utils/ApiFeatures.js";
 import { AppError } from "../../utils/AppError.js";
 import type ContractService from "../contract/contract.service.js";
 import type { PermissionService } from "../permission/permission.service.js";
+import type { UserBankService } from "../bank/userBank.service.js";
+import mongoose from "mongoose";
 
 type CreateUserInput = {
   firstName: string;
@@ -12,56 +14,205 @@ type CreateUserInput = {
   phoneNumber: string;
   nationalCode: string;
   email?: string;
-  birthDate?: Date;
+  birthDate?: string;
   role?: "admin" | "investor" | "reception" | "consultant";
 
   permissions?: string[];
 
   contract?: {
-    startDate: Date;
-    endDate: Date;
+    startDate: string;
+    endDate: string;
     status: ContractStatus;
   };
 
-  bankAccountNumber?: string;
-  shabaNumber?: string;
+  bank?: {
+    cardNumber: string;
+    accountHolderName: string;
+    iban: string;
+    bankName: string;
+  };
+};
+
+export type UpdateUserInput = Partial<
+  Omit<CreateUserInput, "bank" | "contract" | "permissions">
+> & {
+  permissions?: string[];
+  bank?: CreateUserInput["bank"];
+  contract?: CreateUserInput["contract"];
 };
 
 export class UserService {
   constructor(
     private readonly permissionService: PermissionService,
     private readonly contractService: ContractService,
+    private readonly userBankService: UserBankService,
   ) {}
 
   async createUser(data: CreateUserInput) {
+    const { bank, contract, ...userData } = data;
+
     const permissionIds = await this.permissionService.validateAndGetIds(
       data.permissions ?? [],
     );
 
-    const { contract, ...userData } = data;
-
-    const user = await UserModel.create({
-      ...userData,
-      permissions: permissionIds,
-    });
-
-    console.log(userData);
-
-    if (user.role === "investor" && contract) {
-      await this.contractService.createContract({
-        ...contract,
-        user: user._id,
-      });
+    if (data.role === "investor" && (!bank || !contract)) {
+      throw new AppError(
+        "اطلاعات قرارداد و بانکی سرمایه‌گذار الزامی است.",
+        400,
+      );
     }
 
-    return user;
+    const normalizedBank = bank
+      ? {
+          ...bank,
+          cardNumber: bank.cardNumber.replace(/\D/g, ""),
+        }
+      : undefined;
+
+    const session = await mongoose.startSession();
+
+    try {
+      const user = await session.withTransaction(async () => {
+        const [createdUser] = await UserModel.create(
+          [
+            {
+              ...userData,
+              permissions: permissionIds,
+            },
+          ],
+          { session },
+        );
+
+        if (!createdUser) {
+          throw new AppError("ساخت کاربر با خطا مواجه شد.", 500);
+        }
+
+        if (createdUser.role === "investor") {
+          await this.contractService.createContract(
+            {
+              ...contract!,
+              user: createdUser._id,
+            },
+            session,
+          );
+
+          await this.userBankService.createUserBank(
+            {
+              ...normalizedBank!,
+              user: createdUser._id,
+            },
+            session,
+          );
+        }
+
+        return createdUser;
+      });
+
+      return user;
+    } finally {
+      await session.endSession();
+    }
+  }
+
+  async updateUser(userId: string, data: UpdateUserInput) {
+    const { bank, contract, permissions, ...userData } = data;
+
+    const normalizedBank = bank
+      ? {
+          ...bank,
+          cardNumber: bank.cardNumber.replace(/\D/g, ""),
+        }
+      : undefined;
+
+    const session = await mongoose.startSession();
+
+    try {
+      const updatedUser = await session.withTransaction(async () => {
+        const existingUser = await UserModel.findById(userId).session(session);
+
+        if (!existingUser) {
+          throw new AppError("کاربر موردنظر پیدا نشد.", 404);
+        }
+
+        const permissionIds =
+          permissions !== undefined
+            ? await this.permissionService.validateAndGetIds(permissions)
+            : undefined;
+
+        const updateData: Record<string, unknown> = {
+          ...userData,
+        };
+
+        if (permissionIds !== undefined) {
+          updateData.permissions = permissionIds;
+        }
+
+        const user = await UserModel.findByIdAndUpdate(
+          userId,
+          {
+            $set: updateData,
+          },
+          {
+            new: true,
+            runValidators: true,
+            session,
+          },
+        );
+
+        if (!user) {
+          throw new AppError("آپدیت اطلاعات کاربر با خطا مواجه شد.", 500);
+        }
+
+        if (contract !== undefined) {
+          if (user.role !== "investor") {
+            throw new AppError(
+              "اطلاعات قرارداد فقط برای سرمایه‌گذار قابل ثبت است.",
+              400,
+            );
+          }
+
+          await this.contractService.updateOrCreateContract(
+            user._id,
+            contract,
+            session,
+          );
+        }
+
+        if (normalizedBank !== undefined) {
+          if (user.role !== "investor") {
+            throw new AppError(
+              "اطلاعات بانکی فقط برای سرمایه‌گذار قابل ثبت است.",
+              400,
+            );
+          }
+
+          await this.userBankService.updateOrCreateUserBank(
+            user._id,
+            normalizedBank,
+            session,
+          );
+        }
+
+        return user;
+      });
+
+      if (!updatedUser) {
+        throw new AppError("آپدیت اطلاعات کاربر با خطا مواجه شد.", 500);
+      }
+
+      return updatedUser;
+    } finally {
+      await session.endSession();
+    }
   }
 
   async getUser(id: string) {
-    const user = await UserModel.findById(id).populate({
-      path: "contract",
-      select: "startDate endDate status",
-    });
+    const user = await UserModel.findById(id)
+      .populate({
+        path: "contract",
+        select: "startDate endDate status",
+      })
+      .populate("bank");
 
     if (!user) {
       throw new AppError("کاربر موردنظر پیدا نشد", 404);
@@ -79,10 +230,12 @@ export class UserService {
 
     const { total, limit, page, totalPages } = await features.pagination();
 
-    const users = await features.query.populate({
-      path: "contract",
-      select: "startDate endDate status",
-    });
+    const users = await features.query
+      .populate({
+        path: "contract",
+        select: "startDate endDate status",
+      })
+      .populate("bank");
     return {
       users,
       pagination: {
@@ -141,13 +294,17 @@ export class UserService {
   }
 
   async getContractDaysRemaining(userId: string) {
-    const user = await UserModel.findById(userId);
+    const user = await UserModel.findById(userId).populate(
+      "contract",
+      "contractDaysRemaining",
+    );
 
-    return user?.contractDaysRemaining ?? 0;
+    return user?.contract?.contractDaysRemaining ?? 0;
   }
-  async getUsersByRole(role: UserRole) {
-    return UserModel.find({ role }).select(
-      "_id  firstName lastName phoneNumber role",
+
+  async getUsersByRole(role: UserRole | "all") {
+    return UserModel.find(role === "all" ? {} : { role }).select(
+      "_id firstName lastName phoneNumber role",
     );
   }
 

@@ -7,6 +7,7 @@ import {
   Users,
   MessageSquareText,
   Megaphone,
+  MessagesSquare,
 } from "lucide-react";
 
 export const sidebarData = [
@@ -29,6 +30,11 @@ export const sidebarData = [
     label: "درخواست‌ها",
     icon: FileText,
     href: "/requests",
+  },
+  {
+    label: "گفتگوهای فعال",
+    icon: MessagesSquare,
+    href: "/myActiveConversations",
   },
   {
     label: "فایل‌ها",

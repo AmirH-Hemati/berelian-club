@@ -10,7 +10,6 @@ import {
   cn
 } from "@repo/ui";
 import { ShadcnFormField } from "@repo/ui"; 
-import { SmsTemplate } from "@/features/reminders/services/reminder-template-settings.service";
 
 
 /* -------------------------------------------------------------------------- */
@@ -64,7 +63,7 @@ function TemplatesEmpty() {
 /* -------------------------------------------------------------------------- */
 
 type TemplateRowProps = {
-  template: SmsTemplate;
+  template: any;
   isSelected: boolean;
   value: string;
   onChange: (value: string) => void;
@@ -153,7 +152,7 @@ type SmsTemplatePickerProps = {
   control: any; // FormControl از react-hook-form — type دقیق بذار اگه داری
   name?: string;
   label?: string;
-  templates?: SmsTemplate[];
+  templates?: any;
   isLoading?: boolean;
 };
 
@@ -198,7 +197,7 @@ export function SmsTemplatePicker({
               onValueChange={field.onChange}
               className="grid gap-2.5"
             >
-              {templates.map((template) => (
+              {templates.map((template:any) => (
                 <TemplateRow
                   key={template._id}
                   template={template}

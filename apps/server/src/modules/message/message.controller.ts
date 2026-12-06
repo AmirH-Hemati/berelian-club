@@ -45,6 +45,24 @@ export const getMessages = CatchError(async (req: Request, res: Response) => {
   });
 });
 
+export const markMessagesAsRead = CatchError(
+  async (req: Request, res: Response) => {
+    const user = req.user as UserDocument;
+
+    const result = await messageService.markMessagesAsRead(
+      req.params.requestId as string,
+      user._id.toString(),
+      user.role === "admin",
+    );
+
+    return res.status(200).json({
+      status: "success",
+      message: "پیام‌ها با موفقیت خوانده شدند.",
+      data: result,
+    });
+  },
+);
+
 export const sendFileMessage = CatchError(
   async (req: Request, res: Response) => {
     const user = req.user as UserDocument;

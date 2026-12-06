@@ -1,3 +1,11 @@
+export type SMS_REMINDER_TYPES =
+  | "birthday"
+  | "contract_start"
+  | "contract_expiry"
+  | "request_approved"
+  | "contract_approved"
+  | "new_file_uploaded";
+
 export type SmsJobData =
   | {
       source: "campaign";
@@ -7,7 +15,7 @@ export type SmsJobData =
     }
   | {
       source: "reminder";
-      reminderType: "birthday" | "contract_start" | "contract_expiry";
+      reminderType: SMS_REMINDER_TYPES;
       recipientId: string;
       templateSnapshot: {
         templateId: string;

@@ -1,49 +1,49 @@
-import { validateZod } from "./../../middlewares/validateZod";
 import { Router } from "express";
 import { protectedRoute } from "../../middlewares/auth.middleware.js";
-import { restrictTo } from "../../middlewares/authorization.middleware.js";
+import { requiredPermissions } from "../../middlewares/require-permission.js";
 import { smsTemplateSchema } from "@repo/schema";
+
 import {
   createTemplate,
   deleteTemplate,
   getAllTemplates,
   getSmsTemplateVariables,
   getTemplate,
+  toggleSmsTemplateActive,
   updateTemplate,
 } from "./sms-template.controller.js";
 
+import { validateZod } from "../../middlewares/validateZod.js";
+
 const router = Router();
 
-router.use(protectedRoute, restrictTo("admin", "reception"));
+router.use(protectedRoute);
 
 router.get(
   "/variables",
-  // requirePermission("sms-templates", "read"),
+  requiredPermissions("sms-templates.read"),
   getSmsTemplateVariables,
 );
 
 router
   .route("/")
-  .post(validateZod(smsTemplateSchema), createTemplate)
-  .get(
-    // validateRequest(getSmsTemplatesQuerySchema, "query"),
-    getAllTemplates,
-  );
+  .post(
+    requiredPermissions("sms-templates.create"),
+    validateZod(smsTemplateSchema),
+    createTemplate,
+  )
+  .get(requiredPermissions("sms-templates.read"), getAllTemplates);
+
+router.patch(
+  "/:id/toggle-active",
+  requiredPermissions("sms-templates.update"),
+  toggleSmsTemplateActive,
+);
 
 router
   .route("/:id")
-  .get(
-    // validateRequest(smsTemplateIdSchema, "params"),
-    getTemplate,
-  )
-  .patch(
-    // validateRequest(smsTemplateIdSchema, "params"),
-    // validateRequest(updateSmsTemplateSchema),
-    updateTemplate,
-  )
-  .delete(
-    // validateRequest(smsTemplateIdSchema, "params"),
-    deleteTemplate,
-  );
+  .get(requiredPermissions("sms-templates.read"), getTemplate)
+  .patch(requiredPermissions("sms-templates.update"), updateTemplate)
+  .delete(requiredPermissions("sms-templates.delete"), deleteTemplate);
 
 export default router;

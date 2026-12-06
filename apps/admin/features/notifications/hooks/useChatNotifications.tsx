@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import { useSocket } from "@repo/chat";
-import { MessageSquareText } from "lucide-react";
+import { MessageSquareText, ArrowLeft, Bell } from "lucide-react";
 
 interface ChatNotificationPayload {
   _id: string;
@@ -29,43 +29,76 @@ export function useChatNotifications() {
     const handleChatNotification = (notification: ChatNotificationPayload) => {
       const isAccountPanel = pathname.startsWith("/account");
 
+      const isCurrentConversation =
+        pathname === `/myActiveConversations/${notification.requestId}` ||
+        pathname === `/chat/${notification.requestId}` ||
+        pathname === `/account/chat/${notification.requestId}`;
+
       const chatPath = isAccountPanel
         ? `/account/chat/${notification.requestId}`
         : `/chat/${notification.requestId}`;
+
+      if (isCurrentConversation) return;
       if (pathname === chatPath) return;
 
       const senderName = `${notification.sender.firstName} ${notification.sender.lastName}`;
+
+      const initials = `${notification.sender.firstName?.[0] ?? ""}${notification.sender.lastName?.[0] ?? ""}`;
 
       toast(
         <button
           type="button"
           dir="rtl"
-          className="flex w-full items-start gap-3 text-right cursor-pointer"
           onClick={() => {
             toast.dismiss(notification._id);
             router.push(chatPath);
           }}
+          className="group flex w-full flex-col text-right"
         >
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <MessageSquareText />
-          </div>
+          {/* Header */}
+          <div className="flex w-full items-center gap-3">
+            <div className="relative flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <MessageSquareText size={23} strokeWidth={2} />
 
-          <div className="min-w-0 flex-1">
-            <div className="mb-1 flex items-center justify-between gap-2">
-              <span className="truncate text-200 font-bold text-gray-900 dark:text-white">
-                {senderName}
+              <span className="absolute -left-1 -top-1 flex size-4 items-center justify-center rounded-full border-2 border-white bg-primary dark:border-gray-900">
+                <span className="size-1.5 rounded-full bg-white" />
               </span>
-
-              <span className="shrink-0 text-100 text-primary">پیام جدید</span>
             </div>
 
-            <p className="line-clamp-2 wrap-break-word text-200 leading-6 text-gray-600 dark:text-gray-300">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-2">
+                <p className="truncate text-sm font-bold text-gray-900 dark:text-white">
+                  {senderName}
+                </p>
+
+                <span className="flex shrink-0 items-center gap-1 rounded-full bg-primary/10 px-2 py-1 text-[10px] font-semibold text-primary">
+                  <Bell size={11} />
+                  پیام جدید
+                </span>
+              </div>
+
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                برای شما پیام ارسال کرده است
+              </p>
+            </div>
+          </div>
+
+          {/* Message */}
+          <div className="mt-3 rounded-xl bg-gray-50 px-3 py-2.5 dark:bg-gray-800/80">
+            <p className="line-clamp-2 break-words text-sm leading-6 text-gray-700 dark:text-gray-200">
               {notification.content}
             </p>
+          </div>
 
-            <p className="mt-2 text-100 font-medium text-primary">
-              برای مشاهده پیام کلیک کنید
-            </p>
+          {/* Footer */}
+          <div className="mt-3 flex w-full items-center justify-between">
+            <span className="text-xs font-semibold text-primary">
+              مشاهده گفتگو
+            </span>
+
+            <span className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary transition-transform group-hover:-translate-x-1">
+              <ArrowLeft size={15} />
+            </span>
           </div>
         </button>,
         {
@@ -78,7 +111,7 @@ export function useChatNotifications() {
           rtl: true,
           icon: false,
           className:
-            "!cursor-pointer !rounded-xl !border !border-gray-200 !bg-white !p-3 !shadow-xl dark:!border-gray-700 dark:!bg-gray-900",
+            "!overflow-hidden !rounded-2xl !border !border-gray-200 !border-r-4 !border-r-primary !bg-white !p-3.5 !shadow-2xl dark:!border-gray-700 dark:!border-r-primary dark:!bg-gray-900",
         },
       );
     };

@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import { createSmsCampaign } from "../services/smsCampaign.service";
+import axios from "axios";
 
 export function useCreateSmsCampaign() {
   const queryClient = useQueryClient();
@@ -18,7 +19,9 @@ export function useCreateSmsCampaign() {
 
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : "خطا در ایجاد کمپین پیامکی",
+        axios.isAxiosError(error)
+          ? error?.response?.data?.message
+          : "خطا در ایجاد کمپین پیامکی",
       );
     },
   });

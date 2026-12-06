@@ -1,29 +1,16 @@
-import { redisQueueConnection } from "../../infrastructure/queues/redis-queue.connection.js";
-import { smsQueue } from "../../infrastructure/sms/sms.queue.js";
+import mongoose from "mongoose";
+
+import { SmsRecipientLogModel } from "../../models/sms-recipient-log.model.js";
+import SmsOutboxModel from "../../models/sms-outbox.model.js";
+
 import UserModel from "../../models/user.model.js";
+
 import ReminderTemplateSettingModel from "../../modules/ReminderTemplateSetting/reminder-template-setting.model.js";
+
 import type { SmsTemplateDocument } from "../../modules/sms-templates/sms-template.types.js";
+import type { SmsJobData } from "../../infrastructure/sms/sms.types.js";
 
-// infrastructure/sms/clear-sms-queue.ts
-import { Queue } from "bullmq";
-
-export async function clearSmsQueueOnDev() {
-  if (process.env.NODE_ENV === "production") return;
-
-  const smsQueue = new Queue("sms", { connection: redisQueueConnection });
-
-  try {
-    const schedulers = await smsQueue.getJobSchedulers();
-    for (const s of schedulers) await smsQueue.removeJobScheduler(s.key);
-
-    await smsQueue.obliterate({ force: true });
-    console.log("🧹 smsQueue cleared (dev mode)");
-  } finally {
-    await smsQueue.close();
-  }
-}
-
-function getTehranDateParts(date) {
+function getTehranDateParts(date: Date) {
   const dateKey = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Tehran",
     year: "numeric",
@@ -32,19 +19,25 @@ function getTehranDateParts(date) {
   }).format(date);
 
   const [year, month, day] = dateKey.split("-").map(Number);
-  return { dateKey, year, month, day };
+
+  return {
+    dateKey,
+    year,
+    month,
+    day,
+  };
 }
 
-function isLeapYear(y) {
-  return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+function isLeapYear(year: number) {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
 }
 
 class BirthdayReminder {
-  async run(input) {
+  async run(input: Date) {
     const { dateKey, year, month, day } = getTehranDateParts(input);
 
     const isLastDayOfFebNonLeap =
-      month === 2 && day === 28 && !isLeapYear(year);
+      month === 2 && day === 28 && !isLeapYear(year as number);
 
     const birthdayQuery = isLastDayOfFebNonLeap
       ? {
@@ -54,13 +47,23 @@ class BirthdayReminder {
           ],
           isActive: true,
         }
-      : { birthMonth: month, birthDay: day, isActive: true };
+      : {
+          birthMonth: month,
+          birthDay: day,
+          isActive: true,
+        };
 
-    const users = await UserModel.find(birthdayQuery).select("_id").lean();
+    const users = await UserModel.find(birthdayQuery)
+      .select("_id phoneNumber")
+      .lean();
 
     if (!users.length) {
       console.log(`[Birthday] No users found for ${dateKey}`);
-      return { queued: 0, reason: "no-users" };
+
+      return {
+        queued: 0,
+        reason: "no-users",
+      };
     }
 
     const reminderSetting = await ReminderTemplateSettingModel.findOne({
@@ -75,13 +78,17 @@ class BirthdayReminder {
 
     if (!smsTemplate || !smsTemplate.isActive) {
       console.log(`[Birthday] Template not configured/inactive (${dateKey})`);
-      return { queued: 0, reason: "no-template" };
+
+      return {
+        queued: 0,
+        reason: "no-template",
+      };
     }
 
     if (!smsTemplate.content) {
-      const err = new Error("Birthday SMS template content is empty");
-      err.code = "INVALID_TEMPLATE";
-      throw err;
+      const error = new Error("Birthday SMS template content is empty");
+
+      throw error;
     }
 
     const templateSnapshot = {
@@ -89,30 +96,105 @@ class BirthdayReminder {
       content: smsTemplate.content,
     };
 
-    const jobs = users.map((user) => {
-      const userId = user._id.toString();
-      const deduplicationKey = `birthday-sms-${dateKey}-${userId}`;
+    const recipients = users
+      .filter(
+        (user) =>
+          typeof user.phoneNumber === "string" &&
+          user.phoneNumber.trim().length > 0,
+      )
+      .map((user) => {
+        const recipientId = new mongoose.Types.ObjectId(user._id.toString());
+
+        const localId = `birthday-sms-${dateKey}-${recipientId.toString()}`;
+
+        const jobData: SmsJobData = {
+          source: "reminder",
+          reminderType: "birthday",
+          recipientId: recipientId.toString(),
+          templateSnapshot,
+          deduplicationKey: localId,
+          localId,
+        };
+
+        return {
+          recipientId,
+          localId,
+          jobData,
+          log: {
+            source: "reminder" as const,
+            reminderType: "birthday" as const,
+            userId: recipientId,
+            phoneNumber: user.phoneNumber,
+            message: "",
+            localId,
+            status: "queued" as const,
+          },
+          outbox: {
+            eventType: "sms.send" as const,
+            source: "reminder" as const,
+            recipientId,
+            localId,
+            payload: jobData,
+            status: "pending" as const,
+            attempts: 0,
+            nextAttemptAt: new Date(),
+          },
+        };
+      });
+
+    if (!recipients.length) {
+      console.log(`[Birthday] No valid phone numbers for ${dateKey}`);
 
       return {
-        name: "send-sms",
-        data: {
-          source: "reminder" as const,
-          reminderType: "birthday" as const,
-          recipientId: userId,
-          templateSnapshot,
-          deduplicationKey,
-          localId: deduplicationKey,
-        },
-        opts: { jobId: deduplicationKey },
+        queued: 0,
+        reason: "no-valid-phone-numbers",
       };
-    });
-    await smsQueue.addBulk(jobs);
+    }
+
+    const session = await mongoose.startSession();
+
+    try {
+      await session.withTransaction(
+        async () => {
+          await SmsRecipientLogModel.insertMany(
+            recipients.map((item) => item.log),
+            {
+              session,
+              ordered: true,
+            },
+          );
+
+          await SmsOutboxModel.insertMany(
+            recipients.map((item) => item.outbox),
+            {
+              session,
+              ordered: true,
+            },
+          );
+        },
+        {
+          readPreference: "primary",
+          readConcern: {
+            level: "snapshot",
+          },
+          writeConcern: {
+            w: "majority",
+          },
+        },
+      );
+    } finally {
+      await session.endSession();
+    }
 
     console.log(
-      `[Birthday] Queued ${jobs.length} SMS jobs for ${dateKey} (template ${templateSnapshot.templateId})`,
+      `[Birthday] Created ${recipients.length} Outbox events for ${dateKey} (template ${templateSnapshot.templateId})`,
     );
 
-    return { queued: jobs.length };
+    return {
+      queued: recipients.length,
+      dateKey,
+      templateId: templateSnapshot.templateId,
+    };
   }
 }
 

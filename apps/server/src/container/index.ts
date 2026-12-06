@@ -27,8 +27,12 @@ import { createSmsWorker } from "../infrastructure/sms/sms.worker.js";
 import { registerReminderScheduler } from "../infrastructure/reminder/reminder.scheduler.js";
 
 import "../infrastructure/reminder/reminder.worker.js";
+import { UserBankService } from "../modules/bank/userBank.service.js";
+import { BankInquiryService } from "../services/bankInquiry/bankInquiry.service.js";
+import { startSmsOutboxDispatcher } from "../infrastructure/sms/sms-outbox.dispatcher.js";
 
 export const SmsProvider = new SmsService();
+export const bankInquiryService = new BankInquiryService();
 const otpService = new OtpService(SmsProvider);
 
 export const tokenService = new TokenService();
@@ -36,7 +40,13 @@ export const authService = new AuthService(otpService, tokenService);
 
 export const permissionService = new PermissionService();
 export const contractService = new ContractService();
-export const userService = new UserService(permissionService, contractService);
+export const userBankService = new UserBankService(bankInquiryService);
+
+export const userService = new UserService(
+  permissionService,
+  contractService,
+  userBankService,
+);
 
 export const conversationService = new ConversationService();
 
@@ -51,6 +61,11 @@ export let fileService: FileService;
 export let userFileService: UserFileService;
 
 export let dashboardService: DashboardService;
+
+let smsOutboxDispatcher:
+  ReturnType<typeof startSmsOutboxDispatcher> | undefined;
+
+let smsWorker: ReturnType<typeof createSmsWorker> | undefined;
 
 export const followUpService = new FollowUpService();
 export const sessionReportService = new SessionReportService(followUpService);
@@ -88,6 +103,7 @@ export const initializeSocketServices = async (io: Server) => {
     notificationService,
     appointmentService,
     followUpService,
+    SmsProvider,
   );
 
   setupSocketGateway(io, socketService);
@@ -96,7 +112,19 @@ export const initializeSocketServices = async (io: Server) => {
     notificationService,
   });
 
-  createSmsWorker();
+  smsWorker = createSmsWorker();
+
+  smsOutboxDispatcher = startSmsOutboxDispatcher(1_000);
 
   await registerReminderScheduler();
 };
+
+export async function shutdownSmsServices() {
+  smsOutboxDispatcher?.stop();
+  smsOutboxDispatcher = undefined;
+
+  if (smsWorker) {
+    await smsWorker.close();
+    smsWorker = undefined;
+  }
+}

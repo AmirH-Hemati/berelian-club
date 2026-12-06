@@ -1,6 +1,9 @@
 "use client";
 
 import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
   Badge,
   Button,
   DropdownMenu,
@@ -18,23 +21,20 @@ import {
   Clock,
   Eye,
   FileText,
+  LoaderCircle,
   MessageSquareText,
   MoreHorizontal,
-  Send,
   Users,
+  UserRound,
   XCircle,
 } from "lucide-react";
 
 import { formatDate } from "@/utils/helper";
 import type { SmsCampaign } from "@repo/schema";
 import { DeleteSmsCampaignDialog } from "./DeleteSmsCampaignDialog";
-
-/* -------------------------------------------------------------------------- */
-/*                                  Helpers                                   */
-/* -------------------------------------------------------------------------- */
+import Link from "next/link";
 
 const roleLabels: Record<string, string> = {
-  all: "همه کاربران",
   investor: "سرمایه‌گذاران",
   admin: "ادمین‌ها",
   consultant: "مشاوران",
@@ -43,21 +43,25 @@ const roleLabels: Record<string, string> = {
 
 const statusConfig: Record<
   string,
-  { label: string; className: string; icon: typeof Clock }
+  {
+    label: string;
+    className: string;
+    icon: typeof Clock;
+  }
 > = {
   queued: {
-    label: "در صف ارسال",
+    label: "در انتظار ارسال",
     className: "border-amber-200 bg-amber-50 text-amber-700",
     icon: Clock,
   },
   processing: {
-    label: "در حال ارسال",
+    label: "در حال پردازش",
     className: "border-blue-200 bg-blue-50 text-blue-700",
-    icon: Send,
+    icon: LoaderCircle,
   },
-  completed: {
-    label: "تکمیل شده",
-    className: "border-emerald-200 bg-emerald-50 text-emerald-700",
+  sent: {
+    label: "ارسال شده",
+    className: "border-sky-200 bg-sky-50 text-sky-700",
     icon: CheckCircle2,
   },
   failed: {
@@ -65,29 +69,102 @@ const statusConfig: Record<
     className: "border-red-200 bg-red-50 text-red-700",
     icon: XCircle,
   },
+  delivered: {
+    label: "تحویل داده شده",
+    className: "border-emerald-200 bg-emerald-50 text-emerald-700",
+    icon: CheckCircle2,
+  },
 };
-
-/* -------------------------------------------------------------------------- */
-/*                                   Cells                                    */
-/* -------------------------------------------------------------------------- */
-
 function TemplateCell({
   snapshot,
 }: {
   snapshot: SmsCampaign["templateSnapshot"];
 }) {
   return (
-    <div className="flex items-start gap-3 min-w-48">
-      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-primary/10 text-primary">
-        <MessageSquareText className="size-5" />
+    <div className="flex min-w-48 items-center gap-2.5 py-1">
+      <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-primary/10 text-primary">
+        <MessageSquareText className="size-4" />
       </div>
-      <div className="flex-1">
-        <p className=" text-200 font-semibold text-foreground">
+
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-xs font-semibold text-foreground">
           {snapshot?.name || "بدون نام"}
         </p>
-        <p className="mt-1 line-clamp-2 whitespace-pre-wrap text-100 text-muted-foreground">
-          {snapshot?.content || "—"}
+        <p className="mt-0.5 line-clamp-1 text-100 leading-4 text-muted-foreground max-w-[280px] truncate  ">
+          {snapshot?.content || "بدون متن"}
         </p>
+      </div>
+    </div>
+  );
+}
+
+function CreatorCell({ createdBy }: { createdBy: unknown }) {
+  const creator =
+    createdBy && typeof createdBy === "object"
+      ? (createdBy as {
+          firstName?: string;
+          lastName?: string;
+          photo?: string;
+          email?: string;
+        })
+      : null;
+
+  const fullName =
+    [creator?.firstName, creator?.lastName].filter(Boolean).join(" ") ||
+    creator?.email ||
+    "کاربر ناشناس";
+
+  const initials =
+    `${creator?.firstName?.[0] ?? ""}${creator?.lastName?.[0] ?? ""}` || "?";
+
+  const imageUrl = creator?.photo
+    ? `${process.env.NEXT_PUBLIC_API_URL}/images/users/${creator.photo}`
+    : undefined;
+
+  return (
+    <div className="flex min-w-36 items-center gap-2.5 py-1">
+      <Avatar className="size-9 shrink-0 rounded-xl border border-border">
+        <AvatarImage src={imageUrl} />
+        <AvatarFallback className="rounded-xl bg-primary/10 text-100 font-bold text-primary">
+          {initials}
+        </AvatarFallback>
+      </Avatar>
+
+      <div className="min-w-0">
+        <p className="truncate text-100 font-semibold text-foreground">
+          {fullName}
+        </p>
+        <p className="mt-0.5 text-100 text-muted-foreground">
+          ایجادکننده کمپین
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function CampaignDates({
+  createdAt,
+  completedAt,
+}: {
+  createdAt: SmsCampaign["createdAt"];
+  completedAt?: SmsCampaign["completedAt"];
+}) {
+  return (
+    <div className="flex min-w-36 flex-col gap-1 py-1">
+      <div className="flex items-center gap-1.5 whitespace-nowrap">
+        <CalendarDays className="size-3 shrink-0 text-muted-foreground" />
+        <span className="text-100 text-muted-foreground">ایجاد:</span>
+        <span className="text-100 font-medium text-foreground">
+          {createdAt ? formatDate(createdAt) : "—"}
+        </span>
+      </div>
+
+      <div className="flex items-center gap-1.5 whitespace-nowrap">
+        <CheckCircle2 className="size-3 shrink-0 text-muted-foreground" />
+        <span className="text-100 text-muted-foreground">تکمیل:</span>
+        <span className="text-100 font-medium text-foreground">
+          {completedAt ? formatDate(completedAt) : "—"}
+        </span>
       </div>
     </div>
   );
@@ -95,7 +172,7 @@ function TemplateCell({
 
 function RoleCell({ role }: { role: string }) {
   return (
-    <Badge variant="outline" className="gap-1 px-2 py-0.5 text-100">
+    <Badge variant="outline" className="gap-1.5 px-2.5 py-1 text-xs">
       <Users className="size-3" />
       {roleLabels[role] ?? role}
     </Badge>
@@ -104,7 +181,7 @@ function RoleCell({ role }: { role: string }) {
 
 function StatusCell({ status }: { status: string }) {
   const config = statusConfig[status] ?? {
-    label: status,
+    label: "نامشخص",
     className: "border-border bg-muted text-muted-foreground",
     icon: AlertCircle,
   };
@@ -113,9 +190,11 @@ function StatusCell({ status }: { status: string }) {
   return (
     <Badge
       variant="outline"
-      className={`gap-1 px-2 py-0.5 text-100 ${config.className}`}
+      className={`gap-1.5 whitespace-nowrap px-2.5 py-1 text-xs font-medium ${config.className}`}
     >
-      <Icon className="size-3" />
+      <Icon
+        className={`size-3.5 ${status === "processing" ? "animate-spin" : ""}`}
+      />
       {config.label}
     </Badge>
   );
@@ -139,9 +218,14 @@ function CampaignActions({ campaign }: { campaign: SmsCampaign }) {
         <DropdownMenuLabel>عملیات کمپین</DropdownMenuLabel>
         <DropdownMenuSeparator />
 
-        <DropdownMenuItem className="flex cursor-pointer items-center gap-2">
-          <Eye className="size-4" />
-          مشاهده جزئیات
+        <DropdownMenuItem asChild>
+          <Link
+            href={`/smsCampaigns/${campaign._id}`}
+            className="flex w-full cursor-pointer items-center"
+          >
+            <Eye className="ml-2 size-4" />
+            مشاهده جزئیات
+          </Link>
         </DropdownMenuItem>
 
         <DropdownMenuItem className="flex cursor-pointer items-center gap-2">
@@ -159,10 +243,6 @@ function CampaignActions({ campaign }: { campaign: SmsCampaign }) {
   );
 }
 
-/* -------------------------------------------------------------------------- */
-/*                                  Columns                                   */
-/* -------------------------------------------------------------------------- */
-
 export const columns: ColumnDef<SmsCampaign>[] = [
   {
     accessorKey: "templateSnapshot",
@@ -171,26 +251,29 @@ export const columns: ColumnDef<SmsCampaign>[] = [
       <TemplateCell snapshot={row.original.templateSnapshot} />
     ),
   },
-
   {
     accessorKey: "recipientRole",
     header: "مخاطبان",
     cell: ({ row }) => <RoleCell role={row.original.recipientRole} />,
   },
   {
+    accessorKey: "createdBy",
+    header: "ایجادکننده",
+    cell: ({ row }) => <CreatorCell createdBy={row.original.createdBy} />,
+  },
+  {
     accessorKey: "status",
     header: "وضعیت",
     cell: ({ row }) => <StatusCell status={row.original.status} />,
   },
-
   {
-    accessorKey: "createdAt",
-    header: "تاریخ ایجاد",
+    id: "dates",
+    header: "تاریخ‌ها",
     cell: ({ row }) => (
-      <div className="flex items-center gap-2 whitespace-nowrap text-xs font-medium text-foreground">
-        <CalendarDays className="size-4 text-muted-foreground" />
-        {formatDate(row.original.createdAt)}
-      </div>
+      <CampaignDates
+        createdAt={row.original.createdAt}
+        completedAt={row.original.completedAt}
+      />
     ),
   },
   {

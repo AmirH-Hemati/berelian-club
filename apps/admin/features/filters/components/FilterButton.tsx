@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import {
+  Badge,
   Button,
   Sheet,
   SheetContent,
@@ -116,14 +117,15 @@ export default function FilterButton({ config, filterOptions = {} }: Props) {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="outline" className="gap-2">
-          <SlidersHorizontal className="size-4" />
-          فیلترها
-          {activeFilterCount > 0 && (
-            <span className="flex size-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
-              {activeFilterCount}
-            </span>
-          )}
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="h-10 gap-2 px-3 text-sm"
+        >
+          <SlidersHorizontal className="size-4 text-muted-foreground" />
+
+          <span>فیلترها</span>
         </Button>
       </SheetTrigger>
 

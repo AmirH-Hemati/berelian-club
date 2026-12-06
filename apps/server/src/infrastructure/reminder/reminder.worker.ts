@@ -8,8 +8,7 @@ import { reminderRegistry } from "./reminder.registry.js";
 function isReminderType(value: keyof typeof reminderRegistry) {
   return value in reminderRegistry;
 }
-
-function getTehranDateKey(date) {
+function getTehranDateKey(date: Date): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Tehran",
     year: "numeric",

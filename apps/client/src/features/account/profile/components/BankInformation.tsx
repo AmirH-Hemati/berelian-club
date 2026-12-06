@@ -1,8 +1,7 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui";
-
-import { Banknote, CreditCard } from "lucide-react";
+import { Banknote, CreditCard, UserRound, Building2 } from "lucide-react";
 import type { UserType } from "@repo/schema";
 
 type Props = {
@@ -12,14 +11,24 @@ type Props = {
 export default function BankInformation({ user }: Props) {
   const items = [
     {
-      label: "شماره حساب",
-      value: user.bankAccountNumber,
-      icon: Banknote,
+      label: "نام صاحب حساب",
+      value: user.bank?.accountHolderName,
+      icon: UserRound,
+    },
+    {
+      label: "نام بانک",
+      value: user.bank?.bankName,
+      icon: Building2,
+    },
+    {
+      label: "شماره کارت",
+      value: user.bank?.cardNumber,
+      icon: CreditCard,
     },
     {
       label: "شماره شبا",
-      value: user.shabaNumber,
-      icon: CreditCard,
+      value: user.bank?.iban,
+      icon: Banknote,
     },
   ];
 

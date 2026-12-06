@@ -12,6 +12,11 @@ import type { UserService } from "../user/user.service.js";
 import type { UserDocument, UserRole } from "../../models/user.model.js";
 import mongoose from "mongoose";
 import type { MessageService } from "../message/message.service.js";
+import SmsOutboxModel from "../../models/sms-outbox.model.js";
+import { SmsRecipientLogModel } from "../../models/sms-recipient-log.model.js";
+import type { SmsJobData } from "../../infrastructure/sms/sms.types.js";
+import { ConversationModel } from "../../models/conversation.model.js";
+import { MessageModel } from "../../models/message.model.js";
 
 export const REQUEST_TYPE_LABELS = {
   renew_contract: "تمدید قرارداد",
@@ -52,62 +57,140 @@ export class RequestService {
 
     return request;
   }
-
   async approveRequest(requestId: string, receptionId: string) {
-    const request = await RequestModel.findOneAndUpdate(
-      {
-        _id: requestId,
-        status: "pending",
-        assignedTo: null,
-      },
-      {
-        $set: {
-          status: "approved",
-          assignedTo: receptionId,
-          assignedAt: new Date(),
-        },
-      },
-      {
-        new: true,
-        runValidators: true,
-      },
-    );
+    const session = await mongoose.startSession();
 
-    if (!request) {
-      const existingRequest = await RequestModel.findById(requestId);
+    try {
+      const result = await session.withTransaction(async () => {
+        const request = await RequestModel.findOneAndUpdate(
+          {
+            _id: requestId,
+            status: "pending",
+            assignedTo: null,
+          },
+          {
+            $set: {
+              status: "approved",
+              assignedTo: receptionId,
+              assignedAt: new Date(),
+            },
+          },
+          {
+            returnDocument: "after",
+            runValidators: true,
+            session,
+          },
+        ).populate<{
+          investor: {
+            _id: mongoose.Types.ObjectId;
+            phoneNumber: string;
+          };
+        }>("investor", "_id phoneNumber");
 
-      if (!existingRequest) {
-        throw new AppError("درخواستی یافت نشد", 404);
+        if (!request) {
+          const existingRequest =
+            await RequestModel.findById(requestId).session(session);
+
+          if (!existingRequest) {
+            throw new AppError("درخواستی یافت نشد", 404);
+          }
+
+          throw new AppError(
+            "این درخواست قبلاً توسط پذیرش دیگری بررسی شده است",
+            400,
+          );
+        }
+
+        if (!request.investor) {
+          throw new AppError("اطلاعات کاربر درخواست‌کننده یافت نشد", 404);
+        }
+
+        const userId = request.investor._id;
+
+        const conversation = await this.conversationService.createForRequest(
+          request._id.toString(),
+          userId.toString(),
+          receptionId,
+          session,
+        );
+
+        const requestTypeLabel = REQUEST_TYPE_LABELS[request.type];
+
+        const localId = `request-approved-${request._id.toString()}`;
+
+        const templateSnapshot = {
+          templateId: "request_approved",
+          content: `سلام {{firstName}} {{lastName}} عزیز
+درخواست ${requestTypeLabel} شما با موفقیت تأیید شد.
+برای مشاهده جزئیات و ادامه مراحل، به پنل کاربری خود مراجعه کنید.`,
+        };
+        const jobData: SmsJobData = {
+          source: "reminder",
+          reminderType: "request_approved",
+          recipientId: userId.toString(),
+          templateSnapshot,
+          deduplicationKey: localId,
+          localId,
+        };
+
+        await SmsRecipientLogModel.create(
+          [
+            {
+              source: "reminder",
+              reminderType: "request_approved",
+              userId,
+              phoneNumber: request?.investor?.phoneNumber,
+              localId,
+              status: "queued",
+            },
+          ],
+          { session },
+        );
+
+        await SmsOutboxModel.create(
+          [
+            {
+              eventType: "sms.send",
+              source: "reminder",
+              recipientId: userId,
+              localId,
+              payload: jobData,
+              status: "pending",
+              attempts: 0,
+              nextAttemptAt: new Date(),
+            },
+          ],
+          { session },
+        );
+
+        return {
+          request,
+          conversation,
+          userId: userId.toString(),
+          requestTypeLabel,
+        };
+      });
+
+      if (!result) {
+        throw new Error("تأیید درخواست با موفقیت انجام نشد");
       }
 
-      throw new AppError(
-        "این درخواست قبلاً توسط پذیرش دیگری بررسی شده است",
-        400,
-      );
+      await this.notificationService.enqueue({
+        userId: result.userId,
+        title: "درخواست شما تایید شد",
+        message: `درخواست ${result.requestTypeLabel} شما تأیید شد. برای ادامه گفتگو وارد چت شوید.`,
+        type: "request_approved",
+        link: `/chat/${result.request._id}`,
+        deduplicationKey: `request-approved-${result.request._id}`,
+      });
+
+      return {
+        request: result.request,
+        conversation: result.conversation,
+      };
+    } finally {
+      await session.endSession();
     }
-
-    const conversation =
-      await this.conversationService.createOrActivateForRequest(
-        request._id.toString(),
-        request.investor._id.toString(),
-        receptionId,
-      );
-
-    const requestTypeLabel = REQUEST_TYPE_LABELS[request.type];
-
-    await this.notificationService.enqueue({
-      userId: request.investor._id.toString(),
-      title: "درخواست شما تایید شد",
-      message: `درخواست ${requestTypeLabel} شما تأیید شد. برای ادامه گفتگو وارد چت شوید.`,
-      type: "request_approved",
-      link: `/chat/${request._id}`,
-      deduplicationKey: `request-approved-${request._id}`,
-    });
-
-    return {
-      request,
-      conversation,
-    };
   }
 
   async completeRequest(requestId: string) {
@@ -123,7 +206,7 @@ export class RequestService {
         },
       },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       },
     );
@@ -177,7 +260,7 @@ export class RequestService {
         },
       },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       },
     );
@@ -313,6 +396,41 @@ export class RequestService {
       },
     };
   }
+
+  async getMyActiveRequests(userId: string, query: Record<string, unknown>) {
+    const features = new ApiFeatures(
+      RequestModel.find({
+        status: "approved",
+        assignedTo: userId,
+      }),
+      query,
+    )
+      .filter()
+      .search()
+      .sort()
+      .fields();
+
+    const { total, limit, page, totalPages } = await features.pagination();
+
+    const requests = await features.query;
+    const unreadCounts = await this.getUnreadCounts(requests, userId);
+
+    const requestsWithUnreadCount = requests.map((request) => ({
+      ...request.toObject(),
+      unreadCount: unreadCounts.get(request._id.toString()) ?? 0,
+    }));
+
+    return {
+      requests: requestsWithUnreadCount,
+      pagination: {
+        totalPages,
+        total,
+        limit,
+        page,
+      },
+    };
+  }
+
   async countInvestorNewRequests(investorId: string) {
     return RequestModel.countDocuments({
       status: "pending",
@@ -495,5 +613,54 @@ export class RequestService {
     } finally {
       await session.endSession();
     }
+  }
+  private async getUnreadCounts(requests: any[], userId: string) {
+    if (!requests.length) return new Map<string, number>();
+
+    // پیدا کردن گفتگوهای مربوط به درخواست‌ها
+    const conversations = await ConversationModel.find({
+      request: {
+        $in: requests.map((request) => request._id),
+      },
+    })
+      .select("_id request")
+      .lean();
+
+    if (!conversations.length) return new Map<string, number>();
+
+    // محاسبه تعداد پیام‌های خوانده‌نشده
+    const unreadMessages = await MessageModel.aggregate([
+      {
+        $match: {
+          conversation: {
+            $in: conversations.map((conversation) => conversation._id),
+          },
+          receiver: new mongoose.Types.ObjectId(userId),
+          isRead: false,
+        },
+      },
+      {
+        $group: {
+          _id: "$conversation",
+          count: { $sum: 1 },
+        },
+      },
+    ]);
+
+    // تبدیل نتیجه به Map بر اساس requestId
+    const countsByConversation = new Map(
+      unreadMessages.map((item) => [item._id.toString(), item.count]),
+    );
+
+    const countsByRequest = new Map<string, number>();
+
+    for (const conversation of conversations) {
+      countsByRequest.set(
+        conversation.request.toString(),
+        countsByConversation.get(conversation._id.toString()) ?? 0,
+      );
+    }
+
+    return countsByRequest;
   }
 }

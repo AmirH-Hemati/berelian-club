@@ -135,7 +135,7 @@ export default function NotificationsList() {
                     className={cn(
                       "group relative rounded-xl border p-3 transition-all duration-200 sm:p-4",
                       notif.isRead
-                        ? "border-border/60 bg-background hover:bg-muted/30"
+                        ? "border-border/60 bg-muted hover:bg-muted/30"
                         : "border-primary/20 bg-primary/[0.035] hover:bg-primary/[0.07]",
                     )}
                   >
