@@ -21,11 +21,17 @@ export type BankInquiryResult = {
 };
 
 export class BankInquiryService {
-  private readonly apiUrl =
-    "https://service.zohal.io/api/v0/services/inquiry/card_to_iban";
+  private readonly apiUrl = process.env.ZOHAL_BANK_INQUIRY_API_URL;
+  private readonly token = process.env.ZOHAL_BANK_INQUIRY_TOKEN;
 
-  private readonly token = "9c2f34e55fb9e5f25a0df263453fa8006145a12c";
   async cardToIban(cardNumber: string): Promise<BankInquiryResult> {
+    if (!this.apiUrl || !this.token) {
+      throw new AppError(
+        "تنظیمات سرویس استعلام بانکی در سرور تعریف نشده است",
+        500,
+      );
+    }
+
     try {
       const { data } = await axios.post<ZohalInquiryResponse>(
         this.apiUrl,
@@ -56,7 +62,7 @@ export class BankInquiryService {
 
       if (axios.isAxiosError(error)) {
         throw new AppError(
-          error?.response?.data?.response_body?.message ||
+          error.response?.data?.response_body?.message ||
             "خطا در ارتباط با سرویس استعلام بانکی",
           502,
         );
