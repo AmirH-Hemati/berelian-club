@@ -19,7 +19,6 @@ const SocketContext = createContext<SocketContextType>({
   socket: null,
   isConnected: false,
 });
-
 export function SocketProvider({ children }: { children: ReactNode }) {
   const socketRef = useRef<Socket | null>(null);
   const [isConnected, setIsConnected] = useState(false);
@@ -28,8 +27,8 @@ export function SocketProvider({ children }: { children: ReactNode }) {
     if (socketRef.current?.connected) return;
 
     const socket = io(
-      // process.env.NEXT_PUBLIC_SOCKET_URL || "https://api.berelianbg.ir",
-      "http://localhost:5000",
+      "https://api.berelianbg.ir",
+      // "http://localhost:5000",
       {
         withCredentials: true,
         transports: ["websocket"],
