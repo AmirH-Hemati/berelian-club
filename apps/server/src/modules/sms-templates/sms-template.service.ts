@@ -61,7 +61,6 @@ export class SmsTemplateService {
   async getSmsTemplateById(id: string) {
     const template = await SmsTemplateModel.findOne({
       _id: id,
-      isDeleted: false,
     })
       .select("-isDeleted")
       .populate("createdBy", "firstName lastName")
@@ -81,7 +80,6 @@ export class SmsTemplateService {
   ) {
     const template = await SmsTemplateModel.findOne({
       _id: id,
-      isDeleted: false,
     });
 
     if (!template) {

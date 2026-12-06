@@ -32,7 +32,6 @@ export class SmsCampaignService {
     const template = await SmsTemplateModel.findOne({
       _id: data.templateId,
       isActive: true,
-      isDeleted: false,
     }).lean();
 
     if (!template) {
