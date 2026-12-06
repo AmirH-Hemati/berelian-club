@@ -50,13 +50,7 @@ const smsTemplateSchema = new mongoose.Schema<SmsTemplateDocument>(
   },
 );
 
-smsTemplateSchema.index(
-  { name: 1 },
-  {
-    unique: true,
-    partialFilterExpression: { isDeleted: false },
-  },
-);
+smsTemplateSchema.index({ name: 1 });
 
 const SmsTemplateModel = mongoose.model<SmsTemplateDocument>(
   "SmsTemplate",

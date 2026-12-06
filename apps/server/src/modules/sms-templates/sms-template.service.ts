@@ -34,12 +34,7 @@ export class SmsTemplateService {
   }
 
   async getAllSmsTemplates(query: Record<string, unknown>) {
-    const features = new ApiFeatures(
-      SmsTemplateModel.find({
-        isDeleted: false,
-      }),
-      query,
-    )
+    const features = new ApiFeatures(SmsTemplateModel.find({}), query)
       .filter()
       .search()
       .sort()

@@ -7,7 +7,6 @@ import { initializeSocketServices } from "./container/index.js";
 
 import app from "./app.js";
 
-import ReminderEngine from "./services/reminder/ReminderEngine.js";
 import { seedPermissions } from "./modules/permission/permission.seed.js";
 
 const server = http.createServer(app);
@@ -21,7 +20,6 @@ if (process.env.APP_ENV === "development") {
     process.env.DATABASE_PASSWORD_PRODUCTION as string,
   );
 }
-
 mongoose
   .connect(DATABASE_URI)
   .then(() => console.log("✅✅connected to mongodb"))
@@ -36,16 +34,3 @@ server.listen(port, async () => {
   await initializeSocketServices(io);
   // ReminderEngine.start();
 });
-
-
-
-//todos
-// ۱	طراحی و ساخت SmsOutbox Model yes
-// ۲	تغییر createCampaign و استفاده از Transaction
-// ۳	ساخت Outbox Dispatcher
-// ۴	اتصال Dispatcher به BullMQ
-// ۵	اصلاح Worker و مدیریت Idempotency
-// ۶	اصلاح شمارنده‌های کمپین با Transaction
-// ۷	مدیریت Retry و خطاهای مبهم Kavenegar
-// ۸	مدیریت وضعیت نهایی کمپین
-// ۹	انتقال Reminder Scheduler به معماری جدید
