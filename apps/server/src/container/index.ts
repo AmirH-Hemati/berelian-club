@@ -104,6 +104,7 @@ export const initializeSocketServices = async (io: Server) => {
     appointmentService,
     followUpService,
     SmsProvider,
+    bankInquiryService,
   );
 
   setupSocketGateway(io, socketService);

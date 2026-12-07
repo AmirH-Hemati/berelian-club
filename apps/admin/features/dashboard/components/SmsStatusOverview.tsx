@@ -188,7 +188,7 @@ export default function SmsStatusOverview({
                 <div className="h-9 w-36 animate-pulse rounded-md bg-muted" />
               ) : (
                 <div className="flex flex-wrap items-baseline gap-2">
-                  <span className="text-400 font-bold tracking-tight tabular-nums sm:text-500">
+                  <span className="text-500 font-bold tracking-tight tabular-nums sm:text-500">
                     {balance === null ? "—" : formatCurrency(balance)}
                   </span>
 
@@ -207,8 +207,8 @@ export default function SmsStatusOverview({
               </p>
             </div>
 
-            <div className="hidden size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary sm:flex">
-              <Wallet className="size-7" />
+            <div className="hidden size-12 border-primary/15 items-center justify-center rounded-2xl bg-primary/10 text-primary sm:flex">
+              <Wallet className="size-6" />
             </div>
           </div>
 

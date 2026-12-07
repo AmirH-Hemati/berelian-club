@@ -1,4 +1,4 @@
-import mongoose, { Types } from "mongoose";
+import mongoose, { Types, type ClientSession } from "mongoose";
 
 import UserBankModel from "./userBank.model.js";
 import { AppError } from "../../utils/AppError.js";
@@ -83,6 +83,12 @@ export class UserBankService {
     }
 
     return userBank;
+  }
+
+  async deleteUserBankByUserId(userId: string, session: ClientSession) {
+    return UserBankModel.deleteMany({
+      user: userId,
+    }).session(session);
   }
 
   async deleteUserBank(userId: string) {

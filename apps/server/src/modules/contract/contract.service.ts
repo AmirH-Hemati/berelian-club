@@ -4,6 +4,7 @@ import {
   ContractModel,
   type ContractStatus,
 } from "../../models/contract.model.js";
+import type { ClientSession } from "mongoose";
 
 type ContractInput = {
   user: Types.ObjectId;
@@ -120,6 +121,12 @@ class ContractService {
     await contract.save();
 
     return contract;
+  }
+
+  async deleteContractByUserId(userId: string, session: ClientSession) {
+    return ContractModel.deleteMany({
+      user: userId,
+    }).session(session);
   }
 
   async deleteContract(contractId: string, role: string) {

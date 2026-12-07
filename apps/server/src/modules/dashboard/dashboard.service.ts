@@ -8,6 +8,7 @@ import type { AppointmentService } from "../appointment/appointment.service.js";
 import type { FollowUpService } from "../follow-up/follow-up.service.js";
 import { SmsRecipientLogModel } from "../../models/sms-recipient-log.model.js";
 import type { SmsService } from "../../services/sms/sms.service.js";
+import type { BankInquiryService } from "../../services/bankInquiry/bankInquiry.service.js";
 
 export class DashboardService {
   constructor(
@@ -17,6 +18,7 @@ export class DashboardService {
     private readonly appointmentService: AppointmentService,
     private readonly followUpService: FollowUpService,
     private readonly smsService: SmsService,
+    private readonly bankInquiryService: BankInquiryService,
   ) {}
 
   async getUserStats(userId: string) {
@@ -71,6 +73,7 @@ export class DashboardService {
       monthlyAppointments,
       unreadNotificationsCount,
       smsDashboard,
+      walletBalance,
     ] = await Promise.all([
       this.userService.countUsersByRole("investor"),
       this.requestService.countNewRequests(),
@@ -81,6 +84,11 @@ export class DashboardService {
       this.appointmentService.getYearlyAppointmentStats(yearBoundaries),
       this.notificationService.countUnread(userId),
       this.getSmsDashboardStats(),
+
+      this.bankInquiryService.getWalletBalance().catch((error) => {
+        console.error("Zohal wallet balance error:", error);
+        return null;
+      }),
     ]);
 
     const [receptionPerformance, consultantPerformance] = await Promise.all([
@@ -89,6 +97,7 @@ export class DashboardService {
         startOfMonth,
         endOfMonth,
       ),
+
       this.appointmentService.getConsultantPerformance(
         consultants,
         startOfMonth,
@@ -113,6 +122,8 @@ export class DashboardService {
 
       smsDashboard,
 
+      walletBalance,
+
       activityChart,
 
       receptionPerformance: receptionPerformance.sort(
@@ -124,7 +135,6 @@ export class DashboardService {
       ),
     };
   }
-
   async getReceptionDashboard(userId: string) {
     const defaultQuery = {
       limit: 5,

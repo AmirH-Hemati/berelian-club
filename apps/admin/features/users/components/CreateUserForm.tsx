@@ -120,15 +120,29 @@ export function CreateUserForm({ user, onCloseDialog }: Props) {
   ];
 
   const handleSubmit = (values: CreateUserInputTypes) => {
+    const { contract, bank, ...userData } = values;
+
+    const payload: CreateUserInputTypes = {
+      ...userData,
+
+      ...(values.role === "investor"
+        ? {
+            contract,
+            bank,
+          }
+        : {}),
+    };
+
     if (isEditSession) {
-      updateUser({ id: editId, data: values }, { onSuccess: onCloseDialog });
+      updateUser({ id: editId, data: payload }, { onSuccess: onCloseDialog });
     } else {
-      createUser(values, { onSuccess: onCloseDialog });
+      createUser(payload, { onSuccess: onCloseDialog });
     }
   };
 
   const handleRoleChange = async (role: CreateUserInputTypes["role"]) => {
     form.setValue("role", role, {
+      shouldDirty: true,
       shouldValidate: true,
     });
 
@@ -136,11 +150,12 @@ export function CreateUserForm({ user, onCloseDialog }: Props) {
 
     form.clearErrors("root.permissions");
 
-    if (!PERMISSION_ROLES.includes(role as (typeof PERMISSION_ROLES)[number])) {
+    if (!PERMISSION_ROLES.includes(role as any)) {
       form.setValue("permissions", [], {
         shouldDirty: true,
         shouldValidate: true,
       });
+
       return;
     }
 
@@ -155,6 +170,7 @@ export function CreateUserForm({ user, onCloseDialog }: Props) {
       });
     } catch {
       form.setValue("permissions", [], {
+        shouldDirty: true,
         shouldValidate: true,
       });
 
@@ -164,7 +180,6 @@ export function CreateUserForm({ user, onCloseDialog }: Props) {
       });
     }
   };
-
   return (
     <>
       <DialogHeader>

@@ -6,7 +6,7 @@ import { AppError } from "../../utils/AppError.js";
 import type ContractService from "../contract/contract.service.js";
 import type { PermissionService } from "../permission/permission.service.js";
 import type { UserBankService } from "../bank/userBank.service.js";
-import mongoose from "mongoose";
+import mongoose, { Types } from "mongoose";
 
 type CreateUserInput = {
   firstName: string;
@@ -121,50 +121,40 @@ export class UserService {
   async updateUser(userId: string, data: UpdateUserInput) {
     const { bank, contract, permissions, ...userData } = data;
 
-    const hasBankInfo =
-      bank &&
-      Object.values(bank).some(
-        (value) =>
-          value !== undefined &&
-          value !== null &&
-          (typeof value !== "string" || value.trim() !== ""),
-      );
-
-    const normalizedBank = hasBankInfo
-      ? {
-          ...bank,
-          iban: bank.iban?.replace(/\s/g, "").toUpperCase(),
-          name: bank.name?.trim(),
-          bankName: bank.bankName?.trim(),
-        }
-      : undefined;
-
-    const hasContractInfo =
-      contract &&
-      Object.values(contract).some(
-        (value) =>
-          value !== undefined &&
-          value !== null &&
-          (typeof value !== "string" || value.trim() !== ""),
-      );
-
-    const normalizedContract = hasContractInfo ? contract : undefined;
-
     const session = await mongoose.startSession();
 
     try {
       const updatedUser = await session.withTransaction(async () => {
+        // 1. Find existing user
         const existingUser = await UserModel.findById(userId).session(session);
 
         if (!existingUser) {
           throw new AppError("کاربر موردنظر پیدا نشد.", 404);
         }
 
-        const permissionIds =
-          permissions !== undefined
-            ? await this.permissionService.validateAndGetIds(permissions)
-            : undefined;
+        // 2. Detect role changes
+        const roleChanged =
+          userData.role !== undefined && userData.role !== existingUser.role;
 
+        const isLeavingInvestor =
+          existingUser.role === "investor" &&
+          userData.role !== undefined &&
+          userData.role !== "investor";
+
+        const targetRole = userData.role ?? existingUser.role;
+
+        // 3. Validate permissions
+        let permissionIds: Types.ObjectId[] | undefined;
+
+        if (permissions !== undefined) {
+          permissionIds =
+            await this.permissionService.validateAndGetIds(permissions);
+        } else if (roleChanged) {
+          // Never keep previous role permissions
+          permissionIds = [];
+        }
+
+        // 4. Prepare update data
         const updateData: Record<string, unknown> = {
           ...userData,
         };
@@ -173,6 +163,7 @@ export class UserService {
           updateData.permissions = permissionIds;
         }
 
+        // 5. Update user
         const user = await UserModel.findByIdAndUpdate(
           userId,
           {
@@ -189,34 +180,63 @@ export class UserService {
           throw new AppError("آپدیت اطلاعات کاربر با خطا مواجه شد.", 500);
         }
 
-        if (normalizedContract !== undefined) {
-          if (user.role !== "investor") {
-            throw new AppError(
-              "اطلاعات قرارداد فقط برای سرمایه‌گذار قابل ثبت است.",
-              400,
-            );
-          }
+        // 6. Remove investor-related data when leaving investor role
+        if (isLeavingInvestor) {
+          await Promise.all([
+            this.contractService.deleteContractByUserId(
+              user._id.toString(),
+              session,
+            ),
 
-          await this.contractService.updateOrCreateContract(
-            user._id,
-            normalizedContract,
-            session,
-          );
+            this.userBankService.deleteUserBankByUserId(
+              user._id.toString(),
+              session,
+            ),
+          ]);
         }
 
-        if (normalizedBank !== undefined) {
-          if (user.role !== "investor") {
-            throw new AppError(
-              "اطلاعات بانکی فقط برای سرمایه‌گذار قابل ثبت است.",
-              400,
+        // 7. Normalize and update contract/bank only for investors
+        if (targetRole === "investor") {
+          const hasContractInfo =
+            contract &&
+            Object.values(contract).some(
+              (value) =>
+                value !== undefined &&
+                value !== null &&
+                (typeof value !== "string" || value.trim() !== ""),
+            );
+
+          if (hasContractInfo) {
+            await this.contractService.updateOrCreateContract(
+              user._id,
+              contract,
+              session,
             );
           }
 
-          await this.userBankService.updateOrCreateUserBank(
-            user._id,
-            normalizedBank,
-            session,
-          );
+          const hasBankInfo =
+            bank &&
+            Object.values(bank).some(
+              (value) =>
+                value !== undefined &&
+                value !== null &&
+                (typeof value !== "string" || value.trim() !== ""),
+            );
+
+          if (hasBankInfo) {
+            const normalizedBank = {
+              ...bank,
+              iban: bank.iban?.replace(/\s/g, "").toUpperCase(),
+              name: bank.name?.trim(),
+              bankName: bank.bankName?.trim(),
+            };
+
+            await this.userBankService.updateOrCreateUserBank(
+              user._id,
+              normalizedBank,
+              session,
+            );
+          }
         }
 
         return user;

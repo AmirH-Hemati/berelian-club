@@ -11,6 +11,7 @@ import ActivityChart from "./ActivityChart";
 import PerformanceChart from "./PerformanceCard";
 import SmsStatusOverview from "./SmsStatusOverview";
 import { RemindersGrid } from "@/features/reminders/components/RemindersGrid";
+import ZohalWalletCard from "./ZohalWalletCard";
 
 export default function AdminDashboard() {
   const { dashboard, isLoading, isError, refetch } = useAdminDashboard();
@@ -47,7 +48,14 @@ export default function AdminDashboard() {
         isLoading={isLoading}
         onRefresh={() => refetch()}
       />
-      
+
+      <ZohalWalletCard
+        balance={dashboard?.walletBalance ?? null}
+        isLoading={isLoading}
+        isRefreshing={isLoading}
+        onRefresh={() => refetch()}
+      />
+
       <RemindersGrid />
 
       <ActivityChart
@@ -61,7 +69,6 @@ export default function AdminDashboard() {
         consultantPerformance={dashboard?.consultantPerformance}
         isLoading={isLoading}
       />
-
 
       <div className="grid grid-cols-1 gap-4 text-right lg:grid-cols-2 2xl:grid-cols-3">
         <RequestList

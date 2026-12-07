@@ -22,8 +22,19 @@ export type BankInquiryResult = {
   isTransferable: boolean;
 };
 
+type ZohalWalletResponse = {
+  result: number;
+  response_body: {
+    data: unknown;
+    message: string;
+    error_code: string | number | null;
+  };
+};
+
 export class BankInquiryService {
   private readonly apiUrl = process.env.ZOHAL_BANK_INQUIRY_API_URL || "";
+  private readonly apiBalanceUrl =
+    process.env.ZOHAL_WALLET_BALANCE_API_URL || "";
 
   private readonly token = process.env.ZOHAL_BANK_INQUIRY_TOKEN;
 
@@ -80,6 +91,42 @@ export class BankInquiryService {
         throw new AppError(
           error.response?.data?.response_body?.message ||
             "خطا در ارتباط با سرویس استعلام بانکی.",
+          502,
+        );
+      }
+
+      throw error;
+    }
+  }
+
+  async getWalletBalance(): Promise<number> {
+    try {
+      const { data } = await axios.get<{ wallet_balance: number }>(
+        "https://service.zohal.io/api/v0/financial/wallet/balance/",
+        {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${this.token}`,
+          },
+          timeout: 15000,
+        },
+      );
+
+      if (
+        typeof data.wallet_balance !== "number" ||
+        !Number.isFinite(data.wallet_balance)
+      ) {
+        throw new AppError("دریافت موجودی کیف پول زحل ناموفق بود.", 422);
+      }
+
+      return data.wallet_balance;
+    } catch (error) {
+      if (error instanceof AppError) throw error;
+
+      if (axios.isAxiosError(error)) {
+        throw new AppError(
+          error.response?.data?.message ||
+            "خطا در ارتباط با سرویس کیف پول زحل.",
           502,
         );
       }
