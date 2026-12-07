@@ -1,22 +1,22 @@
 "use client";
 
 import {
-  CreditCard,
-  Search,
+  Landmark,
   Loader2,
   RefreshCw,
+  Search,
   ShieldCheck,
 } from "lucide-react";
 
-import { Input, Button, Field, FieldLabel, Card, Badge } from "@repo/ui";
+import { Badge, Button, Card, Field, FieldLabel, Input } from "@repo/ui";
 
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 
 import type { CreateUserInputTypes } from "@repo/schema";
 
 import { useInquiryUserBank } from "../hooks/useInquiryUserBank";
-import UserFormActions from "./UserFormActions";
 import BankCard from "./BankCard";
+import UserFormActions from "./UserFormActions";
 
 type Props = {
   onPrevious: () => void;
@@ -25,11 +25,20 @@ type Props = {
 };
 
 const BANK_FIELDS = [
-  "bank.cardNumber",
-  "bank.accountHolderName",
   "bank.iban",
+  "bank.name",
   "bank.bankName",
+  "bank.isTransferable",
 ] as const;
+
+const normalizeIban = (value?: string) =>
+  (value ?? "").replace(/[\s-]/g, "").toUpperCase();
+
+const formatIban = (value?: string) => {
+  const normalized = normalizeIban(value).slice(0, 26);
+
+  return normalized.replace(/(.{4})/g, "$1 ").trim();
+};
 
 export default function InvestorBankStep({
   onPrevious,
@@ -41,51 +50,48 @@ export default function InvestorBankStep({
   const { inquiryUserBankAsync, isChecking, error, resetInquiry } =
     useInquiryUserBank();
 
-  const bankValues = useWatch({ control, name: "bank" });
+  const bankValues = useWatch({
+    control,
+    name: "bank",
+  });
 
-  const cardNumber = bankValues?.cardNumber ?? "";
-  const digits = cardNumber.replace(/\D/g, "");
+  console.log(bankValues);
+
+  const iban = bankValues?.iban ?? "";
+  const normalizedIban = normalizeIban(iban);
+
+  const hasValidIbanFormat = /^IR\d{24}$/.test(normalizedIban);
 
   const hasBankInfo = Boolean(
-    bankValues?.accountHolderName && bankValues?.iban && bankValues?.bankName,
+    hasValidIbanFormat &&
+    bankValues?.name?.trim() &&
+    bankValues?.bankName?.trim() &&
+    typeof bankValues?.isTransferable === "boolean",
   );
 
-  const formatCardNumber = (value: string) =>
-    value
-      .replace(/\D/g, "")
-      .slice(0, 16)
-      .replace(/(.{4})/g, "$1 ")
-      .trim();
+  const handleIbanChange = (value: string) => {
+    const formattedValue = formatIban(value);
 
-  const handleCardChange = (value: string) => {
-    const formattedValue = formatCardNumber(value);
-
-    setValue("bank.cardNumber", formattedValue, {
+    setValue("bank.iban", formattedValue, {
       shouldDirty: true,
       shouldValidate: true,
     });
 
-    setValue("bank.accountHolderName", "", { shouldDirty: true });
-    setValue("bank.iban", "", { shouldDirty: true });
+    setValue("bank.name", "", { shouldDirty: true });
     setValue("bank.bankName", "", { shouldDirty: true });
+    setValue("bank.isTransferable", undefined, {
+      shouldDirty: true,
+    });
 
     resetInquiry();
   };
 
   const handleInquiry = async () => {
-    if (digits.length !== 16 || isChecking) return;
+    if (!hasValidIbanFormat || isChecking) return;
 
     try {
-      const result = await inquiryUserBankAsync({ cardNumber: digits });
-
-      setValue("bank.cardNumber", formatCardNumber(result.cardNumber), {
-        shouldDirty: true,
-        shouldValidate: true,
-      });
-
-      setValue("bank.accountHolderName", result.accountHolderName, {
-        shouldDirty: true,
-        shouldValidate: true,
+      const result = await inquiryUserBankAsync({
+        iban: normalizedIban,
       });
 
       setValue("bank.iban", result.iban, {
@@ -93,7 +99,17 @@ export default function InvestorBankStep({
         shouldValidate: true,
       });
 
+      setValue("bank.name", result.name, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+
       setValue("bank.bankName", result.bankName, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+
+      setValue("bank.isTransferable", result.isTransferable, {
         shouldDirty: true,
         shouldValidate: true,
       });
@@ -114,87 +130,93 @@ export default function InvestorBankStep({
 
   return (
     <div className="space-y-6">
-      {/* Main bank information container */}
       <Card className="overflow-hidden p-4 shadow-none sm:p-5">
-        {/* Header */}
         <div className="flex items-center gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <CreditCard className="size-5" />
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <Landmark className="size-5" />
           </div>
 
           <div className="min-w-0 space-y-1">
             <h3 className="font-semibold">اطلاعات بانکی سرمایه‌گذار</h3>
+
             <p className="text-sm leading-6 text-muted-foreground">
-              شماره کارت را وارد کنید تا اطلاعات حساب بانکی به‌صورت خودکار
-              استعلام شود.
+              شماره شبای حساب بانکی را وارد کنید تا اطلاعات صاحب حساب و وضعیت
+              انتقال وجه به‌صورت خودکار استعلام شود.
             </p>
           </div>
         </div>
 
         <div className="my-5 border-t" />
 
-        <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-2 lg:gap-8">
-          {/* Card inquiry */}
+        <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2 lg:gap-8">
           <div className="flex h-full flex-col justify-center rounded-xl bg-muted/30 p-4 sm:p-5">
             <div className="mb-5 space-y-1">
               <div className="flex items-center gap-2">
                 <Search className="size-4 text-primary" />
-                <h4 className="text-sm font-semibold">استعلام اطلاعات حساب</h4>
+                <h4 className="text-sm font-semibold">استعلام شماره شبا</h4>
               </div>
 
               <p className="text-xs leading-6 text-muted-foreground">
-                شماره کارت ۱۶ رقمی را وارد کنید تا اطلاعات بانکی دریافت شود.
+                شماره شبای ۲۶ کاراکتری حساب خود را وارد کنید.
               </p>
             </div>
 
             <div className="space-y-4">
               <Controller
-                name="bank.cardNumber"
+                name="bank.iban"
                 control={control}
-                render={({ field }) => (
+                render={({ field, fieldState }) => (
                   <Field>
-                    <FieldLabel>شماره کارت بانکی</FieldLabel>
+                    <FieldLabel>شماره شبای بانکی</FieldLabel>
 
                     <div className="relative">
                       <Input
                         {...field}
                         value={field.value ?? ""}
-                        onChange={(e) => handleCardChange(e.target.value)}
-                        placeholder="6037 9975 1234 5678"
+                        onChange={(e) => handleIbanChange(e.target.value)}
+                        placeholder="IR12 3456 7890 1234 5678 9012 34"
                         dir="ltr"
-                        inputMode="numeric"
-                        maxLength={19}
-                        className="h-12 bg-background pl-12 text-left font-mono text-base tracking-wider"
+                        inputMode="text"
+                        autoComplete="off"
+                        maxLength={32}
+                        className="h-12 bg-background pl-12 text-left font-mono text-sm tracking-wider"
                         disabled={isChecking}
+                        aria-invalid={Boolean(fieldState.error)}
                       />
 
-                      <CreditCard className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
+                      <Landmark className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
                     </div>
+
+                    {fieldState.error && (
+                      <p className="text-xs text-destructive">
+                        {fieldState.error.message}
+                      </p>
+                    )}
                   </Field>
                 )}
               />
 
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <p className="text-xs text-muted-foreground">
-                  شماره کارت باید شامل ۱۶ رقم باشد.
+                  شبا باید با IR شروع شود و ۲۴ رقم داشته باشد.
                 </p>
 
                 <span
                   dir="ltr"
-                  className={`text-xs font-medium tabular-nums ${
-                    digits.length === 16
+                  className={`shrink-0 text-xs font-medium tabular-nums ${
+                    hasValidIbanFormat
                       ? "text-emerald-600"
                       : "text-muted-foreground"
                   }`}
                 >
-                  {digits.length} / 16
+                  {normalizedIban.length} / 26
                 </span>
               </div>
 
               <Button
                 type="button"
                 onClick={handleInquiry}
-                disabled={digits.length !== 16 || isChecking}
+                disabled={!hasValidIbanFormat || isChecking}
                 className="h-11 w-full gap-2"
               >
                 {isChecking ? (
@@ -210,7 +232,7 @@ export default function InvestorBankStep({
                 ) : (
                   <>
                     <Search className="size-4" />
-                    استعلام اطلاعات بانکی
+                    استعلام اطلاعات حساب
                   </>
                 )}
               </Button>
@@ -223,7 +245,6 @@ export default function InvestorBankStep({
             </div>
           </div>
 
-          {/* Bank card preview */}
           <div className="flex min-w-0 flex-col items-center justify-center gap-4">
             {hasBankInfo ? (
               <>
@@ -241,32 +262,33 @@ export default function InvestorBankStep({
 
                 <BankCard
                   bankName={bankValues?.bankName}
-                  cardNumber={bankValues?.cardNumber}
-                  accountHolderName={bankValues?.accountHolderName}
+                  name={bankValues?.name}
                   iban={bankValues?.iban}
+                  isTransferable={bankValues?.isTransferable}
                 />
               </>
             ) : (
-              <div className="flex min-h-[230px] w-full max-w-[370px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-muted/10 p-6 text-center">
-                <div className="flex size-12 items-center justify-center rounded-full bg-muted">
-                  <CreditCard className="size-6 text-muted-foreground/60" />
+              <div className="flex min-h-[260px] w-full flex-col items-center justify-center gap-4 rounded-xl border border-dashed bg-muted/10 p-6 text-center">
+                <div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                  <Landmark className="size-7" />
                 </div>
 
-                <div className="space-y-1">
-                  <p className="text-sm font-medium">پیش‌نمایش کارت بانکی</p>
+                <div className="max-w-[280px] space-y-2">
+                  <p className="text-sm font-semibold">اطلاعات حساب بانکی</p>
 
                   <p className="text-xs leading-6 text-muted-foreground">
-                    پس از استعلام موفق، اطلاعات حساب بانکی در این قسمت نمایش
-                    داده می‌شود.
+                    پس از وارد کردن شماره شبا و استعلام موفق، نام صاحب حساب، نام
+                    بانک و وضعیت انتقال وجه در این قسمت نمایش داده می‌شود.
                   </p>
                 </div>
+
+                <Badge variant="outline">در انتظار استعلام</Badge>
               </div>
             )}
           </div>
         </div>
       </Card>
 
-      {/* Actions */}
       <UserFormActions
         onPrevious={onPrevious}
         onNext={handleNext}

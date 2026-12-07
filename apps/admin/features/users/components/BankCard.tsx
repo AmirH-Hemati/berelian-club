@@ -1,121 +1,172 @@
 "use client";
 
-import { CreditCard, Wifi, ShieldCheck, Landmark } from "lucide-react";
+import {
+  Landmark,
+  ShieldCheck,
+  ArrowLeftRight,
+  UserRound,
+  CircleCheck,
+  CircleX,
+  Copy,
+} from "lucide-react";
+
+import { Badge, Button } from "@repo/ui";
 
 type Props = {
   bankName?: string;
-  cardNumber?: string;
-  accountHolderName?: string;
+  name?: string;
   iban?: string;
+  isTransferable?: boolean;
 };
 
 export default function BankCard({
   bankName = "",
-  cardNumber = "",
-  accountHolderName = "",
+  name = "",
   iban = "",
+  isTransferable = false,
 }: Props) {
-  const digits = cardNumber.replace(/\D/g, "").slice(0, 16);
-
-  const displayNumber = digits ? digits.replace(/(.{4})/g, "$1  ").trim() : "";
-
   const normalizedIban = iban.replace(/\s/g, "").toUpperCase();
 
   const displayIban = normalizedIban
-    ? normalizedIban.replace(/^IR/, "IR ").replace(/(\d{4})(?=\d)/g, "$1 ")
+    ? normalizedIban.replace(/(.{4})/g, "$1 ").trim()
     : "";
+
+  const handleCopyIban = async () => {
+    if (!normalizedIban) return;
+
+    try {
+      await navigator.clipboard.writeText(normalizedIban);
+    } catch {
+      // Clipboard access may be unavailable.
+    }
+  };
 
   return (
     <div
       dir="rtl"
-      className="relative mx-auto w-full  overflow-hidden rounded-2xl bg-gradient-to-br from-[#172b4d] via-[#17243c] to-[#101827] p-4 text-white shadow-lg shadow-slate-950/20 sm:p-5"
+      className="relative mx-auto w-full max-w-[420px] overflow-hidden rounded-2xl border bg-card p-5 shadow-sm sm:p-6"
     >
       {/* Decorative background */}
-      <div className="pointer-events-none absolute -left-16 -top-20 size-48 rounded-full border border-white/10" />
-      <div className="pointer-events-none absolute -left-8 -top-12 size-36 rounded-full border border-white/10" />
-      <div className="pointer-events-none absolute -bottom-24 -right-12 size-52 rounded-full bg-[#c6a76a]/10 blur-2xl" />
+      <div className="pointer-events-none absolute -left-16 -top-16 size-40 rounded-full bg-primary/5 blur-2xl" />
 
-      <div className="relative space-y-4">
+      <div className="relative space-y-5">
         {/* Header */}
-
-        {/* Header + Chip */}
         <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
-            {/* Chip */}
-            <div className="relative flex h-8 w-11 shrink-0 items-center justify-center overflow-hidden rounded-md border border-[#e2c995]/60 bg-gradient-to-br from-[#f0dfb0] via-[#c6a76a] to-[#927344]">
-              <div className="absolute inset-y-0 left-1/3 w-px bg-[#8e7448]/50" />
-              <div className="absolute inset-y-0 right-1/3 w-px bg-[#8e7448]/50" />
-              <div className="absolute inset-x-0 top-1/3 h-px bg-[#8e7448]/50" />
-              <div className="absolute inset-x-0 bottom-1/3 h-px bg-[#8e7448]/50" />
-              <div className="absolute inset-1 rounded-sm border border-[#8e7448]/40" />
+          <div className="flex items-center gap-3">
+            <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Landmark className="size-5" />
             </div>
 
-            <Wifi className="size-4 shrink-0 rotate-90 text-white/60" />
-          </div>
+            <div className="space-y-1">
+              <p className="text-xs text-muted-foreground">بانک حساب</p>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <span className="text-lg font-bold text-[#e2c995]">B</span>
-            <div className="flex size-8 items-center justify-center rounded-full border border-[#d6bc83]/50 bg-[#d6bc83]/10">
-              <CreditCard className="size-4 text-[#e2c995]" />
+              <h3 className="font-bold">{bankName || "نام بانک"}</h3>
             </div>
           </div>
+
+          <Badge
+            variant="outline"
+            className="gap-1 border-emerald-500/20 text-emerald-600"
+          >
+            <ShieldCheck className="size-3.5" />
+            تأیید شده
+          </Badge>
         </div>
 
-        <div className="min-w-0">
-          <p
-            dir="ltr"
-            className="text-right text-100 font-medium tracking-[0.2em] text-white/50"
-          >
-            نام بانک{" "}
-          </p>
-          <p className="mt-1 truncate text-200 font-semibold text-white/90">
-            {bankName || "نام بانک"}
-          </p>
-        </div>
+        <div className="border-t" />
 
-        {/* Card number */}
-        <div className="space-y-1">
-          <p className="text-right text-100 font-medium text-white/50">
-            شماره کارت
-          </p>
+        {/* Account holder */}
+        <div className="flex items-center gap-3">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted">
+            <UserRound className="size-5 text-muted-foreground" />
+          </div>
 
-          <p
-            dir="ltr"
-            className="text-right font-mono text-300 font-medium tracking-wider text-white drop-shadow-sm"
-          >
-            {displayNumber || "••••  ••••  ••••  ••••"}
-          </p>
+          <div className="min-w-0 space-y-1">
+            <p className="text-xs text-muted-foreground">نام صاحب حساب</p>
+
+            <p className="truncate text-sm font-semibold">
+              {name || "نام صاحب حساب"}
+            </p>
+          </div>
         </div>
 
         {/* IBAN */}
-        <div className="space-y-1">
-          <div className="flex items-center justify-start gap-1.5 text-white/50">
-            <Landmark className="size-3.5" />
-            <p className="text-100">شماره شبا</p>
+        <div className="rounded-xl border bg-muted/30 p-4">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <Landmark className="size-4" />
+
+              <span className="text-xs font-medium">شماره شبای بانکی</span>
+            </div>
+
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="size-8 p-0"
+              onClick={handleCopyIban}
+              disabled={!normalizedIban}
+              title="کپی شماره شبا"
+            >
+              <Copy className="size-4" />
+            </Button>
           </div>
 
           <p
             dir="ltr"
-            className="break-all text-right font-mono text-200 font-medium tracking-wide text-white/85"
+            className="break-all text-left font-mono text-sm font-semibold leading-7 tracking-wider"
           >
-            {displayIban || "IR •••• •••• •••• •••• •••• ••••"}
+            {displayIban || "IR•••• •••• •••• •••• •••• ••••"}
           </p>
         </div>
 
+        {/* Transferability */}
+        <div
+          className={`flex items-center justify-between gap-3 rounded-xl border p-3 ${
+            isTransferable
+              ? "border-emerald-500/20 bg-emerald-500/5"
+              : "border-destructive/20 bg-destructive/5"
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <div
+              className={`flex size-9 items-center justify-center rounded-lg ${
+                isTransferable
+                  ? "bg-emerald-500/10 text-emerald-600"
+                  : "bg-destructive/10 text-destructive"
+              }`}
+            >
+              {isTransferable ? (
+                <CircleCheck className="size-5" />
+              ) : (
+                <CircleX className="size-5" />
+              )}
+            </div>
+
+            <div className="space-y-1">
+              <p className="text-xs text-muted-foreground">وضعیت انتقال وجه</p>
+
+              <p
+                className={`text-sm font-semibold ${
+                  isTransferable ? "text-emerald-600" : "text-destructive"
+                }`}
+              >
+                {isTransferable ? "قابل انتقال" : "غیرقابل انتقال"}
+              </p>
+            </div>
+          </div>
+
+          <ArrowLeftRight
+            className={`size-5 ${
+              isTransferable ? "text-emerald-600" : "text-destructive"
+            }`}
+          />
+        </div>
+
         {/* Footer */}
-        <div className="flex items-end justify-between gap-3 border-t border-white/10 pt-3">
-          <div className="min-w-0 space-y-1">
-            <p className="text-100 text-white/50">صاحب حساب</p>
-
-            <p className="truncate text-200 font-semibold text-white/95">
-              {accountHolderName || "نام صاحب حساب"}
-            </p>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-1.5 text-[#e2c995]">
-            <ShieldCheck className="size-3.5" />
-            <span className="text-100 font-medium">تأیید شده</span>
-          </div>
+        <div className="flex items-center gap-2 border-t pt-4 text-xs text-muted-foreground">
+          <ShieldCheck className="size-4 text-emerald-600" />
+          اطلاعات حساب از طریق استعلام بانکی دریافت شده است.
         </div>
       </div>
     </div>

@@ -17,6 +17,7 @@ import {
   XCircle,
   CreditCard,
   Landmark,
+  ShieldCheck,
 } from "lucide-react";
 
 type Props = {
@@ -177,7 +178,7 @@ export default function AccountInformation({ user }: Props) {
               <InfoItem
                 icon={<UserRound className="size-4" />}
                 label="صاحب حساب"
-                value={user.bank.accountHolderName}
+                value={user.bank.name}
               />
 
               <InfoItem
@@ -188,18 +189,20 @@ export default function AccountInformation({ user }: Props) {
 
               <InfoItem
                 icon={<CreditCard className="size-4" />}
-                label="شماره کارت"
-                value={formatCardNumber(
-                  user.bank.cardNumber
-                    ? user.bank.cardNumber
-                    : "شماره کارت وارد نشده است",
-                )}
+                label="شماره شبا"
+                value={user.bank.iban}
               />
 
               <InfoItem
-                icon={<CreditCard className="size-4" />}
-                label="شماره شبا"
-                value={user.bank.iban}
+                icon={<ShieldCheck className="size-4" />}
+                label="وضعیت انتقال وجه"
+                value={
+                  typeof user.bank.isTransferable === "boolean"
+                    ? user.bank.isTransferable
+                      ? "قابل انتقال"
+                      : "غیرقابل انتقال"
+                    : "نامشخص"
+                }
               />
             </div>
           </section>

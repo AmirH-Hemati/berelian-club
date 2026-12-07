@@ -26,10 +26,10 @@ type CreateUserInput = {
   };
 
   bank?: {
-    cardNumber: string;
-    accountHolderName: string;
     iban: string;
+    name: string;
     bankName: string;
+    isTransferable: boolean;
   };
 };
 
@@ -54,8 +54,10 @@ export class UserService {
     const permissionIds = await this.permissionService.validateAndGetIds(
       data.permissions ?? [],
     );
-
-    if (data.role === "investor" && (!bank || !contract)) {
+    if (
+      data.role === "investor" &&
+      (!bank || Object.keys(bank).length === 0 || !contract)
+    ) {
       throw new AppError(
         "اطلاعات قرارداد و بانکی سرمایه‌گذار الزامی است.",
         400,
@@ -66,7 +68,9 @@ export class UserService {
       bank && Object.keys(bank).length > 0
         ? {
             ...bank,
-            cardNumber: bank.cardNumber?.replace(/\D/g, "") ?? "",
+            iban: bank.iban?.replace(/\s/g, "").toUpperCase(),
+            name: bank.name?.trim(),
+            bankName: bank.bankName?.trim(),
           }
         : undefined;
 
@@ -114,17 +118,37 @@ export class UserService {
       await session.endSession();
     }
   }
-
   async updateUser(userId: string, data: UpdateUserInput) {
     const { bank, contract, permissions, ...userData } = data;
 
-    const normalizedBank =
-      bank && Object.keys(bank).length > 0
-        ? {
-            ...bank,
-            cardNumber: bank.cardNumber?.replace(/\D/g, "") ?? "",
-          }
-        : undefined;
+    const hasBankInfo =
+      bank &&
+      Object.values(bank).some(
+        (value) =>
+          value !== undefined &&
+          value !== null &&
+          (typeof value !== "string" || value.trim() !== ""),
+      );
+
+    const normalizedBank = hasBankInfo
+      ? {
+          ...bank,
+          iban: bank.iban?.replace(/\s/g, "").toUpperCase(),
+          name: bank.name?.trim(),
+          bankName: bank.bankName?.trim(),
+        }
+      : undefined;
+
+    const hasContractInfo =
+      contract &&
+      Object.values(contract).some(
+        (value) =>
+          value !== undefined &&
+          value !== null &&
+          (typeof value !== "string" || value.trim() !== ""),
+      );
+
+    const normalizedContract = hasContractInfo ? contract : undefined;
 
     const session = await mongoose.startSession();
 
@@ -165,7 +189,7 @@ export class UserService {
           throw new AppError("آپدیت اطلاعات کاربر با خطا مواجه شد.", 500);
         }
 
-        if (contract !== undefined) {
+        if (normalizedContract !== undefined) {
           if (user.role !== "investor") {
             throw new AppError(
               "اطلاعات قرارداد فقط برای سرمایه‌گذار قابل ثبت است.",
@@ -175,7 +199,7 @@ export class UserService {
 
           await this.contractService.updateOrCreateContract(
             user._id,
-            contract,
+            normalizedContract,
             session,
           );
         }

@@ -7,6 +7,11 @@ const dateStringSchema = z
     message: "تاریخ معتبر نیست",
   });
 
+const normalizeIban = (value: string) => value.replace(/\s/g, "").toUpperCase();
+
+const isValidIranianIban = (value: string) =>
+  /^IR\d{24}$/.test(normalizeIban(value));
+
 export const createUserSchema = z
   .object({
     firstName: z
@@ -44,20 +49,18 @@ export const createUserSchema = z
       })
       .optional(),
 
-    // اطلاعات بانکی دریافتی از استعلام
     bank: z
       .object({
-        cardNumber: z.string().optional(),
-        accountHolderName: z.string().optional(),
         iban: z.string().optional(),
+        name: z.string().optional(),
         bankName: z.string().optional(),
+        isTransferable: z.boolean().optional(),
       })
       .optional(),
   })
   .superRefine((data, ctx) => {
     if (data.role !== "investor") return;
 
-    // Contract validation
     const startDate = data.contract?.startDate;
     const endDate = data.contract?.endDate;
 
@@ -104,32 +107,7 @@ export const createUserSchema = z
     }
 
     // Bank validation
-    const cardNumber = data.bank?.cardNumber?.replace(/\D/g, "");
-    const accountHolderName = data.bank?.accountHolderName?.trim();
-    const iban = data.bank?.iban?.replace(/\s/g, "").toUpperCase();
-    const bankName = data.bank?.bankName?.trim();
-
-    if (!cardNumber) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["bank", "cardNumber"],
-        message: "شماره کارت الزامی است",
-      });
-    } else if (!/^\d{16}$/.test(cardNumber)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["bank", "cardNumber"],
-        message: "شماره کارت باید ۱۶ رقم باشد",
-      });
-    }
-
-    if (!accountHolderName) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["bank", "accountHolderName"],
-        message: "نام صاحب حساب الزامی است",
-      });
-    }
+    const iban = data.bank?.iban ? normalizeIban(data.bank.iban) : "";
 
     if (!iban) {
       ctx.addIssue({
@@ -137,19 +115,35 @@ export const createUserSchema = z
         path: ["bank", "iban"],
         message: "شماره شبا الزامی است",
       });
-    } else if (!/^IR\d{24}$/.test(iban)) {
+    } else if (!isValidIranianIban(iban)) {
       ctx.addIssue({
         code: "custom",
         path: ["bank", "iban"],
-        message: "شماره شبا باید با IR شروع شود و ۲۶ کاراکتر باشد",
+        message: "شماره شبای وارد شده معتبر نیست",
       });
     }
 
-    if (!bankName) {
+    if (!data.bank?.name?.trim()) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["bank", "name"],
+        message: "نام صاحب حساب الزامی است",
+      });
+    }
+
+    if (!data.bank?.bankName?.trim()) {
       ctx.addIssue({
         code: "custom",
         path: ["bank", "bankName"],
         message: "نام بانک الزامی است",
+      });
+    }
+
+    if (typeof data.bank?.isTransferable !== "boolean") {
+      ctx.addIssue({
+        code: "custom",
+        path: ["bank", "isTransferable"],
+        message: "وضعیت انتقال وجه حساب مشخص نشده است",
       });
     }
   })
@@ -192,14 +186,14 @@ export const checkUserDuplicatesSchema = z
     },
   );
 
+export const updateUserSchema = createUserSchema;
 export type CheckUserDuplicatesInput = z.infer<
   typeof checkUserDuplicatesSchema
 >;
 
-export const updateUserSchema = createUserSchema;
-
 export type CreateUserInputTypes = z.infer<typeof createUserSchema>;
-export type updateUserInputTypes = z.infer<typeof updateUserSchema>;
+export type updateUserInputTypes = z.infer<typeof createUserSchema>;
+
 export type ContractStatus = "not_started" | "active" | "expired";
 
 export interface UserContractType {
@@ -209,6 +203,7 @@ export interface UserContractType {
   contractDaysRemaining: number;
   contractProgress: number;
 }
+
 export interface UserType extends Omit<CreateUserInputTypes, "contract"> {
   _id: string;
   role: "admin" | "investor" | "reception" | "consultant";
@@ -216,6 +211,5 @@ export interface UserType extends Omit<CreateUserInputTypes, "contract"> {
   photo?: string;
   createdAt: Date;
   updatedAt: Date;
-
   contract?: UserContractType;
 }

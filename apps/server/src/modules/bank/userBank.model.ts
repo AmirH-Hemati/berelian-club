@@ -1,23 +1,33 @@
-import mongoose from "mongoose";
+import mongoose, { Types } from "mongoose";
 
 export interface UserBankVirtual {
   _id: mongoose.Types.ObjectId;
-  cardNumber: string;
-  bankName: string;
   iban: string;
-  accountHolderName: string;
+  name: string;
+  bankName: string;
+  isTransferable: boolean;
 }
+
 export interface UserBankDocument extends mongoose.Document {
   user: mongoose.Types.ObjectId;
-  cardNumber: string;
-  bankName: string;
   iban: string;
-  accountHolderName: string;
+  name: string;
+  bankName: string;
+  isTransferable: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
 
-const userBankSchema = new mongoose.Schema<UserBankDocument>(
+
+export interface UserBank {
+  user: Types.ObjectId;
+  iban: string;
+  name: string;
+  bankName: string;
+  isTransferable: boolean;
+}
+
+const userBankSchema = new mongoose.Schema<UserBank>(
   {
     user: {
       type: mongoose.Schema.Types.ObjectId,
@@ -25,42 +35,28 @@ const userBankSchema = new mongoose.Schema<UserBankDocument>(
       required: true,
       unique: true,
     },
-
-    cardNumber: {
-      type: String,
-      required: true,
-      trim: true,
-      match: /^[0-9]{16}$/,
-    },
-
-    bankName: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-
     iban: {
       type: String,
       required: true,
-      trim: true,
-      uppercase: true,
-      match: /^IR[0-9]{24}$/,
     },
-
-    accountHolderName: {
+    name: {
       type: String,
       required: true,
-      trim: true,
+    },
+    bankName: {
+      type: String,
+      required: true,
+    },
+    isTransferable: {
+      type: Boolean,
+      required: true,
     },
   },
-  {
-    timestamps: true,
-  },
+  { timestamps: true },
 );
 
-const UserBankModel = mongoose.model<UserBankDocument>(
-  "UserBank",
-  userBankSchema,
-);
+const UserBankModel =
+  (mongoose.models.UserBank as mongoose.Model<UserBank> | undefined) ??
+  mongoose.model<UserBank>("UserBank", userBankSchema);
 
 export default UserBankModel;

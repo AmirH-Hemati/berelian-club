@@ -2,16 +2,22 @@ import { axiosInstance } from "@repo/auth";
 import { useMutation } from "@tanstack/react-query";
 import axios from "axios";
 
+export type BankInquiryInput = {
+  iban: string;
+};
+
+export type BankInquiryResult = {
+  iban: string;
+  name: string;
+  bankName: string;
+  isTransferable: boolean;
+};
+
 type BankInquiryResponse = {
   status: "success";
   message: string;
   data: {
-    bankInfo: {
-      cardNumber: string;
-      accountHolderName: string;
-      iban: string;
-      bankName: string;
-    };
+    bankInfo: BankInquiryResult;
   };
 };
 
@@ -40,13 +46,11 @@ const getErrorMessage = (error: unknown): string => {
 export function useInquiryUserBank() {
   const mutation = useMutation({
     mutationFn: async ({
-      cardNumber,
-    }: {
-      cardNumber: string;
-    }): Promise<BankInquiryResponse["data"]["bankInfo"]> => {
+      iban,
+    }: BankInquiryInput): Promise<BankInquiryResult> => {
       const { data } = await axiosInstance.post<BankInquiryResponse>(
         "/userBank/bank/inquiry",
-        { cardNumber },
+        { iban: iban },
       );
 
       return data.data.bankInfo;

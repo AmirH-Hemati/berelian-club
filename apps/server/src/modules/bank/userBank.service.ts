@@ -1,16 +1,15 @@
 import mongoose, { Types } from "mongoose";
 
 import UserBankModel from "./userBank.model.js";
-import UserModel from "../../models/user.model.js";
 import { AppError } from "../../utils/AppError.js";
 import type { BankInquiryService } from "../../services/bankInquiry/bankInquiry.service.js";
 
 export type CreateUserBankInput = {
   user: Types.ObjectId;
-  cardNumber: string;
-  bankName: string;
   iban: string;
-  accountHolderName: string;
+  name: string;
+  bankName: string;
+  isTransferable: boolean;
 };
 
 export type UpdateUserBankInput = Partial<Omit<CreateUserBankInput, "user">>;
@@ -18,34 +17,13 @@ export type UpdateUserBankInput = Partial<Omit<CreateUserBankInput, "user">>;
 export class UserBankService {
   constructor(private readonly bankInquiryService: BankInquiryService) {}
 
-  // private async validateInvestor(userId: string) {
-  //   if (!mongoose.isValidObjectId(userId)) {
-  //     throw new AppError("شناسه کاربر معتبر نیست", 400);
-  //   }
-
-  //   const user = await UserModel.findById(userId).select("_id role");
-
-  //   if (!user) {
-  //     throw new AppError("کاربر موردنظر پیدا نشد", 404);
-  //   }
-
-  //   if (user.role !== "investor") {
-  //     throw new AppError(
-  //       "اطلاعات بانکی فقط برای سرمایه‌گذاران قابل ثبت است",
-  //       400,
-  //     );
-  //   }
-
-  //   return user;
-  // }
-
   async createUserBank(
     data: CreateUserBankInput,
     session?: mongoose.ClientSession,
   ) {
     const existingBank = await UserBankModel.findOne({
       user: data.user,
-    });
+    }).session(session ?? null);
 
     if (existingBank) {
       throw new AppError("اطلاعات بانکی این کاربر قبلاً ثبت شده است", 409);
@@ -57,55 +35,48 @@ export class UserBankService {
   }
 
   async updateOrCreateUserBank(
-    userId: mongoose.Types.ObjectId,
-    data: Partial<Omit<CreateUserBankInput, "user">>,
+    userId: Types.ObjectId,
+    data: UpdateUserBankInput,
     session: mongoose.ClientSession,
   ) {
+    const normalizedData = {
+      ...data,
+      ...(data.iban !== undefined && {
+        iban: data.iban.replace(/\s/g, "").toUpperCase(),
+      }),
+      ...(data.name !== undefined && {
+        name: data.name.trim(),
+      }),
+      ...(data.bankName !== undefined && {
+        bankName: data.bankName.trim(),
+      }),
+    };
+
     const existingBank = await UserBankModel.findOne({
       user: userId,
     }).session(session);
 
-    const bankData = {
-      ...data,
-      user: userId,
-    };
-
     if (existingBank) {
-      return UserBankModel.findOneAndUpdate(
-        { _id: existingBank._id },
-        { $set: bankData },
-        {
-          new: true,
-          runValidators: true,
-          session,
-        },
-      );
+      Object.assign(existingBank, normalizedData);
+
+      await existingBank.save({ session });
+
+      return existingBank;
     }
 
-    return this.createUserBank(bankData as CreateUserBankInput, session);
+    return this.createUserBank(
+      {
+        ...(normalizedData as CreateUserBankInput),
+        user: userId,
+      },
+      session,
+    );
   }
 
   async getUserBank(userId: string) {
     const userBank = await UserBankModel.findOne({
       user: userId,
     });
-
-    if (!userBank) {
-      throw new AppError("اطلاعات بانکی برای این کاربر ثبت نشده است", 404);
-    }
-
-    return userBank;
-  }
-
-  async updateUserBank(userId: string, data: UpdateUserBankInput) {
-    const userBank = await UserBankModel.findOneAndUpdate(
-      { user: userId },
-      { $set: data },
-      {
-        returnDocument: "after",
-        runValidators: true,
-      },
-    );
 
     if (!userBank) {
       throw new AppError("اطلاعات بانکی برای این کاربر ثبت نشده است", 404);
@@ -126,12 +97,20 @@ export class UserBankService {
     return userBank;
   }
 
-  async inquiryUserBank(cardNumber: string) {
-    const bankInfo = await this.bankInquiryService.cardToIban(cardNumber);
+  async inquiryUserBank(iban: string) {
+    const normalizedIban = iban.replace(/\s/g, "").toUpperCase();
+
+    if (!/^IR[0-9]{24}$/.test(normalizedIban)) {
+      throw new AppError("شماره شبا معتبر نیست.", 400);
+    }
+
+    const bankInfo = await this.bankInquiryService.ibanInquiry(normalizedIban);
 
     return {
-      cardNumber,
-      ...bankInfo,
+      iban: bankInfo.iban,
+      name: bankInfo.name,
+      bankName: bankInfo.bankName,
+      isTransferable: bankInfo.isTransferable,
     };
   }
 }

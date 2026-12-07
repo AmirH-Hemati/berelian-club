@@ -8,6 +8,7 @@ type ZohalInquiryResponse = {
       name: string;
       IBAN: string;
       bank_name: string;
+      is_transferable: boolean;
     };
     message: string;
     error_code: string | number | null;
@@ -15,19 +16,22 @@ type ZohalInquiryResponse = {
 };
 
 export type BankInquiryResult = {
-  accountHolderName: string;
+  name: string;
   iban: string;
   bankName: string;
+  isTransferable: boolean;
 };
 
 export class BankInquiryService {
-  private readonly apiUrl = process.env.ZOHAL_BANK_INQUIRY_API_URL;
+  private readonly apiUrl = process.env.ZOHAL_BANK_INQUIRY_API_URL || "";
+
   private readonly token = process.env.ZOHAL_BANK_INQUIRY_TOKEN;
 
-  async cardToIban(cardNumber: string): Promise<BankInquiryResult> {
-    if (!this.apiUrl || !this.token) {
+  async ibanInquiry(iban: string): Promise<BankInquiryResult> {
+    console.log(iban);
+    if (!this.token) {
       throw new AppError(
-        "تنظیمات سرویس استعلام بانکی در سرور تعریف نشده است",
+        "توکن سرویس استعلام بانکی در سرور تعریف نشده است",
         500,
       );
     }
@@ -35,7 +39,10 @@ export class BankInquiryService {
     try {
       const { data } = await axios.post<ZohalInquiryResponse>(
         this.apiUrl,
-        { card_number: cardNumber },
+        {
+          iban: iban,
+          separated: false,
+        },
         {
           headers: {
             "Content-Type": "application/json",
@@ -45,25 +52,34 @@ export class BankInquiryService {
         },
       );
 
-      if (data.result !== 1 || data.response_body.error_code != null) {
+      if (
+        data.result !== 1 ||
+        data.response_body.error_code != null ||
+        !data.response_body.data
+      ) {
         throw new AppError(
-          data.response_body.message || "استعلام اطلاعات بانکی ناموفق بود",
+          data.response_body?.message || "استعلام اطلاعات بانکی ناموفق بود.",
           422,
         );
       }
 
+      const bankInfo = data.response_body.data;
+
       return {
-        accountHolderName: data.response_body.data.name,
-        iban: data.response_body.data.IBAN,
-        bankName: data.response_body.data.bank_name,
+        name: bankInfo.name,
+        iban,
+        bankName: bankInfo.bank_name,
+        isTransferable: bankInfo.is_transferable,
       };
     } catch (error) {
-      if (error instanceof AppError) throw error;
+      if (error instanceof AppError) {
+        throw error;
+      }
 
       if (axios.isAxiosError(error)) {
         throw new AppError(
           error.response?.data?.response_body?.message ||
-            "خطا در ارتباط با سرویس استعلام بانکی",
+            "خطا در ارتباط با سرویس استعلام بانکی.",
           502,
         );
       }

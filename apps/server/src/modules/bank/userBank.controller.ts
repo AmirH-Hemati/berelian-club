@@ -3,6 +3,7 @@ import type { Request, Response } from "express";
 import { userBankService } from "../../container/index.js";
 import CatchError from "../../utils/catchAsync.js";
 import type { UserDocument } from "../../models/user.model.js";
+import { AppError } from "../../utils/AppError.js";
 
 export const createUserBank = CatchError(
   async (req: Request, res: Response) => {
@@ -34,21 +35,21 @@ export const getUserBank = CatchError(async (req: Request, res: Response) => {
   });
 });
 
-export const updateUserBank = CatchError(
-  async (req: Request, res: Response) => {
-    const userId = (req.user as UserDocument)._id.toString();
+// export const updateUserBank = CatchError(
+//   async (req: Request, res: Response) => {
+//     const userId = (req.user as UserDocument)._id.toString();
 
-    const userBank = await userBankService.updateUserBank(userId, req.body);
+//     const userBank = await userBankService.updateUserBank(userId, req.body);
 
-    res.status(200).json({
-      status: "success",
-      message: "اطلاعات بانکی با موفقیت ویرایش شد",
-      data: {
-        userBank,
-      },
-    });
-  },
-);
+//     res.status(200).json({
+//       status: "success",
+//       message: "اطلاعات بانکی با موفقیت ویرایش شد",
+//       data: {
+//         userBank,
+//       },
+//     });
+//   },
+// );
 
 export const deleteUserBank = CatchError(
   async (req: Request, res: Response) => {
@@ -60,14 +61,13 @@ export const deleteUserBank = CatchError(
 
 export const inquiryUserBank = CatchError(
   async (req: Request, res: Response) => {
-    const { cardNumber } = req.body;
+    const { iban } = req.body;
 
-    // گذاشتن این درون اسکیما
-    // if (typeof cardNumber !== "string" || !/^\d{16}$/.test(cardNumber)) {
-    //   throw new AppError("شماره کارت باید ۱۶ رقم باشد", 400);
-    // }
+    if (typeof iban !== "string" || !iban.trim()) {
+      throw new AppError("شماره شبا الزامی است.", 400);
+    }
 
-    const bankInfo = await userBankService.inquiryUserBank(cardNumber);
+    const bankInfo = await userBankService.inquiryUserBank(iban);
 
     res.status(200).json({
       status: "success",

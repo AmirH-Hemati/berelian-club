@@ -1,14 +1,10 @@
 "use client";
-
 import {
   BadgeCheck,
   Banknote,
   CalendarDays,
   Check,
-  CreditCard,
   FileSignature,
-  Fingerprint,
-  IdCard,
   Mail,
   Pencil,
   Phone,
@@ -16,6 +12,7 @@ import {
   UserCog,
   User as UserIcon,
   Info,
+  IdCard,
 } from "lucide-react";
 
 import { Button, Separator, SectionTitle, InfoItem } from "@repo/ui";
@@ -277,27 +274,33 @@ export function UserReviewStep({
 
               <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
                 <InfoItem
-                  icon={<CreditCard className="size-4" />}
-                  label="شماره کارت"
-                  value={<LtrValue value={values.bank?.cardNumber} mono />}
-                />
-
-                <InfoItem
                   icon={<UserIcon className="size-4" />}
                   label="نام صاحب حساب"
-                  value={values.bank?.accountHolderName}
-                />
-
-                <InfoItem
-                  icon={<Fingerprint className="size-4" />}
-                  label="شماره شبا"
-                  value={<LtrValue value={values.bank?.iban} mono />}
+                  value={values.bank?.name}
                 />
 
                 <InfoItem
                   icon={<Banknote className="size-4" />}
                   label="نام بانک"
                   value={values.bank?.bankName}
+                />
+
+                <InfoItem
+                  icon={<Banknote className="size-4" />}
+                  label="شماره شبا"
+                  value={<LtrValue value={values.bank?.iban} mono />}
+                />
+
+                <InfoItem
+                  icon={<ShieldCheck className="size-4" />}
+                  label="وضعیت انتقال وجه"
+                  value={
+                    typeof values.bank?.isTransferable === "boolean"
+                      ? values.bank.isTransferable
+                        ? "قابل انتقال"
+                        : "غیرقابل انتقال"
+                      : "نامشخص"
+                  }
                 />
               </div>
             </section>

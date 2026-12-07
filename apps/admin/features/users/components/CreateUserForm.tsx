@@ -70,11 +70,12 @@ export function CreateUserForm({ user, onCloseDialog }: Props) {
             startDate: user?.contract?.startDate || "",
             endDate: user?.contract?.endDate || "",
           },
+
           bank: {
-            cardNumber: user?.bank?.cardNumber,
-            accountHolderName: user?.bank?.accountHolderName,
-            iban: user?.bank?.iban,
-            bankName: user?.bank?.bankName,
+            iban: user?.bank?.iban || "",
+            name: user?.bank?.name || "",
+            bankName: user?.bank?.bankName || "",
+            isTransferable: user?.bank?.isTransferable,
           },
 
           role: user?.role || "investor",
@@ -93,9 +94,14 @@ export function CreateUserForm({ user, onCloseDialog }: Props) {
             startDate: "",
             endDate: "",
           },
+          bank: {
+            iban: "",
+            name: "",
+            bankName: "",
+            isTransferable: undefined,
+          },
         },
   });
-
   const selectedRole = useWatch({
     control: form.control,
     name: "role",

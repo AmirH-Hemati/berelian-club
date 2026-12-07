@@ -1,7 +1,7 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui";
-import { Banknote, CreditCard, UserRound, Building2 } from "lucide-react";
+import { Banknote, UserRound, Building2, ShieldCheck } from "lucide-react";
 import type { UserType } from "@repo/schema";
 
 type Props = {
@@ -12,23 +12,32 @@ export default function BankInformation({ user }: Props) {
   const items = [
     {
       label: "نام صاحب حساب",
-      value: user.bank?.accountHolderName,
+      value: user.bank?.name,
       icon: UserRound,
+      dir: "rtl" as const,
     },
     {
       label: "نام بانک",
       value: user.bank?.bankName,
       icon: Building2,
-    },
-    {
-      label: "شماره کارت",
-      value: user.bank?.cardNumber,
-      icon: CreditCard,
+      dir: "rtl" as const,
     },
     {
       label: "شماره شبا",
       value: user.bank?.iban,
       icon: Banknote,
+      dir: "ltr" as const,
+    },
+    {
+      label: "وضعیت انتقال وجه",
+      value:
+        typeof user.bank?.isTransferable === "boolean"
+          ? user.bank.isTransferable
+            ? "قابل انتقال"
+            : "غیرقابل انتقال"
+          : "نامشخص",
+      icon: ShieldCheck,
+      dir: "rtl" as const,
     },
   ];
 
@@ -63,7 +72,7 @@ export default function BankInformation({ user }: Props) {
 
                   <p
                     className="truncate text-300 text-right font-medium"
-                    dir="ltr"
+                    dir={item.dir}
                   >
                     {item.value || "ثبت نشده"}
                   </p>
