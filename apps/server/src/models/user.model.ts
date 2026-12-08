@@ -104,10 +104,10 @@ userSchema.virtual("bank", {
   justOne: true,
 });
 
-userSchema.index({ isActive: 1, birthMonth: 1, birthDay: 1 });
-// userSchema.index({ phoneNumber: 1 }, { unique: true });
-// userSchema.index({ nationalCode: 1 }, { unique: true });
-// userSchema.index({ email: 1 }, { unique: true });
+userSchema.index({  birthMonth: 1, birthDay: 1 });
+userSchema.index({ phoneNumber: 1 }, { unique: true });
+userSchema.index({ nationalCode: 1 }, { unique: true });
+userSchema.index({ email: 1 }, { unique: true });
 
 const UserModel = mongoose.model<UserDocument>("User", userSchema);
 

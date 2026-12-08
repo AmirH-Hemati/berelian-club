@@ -18,10 +18,9 @@ export class AuthService {
 
     await this.otpService.checkActiveOtp(phoneNumber);
 
-    const { verificationCode, expiresAt } =
-      await this.otpService.createOtp(phoneNumber);
+    const { expiresAt } = await this.otpService.createOtp(phoneNumber);
 
-    return { verificationCode, expiresAt };
+    return { expiresAt };
   }
 
   async verifyOtp(phoneNumber: string, otp: string) {

@@ -8,6 +8,8 @@ import { initializeSocketServices } from "./container/index.js";
 import app from "./app.js";
 
 import { seedPermissions } from "./modules/permission/permission.seed.js";
+import { ContractModel } from "./models/contract.model.js";
+import UserBankModel from "./modules/bank/userBank.model.js";
 
 const server = http.createServer(app);
 
@@ -32,5 +34,7 @@ const port = process.env.PORT || 5000;
 server.listen(port, async () => {
   console.log(`server listen on port ${port}`);
   await initializeSocketServices(io);
+  await ContractModel.deleteMany({});
+  await UserBankModel.deleteMany({});
   // ReminderEngine.start();
 });

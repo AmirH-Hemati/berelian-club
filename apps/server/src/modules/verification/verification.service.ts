@@ -38,7 +38,6 @@ export class OtpService {
     }
 
     return {
-      verificationCode,
       expiresAt: verification.expiresAt,
     };
   }

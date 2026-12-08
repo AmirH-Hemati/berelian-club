@@ -6,8 +6,7 @@ export function useSendOtp() {
   const { mutate: sendCode, isPending: isSendingCode } = useMutation({
     mutationFn: sendOtp,
     onSuccess: (data) => {
-      console.log(data);
-      toast.success(`${data.message} ${data.data.code}`);
+      toast.success(`${data.message}`);
     },
     onError: (err: any) => {
       toast.error(err.response.data.message);
