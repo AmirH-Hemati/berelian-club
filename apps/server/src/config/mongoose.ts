@@ -20,13 +20,12 @@ export function getDatabaseUri(): string {
 
   if (appEnv === "production") {
     const uri = process.env.DATABASE_URI_PRODUCTION;
-    const password = process.env.DATABASE_PASSWORD_PRODUCTION;
 
-    if (!uri || !password) {
-      throw new Error("Production database environment variables are missing");
+    if (!uri) {
+      throw new Error("DATABASE_URI_PRODUCTION is not defined");
     }
 
-    return uri.replace("<db_password>", password);
+    return uri;
   }
 
   throw new Error(`Unsupported APP_ENV: ${appEnv}`);
