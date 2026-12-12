@@ -1,10 +1,13 @@
+const NPM_PATH = "/root/.nvm/versions/node/v24.22.1/bin/npm";
+
 module.exports = {
   apps: [
     {
       name: "berelian-server",
       cwd: "/opt/berelianbg/apps/server",
-      script: "npm",
+      script: NPM_PATH,
       args: "run start",
+      interpreter: "none",
 
       instances: 1,
       exec_mode: "fork",
@@ -21,8 +24,9 @@ module.exports = {
     {
       name: "berelian-client",
       cwd: "/opt/berelianbg/apps/client",
-      script: "npm",
+      script: NPM_PATH,
       args: "run start -- -p 3000",
+      interpreter: "none",
 
       instances: 1,
       exec_mode: "fork",
@@ -39,8 +43,9 @@ module.exports = {
     {
       name: "berelian-admin",
       cwd: "/opt/berelianbg/apps/admin",
-      script: "npm",
+      script: NPM_PATH,
       args: "run start -- -p 3001",
+      interpreter: "none",
 
       instances: 1,
       exec_mode: "fork",
