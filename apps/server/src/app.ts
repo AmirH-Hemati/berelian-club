@@ -25,6 +25,7 @@ import smsTemplateRoutes from "./modules/sms-templates/sms-template.routes.js";
 import smsCampaignRouter from "./modules/sms-campaigns/sms-campaign.routes.js";
 import reminderTemplateSettingRoutes from "./modules/ReminderTemplateSetting/reminder-template-setting.routes.js";
 import userBankRouter from "./modules/bank/userBank.routes.js";
+import { requestLogger } from "./middlewares/requestLogger.js";
 
 const app = express();
 
@@ -41,6 +42,7 @@ app.use(
     credentials: true,
   }),
 );
+app.use(requestLogger);
 
 app.use(express.static(path.join(process.cwd(), "/public")));
 app.use(express.json());

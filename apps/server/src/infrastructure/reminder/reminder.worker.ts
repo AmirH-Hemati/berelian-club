@@ -1,13 +1,21 @@
-import { Worker } from "bullmq";
+import { Worker, UnrecoverableError } from "bullmq";
 
-import { REMINDER_QUEUE_NAME } from "./reminder.queue.js";
-import { reminderQueue } from "./reminder.queue.js";
+import { REMINDER_QUEUE_NAME, reminderQueue } from "./reminder.queue.js";
+
 import { redisQueueConnection } from "../queues/redis-queue.connection.js";
 import { reminderRegistry } from "./reminder.registry.js";
 
-function isReminderType(value: keyof typeof reminderRegistry) {
-  return value in reminderRegistry;
+import { attachWorkerLogger } from "../../utils/workerLogger.js";
+import { logger } from "../../config/logger.js";
+
+const reminderLogger = logger.child({
+  queue: REMINDER_QUEUE_NAME,
+});
+
+function isReminderType(value: string): value is keyof typeof reminderRegistry {
+  return Object.prototype.hasOwnProperty.call(reminderRegistry, value);
 }
+
 function getTehranDateKey(date: Date): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Tehran",
@@ -17,77 +25,78 @@ function getTehranDateKey(date: Date): string {
   }).format(date);
 }
 
-export const reminderWorker = new Worker(
-  REMINDER_QUEUE_NAME,
+export function createReminderWorker() {
+  const worker = new Worker(
+    REMINDER_QUEUE_NAME,
 
-  async (job) => {
-    // 1) scan: fan-out به jobهای جدا
-    if (job.name === "scan-reminders") {
-      const today = new Date();
-      const dateKey = getTehranDateKey(today);
-      console.log(
-        `Running reminders - ${today.toLocaleString("fa-IR")} (${dateKey})`,
-      );
+    async (job) => {
+      // 1. Scan: ساخت Jobهای جداگانه برای Reminderها
+      if (job.name === "scan-reminders") {
+        const today = new Date();
+        const dateKey = getTehranDateKey(today);
 
-      const jobs = Object.entries(reminderRegistry).map(
-        ([type, { retry }]) => ({
-          name: `reminder:${type}`,
-          data: { date: today.toISOString(), type },
-          opts: {
-            jobId: `reminder-${type}-${dateKey}`,
-            attempts: retry.attempts,
-            backoff: retry.backoff,
+        const jobs = Object.entries(reminderRegistry).map(
+          ([type, { retry }]) => ({
+            name: `reminder:${type}`,
+            data: {
+              date: today.toISOString(),
+              type,
+            },
+            opts: {
+              jobId: `reminder-${type}-${dateKey}`,
+              attempts: retry.attempts,
+              backoff: retry.backoff,
+            },
+          }),
+        );
+
+        await reminderQueue.addBulk(jobs);
+
+        reminderLogger.info(
+          {
+            jobId: job.id,
+            dateKey,
+            queuedCount: jobs.length,
+            reminderTypes: jobs.map((item) => item.name),
           },
-        }),
-      );
+          "Reminder scan completed and jobs queued",
+        );
 
-      await reminderQueue.addBulk(jobs);
-      return { queued: jobs.length };
-    }
-
-    // 2) run: اجرای یک reminder مشخص
-    if (job.name.startsWith("reminder:")) {
-      const type = job.name.slice(
-        "reminder:".length,
-      ) as keyof typeof reminderRegistry;
-
-      if (!isReminderType(type)) {
-        throw new Error(`Unknown reminder type: ${type}`);
+        return {
+          queued: jobs.length,
+          dateKey,
+        };
       }
 
-      const date = new Date(job.data.date);
-      if (isNaN(date.getTime())) {
-        throw new Error(`Invalid date in job ${job.id}: ${job.data.date}`);
+      // 2. Run: اجرای یک Reminder مشخص
+      if (job.name.startsWith("reminder:")) {
+        const type = job.name.slice("reminder:".length);
+
+        if (!isReminderType(type)) {
+          throw new UnrecoverableError(`Unknown reminder type: ${type}`);
+        }
+
+        const date = new Date(job.data.date);
+
+        if (Number.isNaN(date.getTime())) {
+          throw new UnrecoverableError(`Invalid date in job ${job.id}`);
+        }
+
+        return await reminderRegistry[type].handler.run(date);
       }
 
-      // throw می‌کنه تا BullMQ retry کنه
-      return await reminderRegistry[type].handler.run(date);
-    }
+      throw new UnrecoverableError(`Unknown reminder job name: ${job.name}`);
+    },
 
-    throw new Error(`Unknown job name: ${job.name}`);
-  },
-
-  {
-    connection: redisQueueConnection,
-    concurrency: 3, // چند reminder همزمان
-  },
-);
-
-/* -------------------------------------------------------------------------- */
-/*                                   events                                   */
-/* -------------------------------------------------------------------------- */
-
-reminderWorker.on("completed", (job) => {
-  console.log(`Reminder job completed: ${job.name} (${job.id})`);
-});
-
-reminderWorker.on("failed", (job, error) => {
-  console.error(
-    `Reminder job failed: ${job?.name} (${job?.id})`,
-    error.message,
+    {
+      connection: redisQueueConnection,
+      concurrency: 3,
+    },
   );
-});
 
-reminderWorker.on("error", (error) => {
-  console.error("Reminder worker error:", error);
-});
+  attachWorkerLogger(worker, REMINDER_QUEUE_NAME);
+
+  reminderLogger.info("Reminder worker instance created");
+
+  return worker;
+}

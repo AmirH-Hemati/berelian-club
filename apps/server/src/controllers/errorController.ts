@@ -1,30 +1,36 @@
 import type { NextFunction, Request, Response } from "express";
-import { AppError } from "../utils/AppError.js";
 import { z } from "zod";
-import { error } from "node:console";
+
+import { AppError } from "../utils/AppError.js";
+import { logger } from "../config/logger.js";
 
 const handleDuplicateFieldsDb = (err: any) => {
   const value = err.errmsg?.match(/(["'])(\\?.)*?\1/)?.[0] || "";
-  const message = `فیلد انتخاب شده تکراری است ${value} `;
-  return new AppError(message, 400);
+
+  return new AppError(`فیلد انتخاب شده تکراری است ${value}`, 400);
 };
+
 function handleJWTError(err: Error) {
   return new AppError(
     `توکن نامعتبر است: ${err.message}، دوباره وارد شوید`,
     401,
   );
 }
+
 function handleJWTExpiredError(err: Error) {
   return new AppError(
     `توکن منقضی شده است: ${err.message}، دوباره وارد شوید`,
     401,
   );
 }
+
+// Development Error Response
+
 const sendErrorDev = (res: Response, err: any) => {
   if (err instanceof z.ZodError) {
-    const errors = err.issues.map((err) => ({
-      path: err.path.join("."),
-      message: err.message,
+    const errors = err.issues.map((issue) => ({
+      path: issue.path.join("."),
+      message: issue.message,
     }));
 
     return res.status(400).json({
@@ -33,7 +39,8 @@ const sendErrorDev = (res: Response, err: any) => {
       errors,
     });
   }
-  res.status(err.statusCode).json({
+
+  return res.status(err.statusCode).json({
     message: err.message,
     status: err.status,
     stack: err.stack,
@@ -41,11 +48,13 @@ const sendErrorDev = (res: Response, err: any) => {
   });
 };
 
+// Production Error Response
+
 const sendErrorProd = (err: any, res: Response) => {
   if (err instanceof z.ZodError) {
-    const errors = err.issues.map((err) => ({
-      path: err.path.join("."),
-      message: err.message,
+    const errors = err.issues.map((issue) => ({
+      path: issue.path.join("."),
+      message: issue.message,
     }));
 
     return res.status(400).json({
@@ -54,6 +63,7 @@ const sendErrorProd = (err: any, res: Response) => {
       errors,
     });
   }
+
   if (err instanceof AppError) {
     return res.status(err.statusCode).json({
       message: err.message,
@@ -61,28 +71,70 @@ const sendErrorProd = (err: any, res: Response) => {
     });
   }
 
-  console.log("INTERNAL SERVER ERROR", err);
-
   return res.status(500).json({
     status: "error",
     message: "یک خطای غیر منتظره رخ داد",
   });
 };
+
+// Central Error Controller
+
 export const errorController = (
   err: any,
   req: Request,
   res: Response,
   next: NextFunction,
 ) => {
+  if (err.code === 11000) {
+    err = handleDuplicateFieldsDb(err);
+  }
+
+  if (err.name === "JsonWebTokenError") {
+    err = handleJWTError(err);
+  }
+
+  if (err.name === "TokenExpiredError") {
+    err = handleJWTExpiredError(err);
+  }
+
   err.statusCode = err.statusCode || 500;
   err.status = err.status || "error";
 
-  if (process.env.APP_ENV === "development") {
-    sendErrorDev(res, err);
-  } else if (process.env.APP_ENV === "production") {
-    if (err.code === 11000) err = handleDuplicateFieldsDb(err);
-    if (err.name === "JsonWebTokenError") err = handleJWTError(err);
-    if (err.name === "TokenExpiredError") err = handleJWTExpiredError(err);
-    sendErrorProd(err, res);
+  const requestId = req.id;
+
+  const logContext = {
+    requestId,
+    method: req.method,
+    url: req.originalUrl,
+    statusCode: err.statusCode,
+    userId: (req as any).user?._id?.toString(),
+  };
+
+  // 4. ثبت خطاها
+  if (err instanceof z.ZodError) {
+    logger.debug(
+      {
+        ...logContext,
+        issues: err.issues,
+      },
+      "Request validation failed",
+    );
+  } else if (err.statusCode >= 500) {
+    logger.error(
+      {
+        ...logContext,
+        err,
+      },
+      "Internal server error",
+    );
+  } else if (err.statusCode === 401 || err.statusCode === 403) {
+    logger.warn(logContext, "Authentication or authorization failed");
   }
+
+  // 5. ارسال پاسخ متناسب با محیط
+  if (process.env.APP_ENV === "development") {
+    return sendErrorDev(res, err);
+  }
+
+  return sendErrorProd(err, res);
 };

@@ -1,37 +1,60 @@
-import http from "http";
 import "dotenv/config.js";
-import mongoose from "mongoose";
+
+import http from "http";
+
+import app from "./app.js";
+
+import { registerProcessErrorHandlers } from "./config/process-error-handler.js";
 
 import { createSocketServer } from "./config/socket.js";
 import { initializeSocketServices } from "./container/index.js";
 
-import app from "./app.js";
-
 import { seedPermissions } from "./modules/permission/permission.seed.js";
+import { logger } from "./config/logger.js";
+import { connectDatabase } from "./config/mongoose.js";
 
 const server = http.createServer(app);
 
-let DATABASE_URI = "";
-if (process.env.APP_ENV === "development") {
-  DATABASE_URI = process.env.DATABASE_URI as string;
-} else if (process.env.APP_ENV === "production") {
-  DATABASE_URI = (process.env.DATABASE_URI_PRODUCTION as string).replace(
-    "<db_password>",
-    process.env.DATABASE_PASSWORD_PRODUCTION as string,
-  );
-}
-mongoose
-  .connect(DATABASE_URI)
-  .then(() => console.log("✅✅connected to mongodb"))
-  .catch((err) => console.log(err));
+const serverLogger = logger.child({
+  service: "http-server",
+});
 
-await seedPermissions();
-const io = createSocketServer(server);
+const port = Number(process.env.PORT) || 5000;
 
-const port = process.env.PORT || 5000;
-server.listen(port, async () => {
-  console.log(`server listen on port ${port}`);
+async function startServer() {
+  // 1) ثبت خطاهای سراسری Node.js
+  registerProcessErrorHandlers();
+
+  // 2) اتصال به MongoDB
+  await connectDatabase();
+
+  // 3) اجرای Seed بعد از اتصال موفق دیتابیس
+  await seedPermissions();
+
+  // 4) ساخت Socket.IO Server
+  const io = createSocketServer(server);
+
+  // 5) مقداردهی سرویس‌های Socket.IO
   await initializeSocketServices(io);
 
-  // ReminderEngine.start();
+  // 6) شروع HTTP Server
+  server.listen(port, () => {
+    serverLogger.info(
+      {
+        port,
+        environment: process.env.APP_ENV,
+      },
+      "HTTP server started successfully",
+    );
+  });
+
+  server.on("error", (error) => {
+    serverLogger.fatal({ err: error }, "HTTP server error");
+  });
+}
+
+startServer().catch((error) => {
+  serverLogger.fatal({ err: error }, "Application startup failed");
+
+  process.exit(1);
 });

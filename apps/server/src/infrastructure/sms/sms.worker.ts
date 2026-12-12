@@ -13,6 +13,8 @@ import { redisQueueConnection } from "../queues/redis-queue.connection.js";
 import { SMS_QUEUE_NAME } from "./sms.queue.js";
 
 import { SmsProvider, smsTemplateService } from "../../container/index.js";
+import { attachWorkerLogger } from "../../utils/workerLogger.js";
+
 
 const PROCESSING_TIMEOUT_MS = 15 * 60_000;
 
@@ -315,17 +317,8 @@ export function createSmsWorker() {
     },
   });
 
-  smsWorker.on("completed", (job, result) => {
-    console.log(`[SMS] ✅ Job ${job.id} completed`, result);
-  });
-
-  smsWorker.on("failed", (job, error) => {
-    console.error(`[SMS] ❌ Job ${job?.id} failed:`, error.message);
-  });
-
-  smsWorker.on("error", (error) => {
-    console.error("[SMS] Worker error:", error);
-  });
+  // ثبت رویدادهای Worker با Pino
+  attachWorkerLogger(smsWorker, SMS_QUEUE_NAME);
 
   return smsWorker;
 }
