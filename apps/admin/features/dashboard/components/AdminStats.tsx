@@ -11,7 +11,7 @@ interface AdminStatsProps {
 export default function AdminStats({ stats, isLoading }: AdminStatsProps) {
   const items = [
     {
-      title: "کل سرمایه‌گذاران",
+      title: "سرمایه‌گذاران",
       value: stats?.investors ?? 0,
       icon: Users,
     },
@@ -26,7 +26,7 @@ export default function AdminStats({ stats, isLoading }: AdminStatsProps) {
       icon: CalendarClock,
     },
     {
-      title: "درخواست‌های تکمیل‌شده ماه",
+      title: "تکمیل‌شده در این ماه",
       value: stats?.monthlyCompletedRequests ?? 0,
       icon: FileCheck,
     },

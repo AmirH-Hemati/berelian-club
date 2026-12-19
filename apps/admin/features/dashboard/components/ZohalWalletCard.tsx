@@ -1,16 +1,8 @@
 "use client";
 
-import { RefreshCw, Wallet, CircleCheck, CircleAlert } from "lucide-react";
+import { Wallet, RefreshCw, CircleCheck } from "lucide-react";
 
-import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@repo/ui";
+import { Button, Card, CardContent, CardHeader, CardTitle } from "@repo/ui";
 
 interface ZohalWalletCardProps {
   balance: number | null;
@@ -32,88 +24,77 @@ export default function ZohalWalletCard({
   const hasBalance = balance !== null && Number.isFinite(balance);
 
   return (
-    <Card className="overflow-hidden border-border/70 shadow-sm">
-      <CardHeader className="flex flex-row items-center justify-between gap-3 pb-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+    <Card className="relative flex h-full flex-col gap-0 overflow-hidden border-emerald-500/20 bg-gradient-to-bl from-emerald-500/10 via-card to-card shadow-sm">
+      {/* Decorative background */}
+      <div className="pointer-events-none absolute -left-8 -top-8 size-32 rounded-full bg-emerald-500/10 blur-3xl" />
+
+      <CardHeader className="relative flex flex-row items-center justify-between gap-3 p-4 pb-3">
+        <div className="flex items-center gap-3">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
             <Wallet className="size-5" />
           </div>
 
-          <div className="min-w-0 space-y-1">
-            <CardTitle className="text-300 font-semibold">
-              اعتبار پنل پیامکی
-            </CardTitle>
-
-            <CardDescription className="text-100">
-              موجودی کیف پول زحل
-            </CardDescription>
-          </div>
+          <CardTitle className="text-sm font-semibold sm:text-base">
+            کیف پول زحل
+          </CardTitle>
         </div>
 
-        <Badge
-          variant="outline"
-          className={
-            hasBalance
-              ? "gap-1.5 border-primary/20 bg-primary/10 text-primary"
-              : "gap-1.5"
-          }
-        >
-          {hasBalance ? (
-            <CircleCheck className="size-3.5" />
-          ) : (
-            <CircleAlert className="size-3.5" />
-          )}
-          {hasBalance ? "دریافت اطلاعات موفق" : "نامشخص"}
-        </Badge>
+        {onRefresh && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-8 rounded-lg text-muted-foreground"
+            onClick={onRefresh}
+            disabled={isLoading || isRefreshing}
+            aria-label="به‌روزرسانی موجودی"
+          >
+            <RefreshCw
+              className={`size-4 ${isRefreshing ? "animate-spin" : ""}`}
+            />
+          </Button>
+        )}
       </CardHeader>
 
-      <CardContent>
-        <div className="relative overflow-hidden rounded-2xl border border-primary/15 bg-primary/[0.045] p-5 sm:p-6">
-          <div className="relative z-10 space-y-2 pl-16">
-            <p className="text-200 text-muted-foreground">
-              موجودی فعلی کیف پول زحل
+      <CardContent className="relative flex flex-1 flex-col gap-3 p-4 pt-0">
+        {/* Balance */}
+        <div className="flex flex-1 flex-col justify-center rounded-xl border border-emerald-500/15 bg-emerald-500/[0.06] px-4 py-4">
+          <p className="mb-1.5 text-xs text-muted-foreground">موجودی کیف پول</p>
+
+          {isLoading ? (
+            <div className="h-9 w-36 animate-pulse rounded-lg bg-muted" />
+          ) : hasBalance ? (
+            <div className="flex flex-wrap items-baseline gap-2">
+              <span className="text-3xl font-bold tracking-tight tabular-nums text-emerald-600 dark:text-emerald-400">
+                {currencyFormatter.format(balance)}
+              </span>
+
+              <span className="text-xs text-muted-foreground">ریال</span>
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              موجودی در دسترس نیست
             </p>
-
-            {isLoading ? (
-              <div className="h-10 w-48 animate-pulse rounded-lg bg-muted" />
-            ) : hasBalance ? (
-              <div className="flex flex-wrap items-baseline gap-2">
-                <span className="font-bold tracking-tight tabular-nums text-500">
-                  {currencyFormatter.format(balance)}
-                </span>
-
-                <span className="text-200 text-muted-foreground">ریال</span>
-              </div>
-            ) : (
-              <p className="text-200 font-medium text-muted-foreground">
-                دریافت موجودی امکان‌پذیر نیست
-              </p>
-            )}
-          </div>
-
-          <div className="absolute left-5 top-1/2 flex size-12 -translate-y-1/2 items-center justify-center rounded-2xl border border-primary/15 bg-primary/10 text-primary ">
-            <Wallet className="size-6"  />
-          </div>
+          )}
         </div>
-        <div className="mt-4 flex items-center justify-between gap-3">
-          <p className="text-100 text-muted-foreground">
-            برای مشاهده موجودی جدید، به‌روزرسانی کنید.
-          </p>
 
-          {onRefresh && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="shrink-0 gap-2"
-              onClick={onRefresh}
-              disabled={isLoading || isRefreshing}
+        {/* Status */}
+        <div className="flex min-h-10 items-center justify-between rounded-xl border border-border/60 bg-background/40 px-3">
+          <span className="text-xs text-muted-foreground">وضعیت دریافت</span>
+
+          {isLoading ? (
+            <div className="h-5 w-12 animate-pulse rounded-full bg-muted" />
+          ) : (
+            <div
+              className={`flex items-center gap-1.5 text-xs font-medium ${
+                hasBalance
+                  ? "text-emerald-600 dark:text-emerald-400"
+                  : "text-muted-foreground"
+              }`}
             >
-              <RefreshCw
-                className={`size-3.5 ${isRefreshing ? "animate-spin" : ""}`}
-              />
-              به‌روزرسانی
-            </Button>
+              {hasBalance && <CircleCheck className="size-3.5" />}
+              {hasBalance ? "موفق" : "نامشخص"}
+            </div>
           )}
         </div>
       </CardContent>

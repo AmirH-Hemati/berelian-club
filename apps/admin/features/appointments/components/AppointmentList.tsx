@@ -64,36 +64,58 @@ export default function AppointmentList({
   const isPending = mode === "pending";
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0 pb-3">
-        <div className="flex items-center gap-2.5">
-          <div className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+    <Card
+      dir="rtl"
+      className="overflow-hidden rounded-2xl border-border/60 bg-card shadow-sm"
+    >
+      <CardHeader
+        className="
+          flex flex-row items-center justify-between
+          gap-3 space-y-0
+          border-b border-border/50
+          bg-card px-5 py-4
+        "
+      >
+        <div className="flex items-center gap-3">
+          <div
+            className="
+              flex size-10 shrink-0
+              items-center justify-center
+              rounded-xl bg-primary/10 text-primary
+            "
+          >
             {isPending ? (
-              <CalendarClock className="size-4" />
+              <CalendarClock className="size-5" strokeWidth={1.8} />
             ) : (
-              <CalendarCheck className="size-4" />
+              <CalendarCheck className="size-5" strokeWidth={1.8} />
             )}
           </div>
 
-          <div className="space-y-0.5">
-            <CardTitle>{title}</CardTitle>
+          <div className="space-y-1">
+            <CardTitle className="text-base font-bold">{title}</CardTitle>
 
-            <p className="text-100 text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {appointments?.length
-                ? `${appointments.length} جلسه`
-                : "جلسه‌ای برای نمایش وجود ندارد"}
+                ? `${appointments.length.toLocaleString("fa-IR")} جلسه`
+                : "بدون جلسه"}
             </p>
           </div>
         </div>
 
         {isPending && !!appointments?.length && (
-          <span className="shrink-0 rounded-full bg-blue-500/10 px-2.5 py-1 text-100 font-semibold text-blue-600 dark:text-blue-400">
+          <span
+            className="
+              shrink-0 rounded-full
+              bg-primary/10 px-3 py-1
+              text-xs font-medium text-primary
+            "
+          >
             نیازمند بررسی
           </span>
         )}
       </CardHeader>
 
-      <CardContent>
+      <CardContent className="p-4">
         <AsyncState
           data={appointments}
           isLoading={isLoading}
@@ -105,8 +127,8 @@ export default function AppointmentList({
           emptyIcon={CalendarDays}
           error={error}
         >
-          <ScrollArea className="h-80 pl-2">
-            <div className="space-y-2">
+          <ScrollArea className="h-80">
+            <div className="space-y-3">
               {appointments?.map((appointment) => {
                 const config =
                   appointmentTypesMap[
@@ -129,24 +151,33 @@ export default function AppointmentList({
                 return (
                   <div
                     key={appointment._id}
-                    className={`rounded-xl border p-3 transition-colors ${
-                      isPending
-                        ? "border-primary/15 bg-primary/4 hover:bg-primary/[0.07]"
-                        : "border-border/60 bg-muted hover:bg-muted/30"
-                    }`}
+                    className="
+                      rounded-xl border border-border/60
+                      bg-muted/30 p-4
+                      transition-colors duration-200
+                      hover:bg-muted/50
+                    "
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex min-w-0 items-center gap-2">
-                        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-primary shadow-sm">
-                          <Icon className="size-4" />
+                    {/* Appointment Header */}
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div
+                          className="
+                            flex size-9 shrink-0
+                            items-center justify-center
+                            rounded-lg border border-primary/10
+                            bg-primary/[0.07] text-primary
+                          "
+                        >
+                          <Icon className="size-4" strokeWidth={1.8} />
                         </div>
 
                         <div className="min-w-0">
-                          <p className="truncate text-200 font-semibold">
+                          <p className="truncate text-sm font-semibold text-foreground">
                             {config.label}
                           </p>
 
-                          <p className="mt-0.5 truncate text-100 text-muted-foreground">
+                          <p className="mt-1 truncate text-xs text-muted-foreground">
                             {fullName || "سرمایه‌گذار"}
                           </p>
                         </div>
@@ -155,28 +186,42 @@ export default function AppointmentList({
                       <StatusBadge status={appointment.status} />
                     </div>
 
+                    {/* Description */}
                     {appointment.description && (
-                      <p className="mt-2 line-clamp-2 text-100 leading-5 text-muted-foreground">
+                      <p className="mt-3 line-clamp-2 text-xs leading-6 text-muted-foreground">
                         {appointment.description}
                       </p>
                     )}
 
+                    {/* Appointment Schedule */}
                     {!isPending && (
-                      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-100 text-muted-foreground">
-                        <span className="flex items-center gap-1">
-                          <CalendarDays className="size-3.5" />
+                      <div
+                        className="
+                          mt-3 flex flex-wrap items-center
+                          gap-x-4 gap-y-2
+                          text-xs text-muted-foreground
+                        "
+                      >
+                        <span className="flex items-center gap-1.5">
+                          <CalendarDays className="size-3.5 text-primary" />
                           {formatDate(appointment.appointmentDate)}
                         </span>
 
-                        <span className="flex items-center gap-1">
-                          <Clock3 className="size-3.5" />
+                        <span className="flex items-center gap-1.5">
+                          <Clock3 className="size-3.5 text-primary" />
                           {appointment.startAt} تا {appointment.endAt}
                         </span>
                       </div>
                     )}
 
-                    <div className="mt-2 flex items-center justify-between border-t border-border/50 pt-2">
-                      <span className="text-100 text-muted-foreground">
+                    {/* Footer */}
+                    <div
+                      className="
+                        mt-3 flex items-center justify-between
+                        border-t border-border/50 pt-3
+                      "
+                    >
+                      <span className="text-xs text-muted-foreground">
                         {isPending
                           ? "درخواست نیازمند بررسی است"
                           : "اطلاعات جلسه"}
@@ -184,7 +229,11 @@ export default function AppointmentList({
 
                       <Link
                         href={`/appointments/${appointment._id}`}
-                        className="inline-flex items-center gap-1 text-100 font-medium text-primary transition-colors hover:text-primary/80"
+                        className="
+                          inline-flex items-center gap-1.5
+                          text-xs font-semibold text-primary
+                          transition-colors hover:text-primary/80
+                        "
                       >
                         مشاهده جزئیات
                         <ArrowLeft className="size-3.5" />

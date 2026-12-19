@@ -1,29 +1,15 @@
 "use client";
 
 import {
-  Activity,
-  ArrowUpLeft,
-  CheckCircle2,
-  Clock3,
   MessageSquareText,
   RefreshCw,
-  Wallet,
+  CheckCircle2,
   XCircle,
+  Clock3,
+  type LucideIcon,
 } from "lucide-react";
 
-import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-  Progress,
-  Separator,
-} from "@repo/ui";
-import Link from "next/link";
+import { Button, Card, CardContent, CardHeader, CardTitle } from "@repo/ui";
 
 type SmsConnectionStatus = "connected" | "disconnected" | "unknown";
 
@@ -38,58 +24,60 @@ interface SmsStatusOverviewProps {
   onRefresh?: () => void;
 }
 
-const numberFormatter = new Intl.NumberFormat("fa-IR");
-
-const currencyFormatter = new Intl.NumberFormat("fa-IR", {
+const numberFormatter = new Intl.NumberFormat("fa-IR", {
   maximumFractionDigits: 0,
 });
 
-function formatNumber(value: number) {
-  return numberFormatter.format(value);
-}
+const connectionConfig = {
+  connected: {
+    label: "متصل",
+    className: "text-emerald-600 dark:text-emerald-400",
+    dotClassName: "bg-emerald-500",
+  },
 
-function formatCurrency(value: number) {
-  return currencyFormatter.format(value);
+  disconnected: {
+    label: "قطع ارتباط",
+    className: "text-destructive",
+    dotClassName: "bg-destructive",
+  },
+
+  unknown: {
+    label: "نامشخص",
+    className: "text-muted-foreground",
+    dotClassName: "bg-muted-foreground",
+  },
+};
+
+interface MetricItemProps {
+  title: string;
+  value: number;
+  icon: LucideIcon;
+  className: string;
+  isLoading: boolean;
 }
 
 function MetricItem({
   title,
   value,
-  description,
   icon: Icon,
-  variant = "default",
-}: {
-  title: string;
-  value: number;
-  description: string;
-  icon: React.ElementType;
-  variant?: "default" | "danger";
-}) {
-  const isDanger = variant === "danger";
-
+  className,
+  isLoading,
+}: MetricItemProps) {
   return (
-    <div className="flex min-w-0 items-center gap-3 rounded-xl border border-border/70 bg-background/70 p-3.5">
-      <div
-        className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${
-          isDanger
-            ? "bg-destructive/10 text-destructive"
-            : "bg-primary/10 text-primary"
-        }`}
-      >
-        <Icon className="size-5" />
+    <div className="flex min-w-0 flex-col items-center justify-center gap-1">
+      <div className={`flex items-center gap-1.5 ${className}`}>
+        <Icon className="size-3.5" />
+
+        {isLoading ? (
+          <div className="h-5 w-8 animate-pulse rounded bg-muted" />
+        ) : (
+          <span className="text-base font-bold tabular-nums">
+            {numberFormatter.format(value)}
+          </span>
+        )}
       </div>
 
-      <div className="min-w-0 flex-1">
-        <p className="text-xs text-muted-foreground">{title}</p>
-
-        <p className="mt-1 text-xl font-bold tabular-nums">
-          {formatNumber(value)}
-        </p>
-
-        <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
-          {description}
-        </p>
-      </div>
+      <span className="text-xs text-muted-foreground">{title}</span>
     </div>
   );
 }
@@ -104,183 +92,110 @@ export default function SmsStatusOverview({
   isRefreshing = false,
   onRefresh,
 }: SmsStatusOverviewProps) {
-  const totalProcessed = sent + failed;
+  const status = connectionConfig[connectionStatus];
 
-  const successRate =
-    totalProcessed > 0 ? Math.round((sent / totalProcessed) * 100) : 0;
-
-  const connectionConfig = {
-    connected: {
-      label: "متصل",
-      className: "border-primary/20 bg-primary/10 text-primary",
-      dotClassName: "bg-primary",
-    },
-    disconnected: {
-      label: "قطع ارتباط",
-      className: "border-destructive/20 bg-destructive/10 text-destructive",
-      dotClassName: "bg-destructive",
-    },
-    unknown: {
-      label: "نامشخص",
-      className: "border-border bg-muted text-muted-foreground",
-      dotClassName: "bg-muted-foreground",
-    },
-  }[connectionStatus];
+  const hasBalance = balance !== null && Number.isFinite(balance);
 
   return (
-    <Card className="overflow-hidden border-border/70 shadow-sm">
-      <CardHeader className="flex flex-row items-start justify-between gap-3 pb-4">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+    <Card className="relative flex h-full flex-col gap-0 overflow-hidden border-blue-500/20 bg-gradient-to-bl from-blue-500/10 via-card to-card shadow-sm">
+      {/* Decorative background */}
+      <div className="pointer-events-none absolute -left-8 -top-8 size-32 rounded-full bg-blue-500/10 blur-3xl" />
+
+      <CardHeader className="relative flex flex-row items-center justify-between gap-3 p-4 pb-3">
+        <div className="flex items-center gap-3">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-500/15 text-blue-600 dark:text-blue-400">
             <MessageSquareText className="size-5" />
           </div>
 
-          <div className="min-w-0 space-y-1">
-            <CardTitle className="text-300 font-semibold">
-              وضعیت پنل پیامکی
-            </CardTitle>
-
-            <CardDescription className="text-100">
-              گزارش وضعیت اعتبار و عملکرد ارسال پیامک‌ها
-            </CardDescription>
-          </div>
+          <CardTitle className="text-sm font-semibold sm:text-base">
+            پنل پیامکی
+          </CardTitle>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
-          <Badge
-            variant="outline"
-            className={`gap-1.5 whitespace-nowrap ${connectionConfig.className}`}
+        {onRefresh && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-8 rounded-lg text-muted-foreground"
+            onClick={onRefresh}
+            disabled={isLoading || isRefreshing}
+            aria-label="به‌روزرسانی پنل پیامکی"
           >
-            <span
-              className={`size-1.5 rounded-full ${connectionConfig.dotClassName}`}
+            <RefreshCw
+              className={`size-4 ${isRefreshing ? "animate-spin" : ""}`}
             />
-            {connectionConfig.label}
-          </Badge>
-
-          {onRefresh && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-9 shrink-0 rounded-lg"
-              onClick={onRefresh}
-              disabled={isRefreshing || isLoading}
-              aria-label="به‌روزرسانی وضعیت پیامک"
-            >
-              <RefreshCw
-                className={`size-4 ${isRefreshing ? "animate-spin" : ""}`}
-              />
-            </Button>
-          )}
-        </div>
+          </Button>
+        )}
       </CardHeader>
 
-      <CardContent className="space-y-5">
+      <CardContent className="relative flex flex-1 flex-col gap-3 p-4 pt-0">
         {/* Balance */}
-        <div className="relative overflow-hidden rounded-2xl border border-primary/15 bg-primary/[0.045] p-4 sm:p-5">
-          <div className="relative z-10 flex items-center justify-between gap-3">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-200 text-muted-foreground">
-                <Wallet className="size-4 text-primary" />
-                موجودی اعتبار پنل
-              </div>
+        <div className="flex flex-1 flex-col justify-center rounded-xl border border-blue-500/15 bg-blue-500/[0.06] px-4 py-4">
+          <p className="mb-1.5 text-xs text-muted-foreground">
+            اعتبار پنل پیامکی
+          </p>
 
-              {isLoading ? (
-                <div className="h-9 w-36 animate-pulse rounded-md bg-muted" />
-              ) : (
-                <div className="flex flex-wrap items-baseline gap-2">
-                  <span className="text-500 font-bold tracking-tight tabular-nums sm:text-500">
-                    {balance === null ? "—" : formatCurrency(balance)}
-                  </span>
+          {isLoading ? (
+            <div className="h-9 w-36 animate-pulse rounded-lg bg-muted" />
+          ) : hasBalance ? (
+            <div className="flex flex-wrap items-baseline gap-2">
+              <span className="text-3xl font-bold tracking-tight tabular-nums text-blue-600 dark:text-blue-400">
+                {numberFormatter.format(balance)}
+              </span>
 
-                  {balance !== null && (
-                    <span className="text-100 text-muted-foreground">
-                      تومان
-                    </span>
-                  )}
-                </div>
-              )}
-
-              <p className="text-100 text-muted-foreground">
-                {balance === null
-                  ? "اطلاعات موجودی در دسترس نیست"
-                  : "اعتبار باقی‌مانده حساب پیامکی"}
-              </p>
+              <span className="text-xs text-muted-foreground">تومان</span>
             </div>
-
-            <div className="hidden size-12 border-primary/15 items-center justify-center rounded-2xl bg-primary/10 text-primary sm:flex">
-              <Wallet className="size-6" />
-            </div>
-          </div>
-
-          <div className="pointer-events-none absolute -left-8 -top-10 size-32 rounded-full bg-primary/5 blur-2xl" />
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              موجودی در دسترس نیست
+            </p>
+          )}
         </div>
 
         {/* Metrics */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid min-h-10 grid-cols-3 items-center divide-x divide-x-reverse divide-border/60 rounded-xl border border-border/60 bg-background/40 py-2">
           <MetricItem
-            title="ارسال موفق"
+            title="موفق"
             value={sent}
-            description="پیامک‌های ارسال‌شده"
             icon={CheckCircle2}
+            className="text-emerald-600 dark:text-emerald-400"
+            isLoading={isLoading}
           />
 
           <MetricItem
-            title="ارسال ناموفق"
+            title="ناموفق"
             value={failed}
-            description="پیامک‌های ناموفق"
             icon={XCircle}
-            variant="danger"
+            className="text-destructive"
+            isLoading={isLoading}
           />
 
           <MetricItem
-            title="در انتظار ارسال"
+            title="در انتظار"
             value={pending}
-            description="پیامک‌های در صف"
             icon={Clock3}
+            className="text-amber-600 dark:text-amber-400"
+            isLoading={isLoading}
           />
         </div>
 
-        <Separator />
+        {/* Connection status */}
+        <div className="flex min-h-8 items-center justify-between px-1">
+          <span className="text-xs text-muted-foreground">وضعیت اتصال</span>
 
-        {/* Success Rate */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Activity className="size-4 text-primary" />
-              <span className="text-sm font-medium">نرخ موفقیت ارسال</span>
+          {isLoading ? (
+            <div className="h-4 w-12 animate-pulse rounded bg-muted" />
+          ) : (
+            <div
+              className={`flex items-center gap-1.5 text-xs font-medium ${status.className}`}
+            >
+              <span className={`size-2 rounded-full ${status.dotClassName}`} />
+              {status.label}
             </div>
-
-            <span className="text-200 font-bold tabular-nums text-primary">
-              {totalProcessed > 0
-                ? `${formatNumber(successRate)}٪`
-                : "بدون داده"}
-            </span>
-          </div>
-
-          <Progress value={successRate} className="h-2.5 bg-muted" />
-
-          <div className="flex items-center justify-between text-100 text-muted-foreground">
-            <span>
-              {formatNumber(sent)} موفق از {formatNumber(totalProcessed)} پیامک
-              پردازش‌شده
-            </span>
-
-            <span>{formatNumber(failed)} ناموفق</span>
-          </div>
+          )}
         </div>
       </CardContent>
-
-      <Separator />
-
-      <CardFooter className="justify-end py-3">
-        <Link
-          href="/smsCampaigns"
-          className="gap-2 text-primary hover:text-primary flex text-200"
-        >
-          مشاهده گزارش پیامک‌ها
-          <ArrowUpLeft className="size-3" />
-        </Link>
-      </CardFooter>
     </Card>
   );
 }

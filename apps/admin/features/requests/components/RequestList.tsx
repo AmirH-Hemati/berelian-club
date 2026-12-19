@@ -62,32 +62,66 @@ export default function RequestList({
   newRequest = false,
 }: RequestListProps) {
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0 pb-3">
-        <div className="flex items-center gap-2.5">
-          <div className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
-            <FileQuestion className="size-4" />
+    <Card
+      dir="rtl"
+      className="
+        overflow-hidden
+        rounded-2xl
+        border-border/60
+        bg-card
+        shadow-sm
+      "
+    >
+      {/* Header */}
+      <CardHeader
+        className="
+          flex flex-row items-center justify-between
+          gap-3 space-y-0
+          border-b border-border/50
+          bg-card
+          px-5 py-4
+        "
+      >
+        <div className="flex items-center gap-3">
+          <div
+            className="
+              flex size-10 shrink-0
+              items-center justify-center
+              rounded-xl
+              bg-primary/10
+              text-primary
+            "
+          >
+            <FileQuestion className="size-5" strokeWidth={1.8} />
           </div>
 
-          <div className="space-y-0.5">
-            <CardTitle>{title}</CardTitle>
+          <div className="space-y-1">
+            <CardTitle className="text-base font-bold">{title}</CardTitle>
 
-            <p className="text-100 text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {requests?.length
-                ? `${requests.length} درخواست`
-                : "درخواستی برای نمایش وجود ندارد"}
+                ? `${requests.length.toLocaleString("fa-IR")} درخواست`
+                : "بدون درخواست"}
             </p>
           </div>
         </div>
 
         {newRequest && requests && requests.length > 0 && (
-          <span className="shrink-0 rounded-full bg-blue-500/10 px-2.5 py-1 text-100 font-semibold text-blue-600 dark:text-blue-400">
+          <span
+            className="
+              shrink-0 rounded-full
+              bg-primary/10
+              px-3 py-1
+              text-xs font-medium
+              text-primary
+            "
+          >
             جدید
           </span>
         )}
       </CardHeader>
 
-      <CardContent>
+      <CardContent className="p-4">
         <AsyncState
           data={requests}
           isLoading={isLoading}
@@ -99,8 +133,8 @@ export default function RequestList({
           emptyIcon={FileQuestion}
           error={error}
         >
-          <ScrollArea className="h-80 pl-2">
-            <div className="space-y-2">
+          <ScrollArea className="h-80">
+            <div className="space-y-3">
               {requests?.map((req) => {
                 const config = typesMap[req.type as keyof typeof typesMap];
 
@@ -120,32 +154,55 @@ export default function RequestList({
                 return (
                   <div
                     key={req._id}
-                    className={`rounded-xl border p-3 transition-colors ${
-                      newRequest
-                        ? "border-primary/15 bg-primary/4 hover:bg-primary/[0.07]"
-                        : "border-border/60 bg-muted hover:bg-muted/30"
-                    }`}
+                    className={`
+                      rounded-xl
+                      border
+                      p-4
+                      transition-colors duration-200
+                      ${
+                        newRequest
+                          ? "border-primary/20 bg-primary/[0.04] hover:bg-primary/[0.07]"
+                          : "border-border/60 bg-muted/30 hover:bg-muted/50"
+                      }
+                    `}
                   >
-                    {/* Request title */}
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex min-w-0 items-center gap-2">
-                        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-primary shadow-sm">
-                          <Icon className="size-4" />
+                    {/* Request Header */}
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div
+                          className="
+                            flex size-9 shrink-0
+                            items-center justify-center
+                            rounded-lg
+                            border border-primary/10
+                            bg-primary/[0.07]
+                            text-primary
+                          "
+                        >
+                          <Icon className="size-4" strokeWidth={1.8} />
                         </div>
 
                         <div className="min-w-0">
-                          <p className="truncate text-200 font-semibold">
+                          <p className="truncate text-sm font-semibold text-foreground">
                             درخواست {config.label}
                           </p>
 
-                          <p className="mt-0.5 truncate text-100 text-muted-foreground">
+                          <p className="mt-1 truncate text-xs text-muted-foreground">
                             {fullName || "کاربر"}
                           </p>
                         </div>
                       </div>
 
                       {newRequest ? (
-                        <span className="mt-0.5 shrink-0 rounded-full bg-blue-500/10 px-2 py-0.5 text-100 font-semibold text-blue-600 dark:text-blue-400">
+                        <span
+                          className="
+                            shrink-0 rounded-full
+                            bg-primary/10
+                            px-2.5 py-1
+                            text-xs font-medium
+                            text-primary
+                          "
+                        >
                           جدید
                         </span>
                       ) : (
@@ -153,22 +210,41 @@ export default function RequestList({
                       )}
                     </div>
 
-                    {/* Request description */}
+                    {/* Description */}
                     {req.description && (
-                      <p className="mt-2 line-clamp-2 text-100 leading-5 text-muted-foreground">
+                      <p
+                        className="
+                          mt-3 line-clamp-2
+                          text-xs leading-6
+                          text-muted-foreground
+                        "
+                      >
                         {req.description}
                       </p>
                     )}
 
-                    {/* Details link */}
-                    <div className="mt-2 flex items-center justify-between border-t border-border/50 pt-2">
-                      <span className="text-100 text-muted-foreground">
-                        مشاهده اطلاعات درخواست
+                    {/* Footer */}
+                    <div
+                      className="
+                        mt-3 flex items-center
+                        justify-between
+                        border-t border-border/50
+                        pt-3
+                      "
+                    >
+                      <span className="text-xs text-muted-foreground">
+                        اطلاعات درخواست
                       </span>
 
                       <Link
                         href={`/requests/${req._id}`}
-                        className="inline-flex items-center gap-1 text-100 font-medium text-primary transition-colors hover:text-primary/80"
+                        className="
+                          inline-flex items-center gap-1.5
+                          text-xs font-semibold
+                          text-primary
+                          transition-colors
+                          hover:text-primary/80
+                        "
                       >
                         مشاهده جزئیات
                         <ArrowLeft className="size-3.5" />
