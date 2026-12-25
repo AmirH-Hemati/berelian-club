@@ -14,10 +14,11 @@ export function useAppointments() {
     ...tableQuery,
     status: searchParams.get("status") ?? "",
     type: searchParams.get("type") ?? "",
-    consultant: searchParams.get("consultant") ?? "",
-    investor: searchParams.get("investor") ?? "",
     "appointmentDate[gte]": searchParams.get("appointmentDate[gte]") ?? "",
     "appointmentDate[lt]": searchParams.get("appointmentDate[lt]") ?? "",
+    sort: searchParams.get("sort") || "-createdAt",
+    consultant: searchParams.get("consultant") ?? "",
+    // investor: searchParams.get("investor") ?? "",
   };
 
   const {

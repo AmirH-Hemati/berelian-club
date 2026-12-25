@@ -23,7 +23,7 @@ export default function CustomDatePicker<T extends FieldValues>({
 }: Props<T>) {
   return (
     <Field>
-      <FieldLabel className="text-sm font-medium">{label}</FieldLabel>
+      <FieldLabel className="  text-200   font-medium">{label}</FieldLabel>
 
       <Controller
         control={control}
@@ -32,7 +32,7 @@ export default function CustomDatePicker<T extends FieldValues>({
           <div className="grid ">
             <label
               htmlFor={name}
-              className=" h-8 gap-1 flex items-center w-full  rounded-lg border border-input bg-transparent/50 py-1 px-2 text-base sm:text-sm shadow-xs focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              className=" h-10 gap-1 flex items-center w-full  rounded-lg border border-input bg-transparent/50 py-1 px-2 text-base sm:  text-200   shadow-xs focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <CalendarDays className="size-4 text-muted-foreground" />
               <DatePicker

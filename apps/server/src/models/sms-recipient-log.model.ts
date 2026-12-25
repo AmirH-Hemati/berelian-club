@@ -41,6 +41,7 @@ const smsRecipientLogSchema = new mongoose.Schema<SmsRecipientLogDocument>(
         "request_approved",
         "contract_approved",
         "new_file_uploaded",
+        "contract_manual",
       ],
     },
     campaignId: { type: mongoose.Schema.Types.ObjectId, ref: "SmsCampaign" },

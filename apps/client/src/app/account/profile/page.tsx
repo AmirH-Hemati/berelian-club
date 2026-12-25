@@ -21,7 +21,7 @@ export default function ProfilePage() {
         <div className=" flex flex-col items-center gap-2">
           <h2 className="text-lg font-semibold">خطا در دریافت اطلاعات شخصی</h2>
 
-          <p className="max-w-sm text-sm text-muted-foreground">
+          <p className="max-w-sm   text-200   text-muted-foreground">
             ارتباط با سرور برقرار نشد للطفا بعدا دوباره تلاش کنید.
           </p>
         </div>

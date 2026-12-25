@@ -1,8 +1,15 @@
 "use client";
 
 import { DataTable } from "@/components/DataTable";
+import PageToolbar from "@/components/PageToolbar";
+import SearchFilter from "@/components/SearchFilter";
+
 import { useFiles } from "../hooks/useFiles";
 import { columns } from "./columns";
+
+import FilterButton from "@/features/filters/components/FilterButton";
+import { fileFiltersConfig } from "@/features/filters/config/filters.config";
+import { SortSelect } from "@/components/SortSelect";
 
 export default function FilesTable() {
   const { files, isLoading, pagination, isError, refetch, error } = useFiles();
@@ -18,7 +25,22 @@ export default function FilesTable() {
       isError={isError}
       onRetry={refetch}
       errorMessage={
-        error?.response?.data?.message || "دریافت فایل‌ها با خطا مواجه شد."
+        error?.response?.data?.message ||
+        "دریافت اطلاعات فایل‌ها با خطا مواجه شد."
+      }
+      toolbar={
+        <PageToolbar search={<SearchFilter placeholder="جستجوی فایل‌ها..." />}>
+          <SortSelect
+            items={[
+              { label: "جدیدترین فایل", value: "-createdAt" },
+              { label: "قدیمی‌ترین فایل", value: "createdAt" },
+              { label: "نام فایل (الف تا ی)", value: "name" },
+              { label: "نام فایل (ی تا الف)", value: "-name" },
+            ]}
+          />
+
+          <FilterButton config={fileFiltersConfig} />
+        </PageToolbar>
       }
     />
   );

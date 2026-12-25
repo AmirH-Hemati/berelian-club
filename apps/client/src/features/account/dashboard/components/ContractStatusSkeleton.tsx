@@ -22,23 +22,23 @@ export function ContractStatusSkeleton() {
       </CardHeader>
 
       <CardContent className="space-y-4">
-        <div className="flex justify-between text-sm">
+        <div className="flex justify-between   text-200  ">
           <span className="text-muted-foreground">شروع قرارداد</span>
           <Skeleton className="h-4 w-28" />
         </div>
 
-        <div className="flex justify-between text-sm">
+        <div className="flex justify-between   text-200  ">
           <span className="text-muted-foreground">پایان قرارداد</span>
           <Skeleton className="h-4 w-28" />
         </div>
 
         <div className="space-y-2">
-          <div className="flex justify-between text-sm">
+          <div className="flex justify-between   text-200  ">
             <span className="text-muted-foreground">سپری شده</span>
             <Skeleton className="h-4 w-12" />
           </div>
           <Progress value={0} className="bg-muted" />
-          <div className="flex justify-between text-xs text-muted-foreground">
+          <div className="flex justify-between   text-100   text-muted-foreground">
             <span>پایان</span>
             <Skeleton className="h-3 w-24" />
             <span>شروع</span>

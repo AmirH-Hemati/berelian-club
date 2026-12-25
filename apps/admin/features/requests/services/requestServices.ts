@@ -1,9 +1,12 @@
 import { axiosInstance } from "@repo/auth";
 import { buildQueryParams, GetRequestsParams } from "@/utils/buildQueryParams";
 
-export const getMyActiveRequests = async () => {
-  const { data } = await axiosInstance.get("/requests/my-active");
-  return data.data;
+export const getMyActiveRequests = async (query: GetRequestsParams) => {
+  const params = buildQueryParams({
+    ...query,
+  });
+  const { data } = await axiosInstance.get(`/requests/my-active?${params}`);
+  return data;
 };
 
 export async function getRequests(query: GetRequestsParams) {

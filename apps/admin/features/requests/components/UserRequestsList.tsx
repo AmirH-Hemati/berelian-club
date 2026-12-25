@@ -18,7 +18,7 @@ import {
   AlertDescription,
   AlertTitle,
   CardSkeleton,
-  StatusBadge
+  StatusBadge,
 } from "@repo/ui";
 import { formatDate } from "@/utils/helper";
 import { useUserRequests } from "../hooks/useUserRequests";
@@ -80,22 +80,22 @@ export default function UserRequestsList({ userId }: Props) {
 
                     <div className="flex-1 space-y-0.5">
                       <div className="flex items-center justify-between gap-2">
-                        <AlertTitle className="text-sm font-medium">
+                        <AlertTitle className="  text-200   font-medium">
                           {title}
                         </AlertTitle>
 
                         <StatusBadge status={req.status} />
                       </div>
 
-                      <AlertDescription className="text-xs text-muted-foreground">
+                      <AlertDescription className="  text-100   text-muted-foreground">
                         {req.description}
                       </AlertDescription>
 
                       <div className="flex items-center justify-between">
-                        <p className="text-xs text-muted-foreground/70 mt-1">
+                        <p className="  text-100   text-muted-foreground/70 mt-1">
                           تاریخ ثبت درخواست :{formatDate(req.createdAt)}
                         </p>
-                        <div className="hidden group-hover:flex gap-1 text-xs group-hover: items-center">
+                        <div className="hidden group-hover:flex gap-1   text-100   group-hover: items-center">
                           مشاهده جزعیات
                           <ArrowLeft className="size-4" />
                         </div>

@@ -116,7 +116,7 @@ export function CampaignOverview({ campaign }: Props) {
 
             <div>
               <h1 className="text-xl font-semibold">جزئیات کمپین پیامکی</h1>
-              <p className="text-xs text-muted-foreground">
+              <p className="  text-100   text-muted-foreground">
                 شناسه: <span dir="ltr">{campaign._id}</span>
               </p>
             </div>
@@ -143,7 +143,9 @@ export function CampaignOverview({ campaign }: Props) {
                 </div>
 
                 <div className="min-w-0">
-                  <p className="text-xs text-muted-foreground">{item.label}</p>
+                  <p className="  text-100   text-muted-foreground">
+                    {item.label}
+                  </p>
                   <p className="text-xl font-bold tabular-nums">
                     {item.value.toLocaleString("fa-IR")}
                   </p>
@@ -197,10 +199,10 @@ export function CampaignOverview({ campaign }: Props) {
           <CardContent className="space-y-3 p-4">
             <div className="flex items-center gap-2">
               <FileText className="size-4 text-primary" />
-              <h2 className="text-sm font-semibold">متن قالب پیامک</h2>
+              <h2 className="  text-200   font-semibold">متن قالب پیامک</h2>
             </div>
 
-            <div className="rounded-lg border bg-muted/30 p-3 text-sm leading-7">
+            <div className="rounded-lg border bg-muted/30 p-3   text-200   leading-7">
               {templateMessage}
             </div>
           </CardContent>
@@ -226,8 +228,8 @@ function InfoItem({
       </div>
 
       <div className="min-w-0">
-        <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="mt-1 truncate text-sm font-medium" title={value}>
+        <p className="  text-100   text-muted-foreground">{label}</p>
+        <p className="mt-1 truncate   text-200   font-medium" title={value}>
           {value}
         </p>
       </div>

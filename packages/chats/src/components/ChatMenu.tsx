@@ -68,7 +68,7 @@ export function ChatMenu({
           {isActive && (
             <DropdownMenuItem
               onClick={() => setCloseDialogOpen(true)}
-              className="cursor-pointer gap-2 rounded-lg px-3 py-2.5 text-sm text-destructive focus:bg-destructive/10 focus:text-destructive"
+              className="cursor-pointer gap-2 rounded-lg px-3 py-2.5   text-200   text-destructive focus:bg-destructive/10 focus:text-destructive"
             >
               <XCircle className="size-4" />
               بستن گفتگو
@@ -78,7 +78,7 @@ export function ChatMenu({
           <DropdownMenuItem asChild>
             <Link
               href={`/requests/${requestId}`}
-              className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-sm"
+              className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5   text-200  "
             >
               <FileText className="size-4" />
               مشاهده درخواست

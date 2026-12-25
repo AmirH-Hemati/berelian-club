@@ -29,7 +29,7 @@ export default function UserPermissionsStep({ onPrevious, onNext }: Props) {
 
   if (isError) {
     return (
-      <p className="text-sm text-destructive">
+      <p className="  text-200   text-destructive">
         دریافت دسترسی‌ها با خطا مواجه شد.
       </p>
     );
@@ -58,19 +58,19 @@ export default function UserPermissionsStep({ onPrevious, onNext }: Props) {
                   تعیین سطح دسترسی کاربر
                 </h3>
 
-                <p className="mt-1 text-sm text-muted-foreground">
+                <p className="mt-1   text-200   text-muted-foreground">
                   دسترسی‌های موردنیاز این کاربر را انتخاب کنید. امکان انتخاب
                   چندین دسترسی وجود دارد.
                 </p>
               </div>
 
               <div className="space-y-4">
-                {permissions?.map((group:any) => {
+                {permissions?.map((group: any) => {
                   const groupIds = group.permissions.map(
-                    (permission:any) => permission._id,
+                    (permission: any) => permission._id,
                   );
 
-                  const selectedCount = groupIds.filter((id:any) =>
+                  const selectedCount = groupIds.filter((id: any) =>
                     selectedPermissions.includes(id),
                   ).length;
 
@@ -84,16 +84,18 @@ export default function UserPermissionsStep({ onPrevious, onNext }: Props) {
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <h4 className="text-sm font-medium">{group.title}</h4>
+                          <h4 className="  text-200   font-medium">
+                            {group.title}
+                          </h4>
 
-                          <p className="mt-1 text-xs text-muted-foreground">
+                          <p className="mt-1   text-100   text-muted-foreground">
                             {group.description}
                           </p>
                         </div>
 
                         <button
                           type="button"
-                          className="whitespace-nowrap text-xs text-primary hover:underline"
+                          className="whitespace-nowrap   text-100   text-primary hover:underline"
                           onClick={() => {
                             if (isAllSelected) {
                               field.onChange(
@@ -116,7 +118,7 @@ export default function UserPermissionsStep({ onPrevious, onNext }: Props) {
                       </div>
 
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        {group.permissions.map((permission:any) => (
+                        {group.permissions.map((permission: any) => (
                           <label
                             key={permission._id}
                             className="flex cursor-pointer items-center gap-2.5 rounded-lg p-2 hover:bg-muted/60"
@@ -133,12 +135,14 @@ export default function UserPermissionsStep({ onPrevious, onNext }: Props) {
                               }
                             />
 
-                            <span className="text-sm">{permission.label}</span>
+                            <span className="  text-200  ">
+                              {permission.label}
+                            </span>
                           </label>
                         ))}
                       </div>
 
-                      <div className="text-xs text-muted-foreground">
+                      <div className="  text-100   text-muted-foreground">
                         {selectedCount} از {group.permissions.length} دسترسی
                         انتخاب شده
                       </div>

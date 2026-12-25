@@ -15,10 +15,11 @@ export function useRequests() {
     ...tableQuery,
     status: searchParams.get("status") ?? "",
     type: searchParams.get("type") ?? "",
-    assignedTo: searchParams.get("assignedTo") ?? "",
-    investor: searchParams.get("investor") ?? "",
     "createdAt[gte]": searchParams.get("createdAt[gte]") ?? "",
     "createdAt[lt]": searchParams.get("createdAt[lt]") ?? "",
+    sort: searchParams.get("sort") || "-createdAt",
+    assignedTo: searchParams.get("assignedTo") ?? "",
+    // investor: searchParams.get("investor") ?? "",
   };
 
   const {

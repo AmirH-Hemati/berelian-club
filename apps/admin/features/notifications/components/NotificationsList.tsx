@@ -58,7 +58,7 @@ export default function NotificationsList() {
           <div className="space-y-1">
             <CardTitle className="text-base">اعلان‌های شما</CardTitle>
 
-            <p className="text-xs text-muted-foreground">
+            <p className="  text-100   text-muted-foreground">
               {unreadCount > 0
                 ? `${unreadCount} اعلان خوانده‌نشده`
                 : "همه اعلان‌ها خوانده شده‌اند"}
@@ -95,7 +95,7 @@ export default function NotificationsList() {
               <RefreshCw className="size-5" />
             </div>
 
-            <p className="text-sm text-muted-foreground">
+            <p className="  text-200   text-muted-foreground">
               دریافت اعلان‌ها با مشکل مواجه شد.
             </p>
 
@@ -111,7 +111,7 @@ export default function NotificationsList() {
 
             <div className="space-y-1 text-center">
               <p className="font-semibold">صندوق اعلان‌ها خالی است</p>
-              <p className="text-sm text-muted-foreground">
+              <p className="  text-200   text-muted-foreground">
                 به محض دریافت اعلان جدید، آن را در این قسمت مشاهده می‌کنید.
               </p>
             </div>
@@ -151,7 +151,7 @@ export default function NotificationsList() {
 
                       <div className="min-w-0 flex-1 space-y-2">
                         <div className="flex items-start justify-between gap-2">
-                          <p className="text-sm font-semibold leading-6">
+                          <p className="  text-200   font-semibold leading-6">
                             {notif.title}
                           </p>
 
@@ -165,7 +165,7 @@ export default function NotificationsList() {
                           )}
                         </div>
 
-                        <p className="text-xs leading-6 text-muted-foreground sm:text-sm">
+                        <p className="  text-100   leading-6 text-muted-foreground sm:  text-200  ">
                           {notif.message}
                         </p>
 
@@ -179,7 +179,7 @@ export default function NotificationsList() {
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                className="h-8 gap-1 px-2 text-xs text-primary hover:bg-primary/10"
+                                className="h-8 gap-1 px-2   text-100   text-primary hover:bg-primary/10"
                                 asChild
                               >
                                 <Link href={notif.link}>
@@ -193,7 +193,7 @@ export default function NotificationsList() {
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                className="h-8 gap-1 px-2 text-xs text-muted-foreground hover:text-primary"
+                                className="h-8 gap-1 px-2   text-100   text-muted-foreground hover:text-primary"
                                 disabled={isMarking}
                                 onClick={() => markAsRead(notif._id)}
                               >

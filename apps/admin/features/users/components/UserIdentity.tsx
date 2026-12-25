@@ -141,7 +141,7 @@ export default function UserIdentity({
     <div className="space-y-5">
       <div>
         <h3 className="font-semibold">اطلاعات هویتی کاربر</h3>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="mt-1   text-200   text-muted-foreground">
           اطلاعات شخصی و راه‌های ارتباطی کاربر را وارد کنید.
         </p>
       </div>

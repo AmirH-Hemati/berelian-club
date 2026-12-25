@@ -36,6 +36,17 @@ export const sendFileToUserSchema = z.object({
   fileId: z.string().min(1, "شناسه فایل الزامی است"),
 });
 
+const objectIdSchema = z.string().regex(/^[a-f\d]{24}$/i, "شناسه نامعتبر است");
+
+export const sendFileToUsersSchema = z.object({
+  fileId: objectIdSchema,
+
+  userIds: z
+    .array(objectIdSchema)
+    .min(1, "حداقل یک کاربر انتخاب کنید")
+    .max(100, "حداکثر ۱۰۰ کاربر در هر درخواست مجاز است"),
+});
+
 export type uploadFileTypes = z.infer<typeof uploadFileSchema>;
 export interface FileType {
   _id: string;

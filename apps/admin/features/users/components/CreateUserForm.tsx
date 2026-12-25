@@ -230,13 +230,13 @@ export function CreateUserForm({ user, onCloseDialog }: Props) {
           )}
 
           {form.formState.errors.root?.duplicateCheck && (
-            <p className="text-sm text-destructive">
+            <p className="  text-200   text-destructive">
               {form.formState.errors.root.duplicateCheck.message}
             </p>
           )}
 
           {form.formState.errors.root?.permissions && (
-            <p className="text-sm text-destructive">
+            <p className="  text-200   text-destructive">
               {form.formState.errors.root.permissions.message}
             </p>
           )}

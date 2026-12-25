@@ -22,7 +22,7 @@ export function ReviewItem({ icon: Icon, label, value, dir, mono }: Props) {
         <p
           dir="rtl"
           className={cn(
-            "truncate text-sm font-medium text-foreground",
+            "truncate   text-200   font-medium text-foreground",
             mono && "font-mono tabular-nums tracking-wide",
             !value && "text-muted-foreground/70 font-normal",
           )}

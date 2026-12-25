@@ -1,22 +1,23 @@
 "use client";
 
-import PageSpinner from "@/components/PageSpinner";
-import SearchFilter from "@/components/SearchFilter";
-import FilterButton from "@/features/filters/components/FilterButton";
-import { userFiltersConfig } from "@/features/filters/config/filters.config";
-import UsersHeader from "@/features/users/components/UsersHeader";
-import UsersTable from "@/features/users/components/UsersTable";
 import { Suspense } from "react";
+import { Users } from "lucide-react";
+
+import PageHeader from "@/components/PageHeader";
+import PageSpinner from "@/components/PageSpinner";
+
+import AddNewUserDialog from "@/features/users/components/AddNewUserDialog";
+import UsersTable from "@/features/users/components/UsersTable";
 
 export default function Page() {
   return (
-    <div className="mt-5 space-y-5">
-      <UsersHeader />
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <SearchFilter />
-
-        <FilterButton config={userFiltersConfig} />
-      </div>
+    <div className="mt-5 space-y-6">
+      <PageHeader
+        title="مدیریت کاربران"
+        description="مشاهده، مدیریت و افزودن کاربران سامانه"
+        icon={Users}
+        action={<AddNewUserDialog />}
+      />
 
       <Suspense fallback={<PageSpinner />}>
         <UsersTable />

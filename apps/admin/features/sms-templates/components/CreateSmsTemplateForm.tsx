@@ -206,8 +206,8 @@ export function SmsTemplateForm({
           {/* Form Fields */}
           <div className="min-w-0 space-y-5">
             <div className="space-y-1">
-              <h3 className="text-sm font-semibold">اطلاعات قالب</h3>
-              <p className="text-xs text-muted-foreground">
+              <h3 className="  text-200   font-semibold">اطلاعات قالب</h3>
+              <p className="  text-100   text-muted-foreground">
                 نام، توضیحات و محتوای پیامک را مشخص کنید.
               </p>
             </div>
@@ -223,7 +223,7 @@ export function SmsTemplateForm({
               />
 
               <div className="flex justify-end">
-                <span className="text-xs text-muted-foreground tabular-nums">
+                <span className="  text-100   text-muted-foreground tabular-nums">
                   {(name ?? "").length}/100
                 </span>
               </div>
@@ -239,7 +239,7 @@ export function SmsTemplateForm({
               />
 
               <div className="flex justify-end">
-                <span className="text-xs text-muted-foreground tabular-nums">
+                <span className="  text-100   text-muted-foreground tabular-nums">
                   {(description ?? "").length}/500
                 </span>
               </div>
@@ -261,11 +261,11 @@ export function SmsTemplateForm({
             <div className="space-y-3 rounded-xl border p-4">
               <div className="flex items-center justify-between">
                 <div className="space-y-1">
-                  <h3 className="text-sm font-semibold">
+                  <h3 className="  text-200   font-semibold">
                     متغیرهای قابل استفاده
                   </h3>
 
-                  <p className="text-xs text-muted-foreground">
+                  <p className="  text-100   text-muted-foreground">
                     برای درج متغیر در متن پیامک، روی آن کلیک کنید.
                   </p>
                 </div>
@@ -276,11 +276,11 @@ export function SmsTemplateForm({
               </div>
 
               {isLoadingVariables ? (
-                <p className="text-xs text-muted-foreground">
+                <p className="  text-100   text-muted-foreground">
                   در حال دریافت متغیرها...
                 </p>
               ) : isVariablesError ? (
-                <p className="text-xs text-destructive">
+                <p className="  text-100   text-destructive">
                   دریافت متغیرها با خطا مواجه شد.
                 </p>
               ) : (
@@ -300,7 +300,7 @@ export function SmsTemplateForm({
 
                     return (
                       <div key={group.key} className="space-y-2">
-                        <p className="text-xs font-medium text-muted-foreground">
+                        <p className="  text-100   font-medium text-muted-foreground">
                           {group.label}
                         </p>
 
@@ -315,9 +315,11 @@ export function SmsTemplateForm({
                               onClick={() => handleInsertVariable(variable.key)}
                               title={`درج ${variable.label}`}
                             >
-                              <span className="text-xs">{variable.label}</span>
+                              <span className="  text-100  ">
+                                {variable.label}
+                              </span>
 
-                              <code dir="ltr" className="text-xs">
+                              <code dir="ltr" className="  text-100  ">
                                 {`{{${variable.key}}}`}
                               </code>
                             </Button>
@@ -336,7 +338,7 @@ export function SmsTemplateForm({
                 <div className="flex items-center gap-2">
                   <AlignLeft className="size-4 text-muted-foreground" />
 
-                  <span className="text-sm font-medium">
+                  <span className="  text-200   font-medium">
                     متغیرهای شناسایی‌شده
                   </span>
                 </div>
@@ -358,7 +360,7 @@ export function SmsTemplateForm({
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-muted-foreground">
+                <p className="  text-100   text-muted-foreground">
                   هنوز متغیری در متن پیامک استفاده نشده است.
                 </p>
               )}
@@ -376,7 +378,7 @@ export function SmsTemplateForm({
 
         {/* Footer */}
         <div className="flex flex-col-reverse gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-muted-foreground">
+          <p className="  text-100   text-muted-foreground">
             قبل از ثبت، متن و پیش‌نمایش پیامک را بررسی کنید.
           </p>
 

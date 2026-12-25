@@ -1,41 +1,53 @@
 import { axiosInstance } from "@repo/auth";
 
-export type ReminderType = "birthday" | "contract_start" | "contract_expiry";
+import type { ReminderType } from "../config/reminders.config";
 
-export interface SmsTemplate {
-  _id: string;
-  name: string;
-  content: string;
-  isActive: boolean;
-}
-
-export interface ReminderTemplateSetting {
-  _id: string;
-  reminderType: ReminderType;
-  smsTemplate: SmsTemplate | string | null;
-  isActive: boolean;
-}
-
-export interface UpdateReminderTemplatePayload {
-  smsTemplateId: string;
-}
+import type {
+  ReminderTemplateSetting,
+  UpdateReminderTemplateInput,
+} from "../types/reminder.types";
 
 const BASE_URL = "/reminder-template-settings";
 
 export const reminderTemplateSettingsService = {
-  // دریافت تنظیمات Reminder
-  async getBirthdaySetting(): Promise<ReminderTemplateSetting | null> {
-    const response = await axiosInstance.get(`${BASE_URL}/birthday`);
+  // دریافت تمام تنظیمات یادآوری
+  async getAll(): Promise<ReminderTemplateSetting[]> {
+    const response = await axiosInstance.get(BASE_URL);
 
     return response.data.data;
   },
 
-  // انتخاب تمپلت برای تولد
-  async updateBirthdayTemplate(
-    payload: UpdateReminderTemplatePayload,
-  ): Promise<ReminderTemplateSetting> {
-    const response = await axiosInstance.put(`${BASE_URL}/birthday`, payload);
+  // دریافت تنظیمات یک نوع یادآوری
+  async getByType(type: ReminderType): Promise<ReminderTemplateSetting | null> {
+    const response = await axiosInstance.get(`${BASE_URL}/${type}`);
 
     return response.data.data;
+  },
+
+  // انتخاب یا تغییر تمپلت پیامک
+  async update(
+    type: ReminderType,
+    data: UpdateReminderTemplateInput,
+  ): Promise<ReminderTemplateSetting> {
+    const response = await axiosInstance.put(`${BASE_URL}/${type}`, data);
+
+    return response.data.data;
+  },
+
+  // فعال یا غیرفعال کردن یادآوری
+  async setActive(
+    type: ReminderType,
+    isActive: boolean,
+  ): Promise<ReminderTemplateSetting> {
+    const response = await axiosInstance.patch(`${BASE_URL}/${type}/active`, {
+      isActive,
+    });
+
+    return response.data.data;
+  },
+
+  // حذف تنظیمات یادآوری
+  async delete(type: ReminderType): Promise<void> {
+    await axiosInstance.delete(`${BASE_URL}/${type}`);
   },
 };

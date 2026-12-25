@@ -55,8 +55,6 @@ export default function InvestorBankStep({
     name: "bank",
   });
 
-  console.log(bankValues);
-
   const iban = bankValues?.iban ?? "";
   const normalizedIban = normalizeIban(iban);
 
@@ -139,7 +137,7 @@ export default function InvestorBankStep({
           <div className="min-w-0 space-y-1">
             <h3 className="font-semibold">اطلاعات بانکی سرمایه‌گذار</h3>
 
-            <p className="text-sm leading-6 text-muted-foreground">
+            <p className="text-200 leading-6 text-muted-foreground">
               شماره شبای حساب بانکی را وارد کنید تا اطلاعات صاحب حساب و وضعیت
               انتقال وجه به‌صورت خودکار استعلام شود.
             </p>
@@ -148,15 +146,15 @@ export default function InvestorBankStep({
 
         <div className="my-5 border-t" />
 
-        <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2 lg:gap-8">
-          <div className="flex h-full flex-col justify-center rounded-xl bg-muted/30 p-4 sm:p-5">
+        <div className="grid grid-cols-1 items-stretch lg:grid-cols-2 gap-4">
+          <div className="flex h-full flex-col justify-center rounded-xl bg-muted/30 p-4">
             <div className="mb-5 space-y-1">
               <div className="flex items-center gap-2">
                 <Search className="size-4 text-primary" />
-                <h4 className="text-sm font-semibold">استعلام شماره شبا</h4>
+                <h4 className="text-200 font-semibold">استعلام شماره شبا</h4>
               </div>
 
-              <p className="text-xs leading-6 text-muted-foreground">
+              <p className="text-100 leading-6 text-muted-foreground">
                 شماره شبای ۲۶ کاراکتری حساب خود را وارد کنید.
               </p>
             </div>
@@ -179,7 +177,7 @@ export default function InvestorBankStep({
                         inputMode="text"
                         autoComplete="off"
                         maxLength={32}
-                        className="h-12 bg-background pl-12 text-left font-mono text-sm tracking-wider"
+                        className="h-12 bg-background pl-10 text-left font-mono text-200 tracking-wider"
                         disabled={isChecking}
                         aria-invalid={Boolean(fieldState.error)}
                       />
@@ -188,7 +186,7 @@ export default function InvestorBankStep({
                     </div>
 
                     {fieldState.error && (
-                      <p className="text-xs text-destructive">
+                      <p className="text-100 text-destructive">
                         {fieldState.error.message}
                       </p>
                     )}
@@ -197,13 +195,13 @@ export default function InvestorBankStep({
               />
 
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs text-muted-foreground">
+                <p className="text-100 text-muted-foreground">
                   شبا باید با IR شروع شود و ۲۴ رقم داشته باشد.
                 </p>
 
                 <span
                   dir="ltr"
-                  className={`shrink-0 text-xs font-medium tabular-nums ${
+                  className={`shrink-0 text-100 font-medium tabular-nums ${
                     hasValidIbanFormat
                       ? "text-emerald-600"
                       : "text-muted-foreground"
@@ -238,7 +236,7 @@ export default function InvestorBankStep({
               </Button>
 
               {error && (
-                <p className="text-sm leading-6 text-destructive">
+                <p className="text-200 leading-6 text-destructive">
                   {error.message || "استعلام اطلاعات بانکی ناموفق بود."}
                 </p>
               )}
@@ -249,7 +247,7 @@ export default function InvestorBankStep({
             {hasBankInfo ? (
               <>
                 <div className="flex w-full items-center justify-between gap-2">
-                  <h4 className="text-sm font-semibold">نتیجه استعلام بانکی</h4>
+                  <h4 className="text-200 font-semibold">نتیجه استعلام بانکی</h4>
 
                   <Badge
                     variant="outline"
@@ -274,9 +272,9 @@ export default function InvestorBankStep({
                 </div>
 
                 <div className="max-w-[280px] space-y-2">
-                  <p className="text-sm font-semibold">اطلاعات حساب بانکی</p>
+                  <p className="text-200 font-semibold">اطلاعات حساب بانکی</p>
 
-                  <p className="text-xs leading-6 text-muted-foreground">
+                  <p className="text-100 leading-6 text-muted-foreground">
                     پس از وارد کردن شماره شبا و استعلام موفق، نام صاحب حساب، نام
                     بانک و وضعیت انتقال وجه در این قسمت نمایش داده می‌شود.
                   </p>

@@ -177,7 +177,7 @@ export const columns: ColumnDef<UserType>[] = [
     header: "ایمیل",
     cell: ({ row }) => (
       <span
-        className="block max-w-52 text-right truncate text-sm text-muted-foreground"
+        className="block max-w-52 text-right truncate   text-200   text-muted-foreground"
         dir="ltr"
         title={row.original.email}
       >
@@ -190,7 +190,7 @@ export const columns: ColumnDef<UserType>[] = [
     header: "شماره موبایل",
     cell: ({ row }) => (
       <span
-        className="whitespace-nowrap text-sm font-medium text-foreground"
+        className="whitespace-nowrap   text-200   font-medium text-foreground"
         dir="ltr"
       >
         {row.original.phoneNumber || "ثبت نشده"}

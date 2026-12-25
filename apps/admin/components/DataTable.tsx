@@ -1,7 +1,11 @@
 "use client";
 
+import { useMemo, type ReactNode } from "react";
+
 import {
-  ColumnDef,
+  type ColumnDef,
+  type RowSelectionState,
+  type Updater,
   flexRender,
   getCoreRowModel,
   getPaginationRowModel,
@@ -16,6 +20,7 @@ import {
   TableHeader,
   TableRow,
   Button,
+  Checkbox,
   TableSkeleton,
 } from "@repo/ui";
 
@@ -25,13 +30,24 @@ import { CircleAlert, SearchX } from "lucide-react";
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
+
   totalPages: number;
   currentPage: number;
   limit: number;
+
   isLoading: boolean;
   isError: boolean;
   errorMessage: string;
   onRetry: () => void;
+
+  // Toolbar
+  toolbar?: ReactNode;
+
+  // Row selection
+  enableRowSelection?: boolean;
+  selectedIds?: string[];
+  onSelectionChange?: (selectedIds: string[]) => void;
+  getRowId?: (row: TData) => string;
 }
 
 export function DataTable<TData, TValue>({
@@ -44,128 +60,226 @@ export function DataTable<TData, TValue>({
   isError,
   errorMessage,
   onRetry,
+
+  toolbar,
+
+  enableRowSelection = false,
+  selectedIds = [],
+  onSelectionChange,
+  getRowId,
 }: DataTableProps<TData, TValue>) {
+  // Convert selected IDs to TanStack row selection state
+  const rowSelection = useMemo<RowSelectionState>(() => {
+    return Object.fromEntries(selectedIds.map((id) => [id, true]));
+  }, [selectedIds]);
+
+  // Automatically add the selection column
+  const tableColumns = useMemo<ColumnDef<TData, TValue>[]>(() => {
+    if (!enableRowSelection) {
+      return columns;
+    }
+
+    const selectionColumn: ColumnDef<TData, TValue> = {
+      id: "select",
+
+      enableSorting: false,
+      enableHiding: false,
+
+      header: ({ table }) => (
+        <Checkbox
+          aria-label="انتخاب همه ردیف‌های صفحه"
+          checked={
+            table.getIsAllPageRowsSelected()
+              ? true
+              : table.getIsSomePageRowsSelected()
+                ? "indeterminate"
+                : false
+          }
+          onCheckedChange={(checked) =>
+            table.toggleAllPageRowsSelected(checked === true)
+          }
+          disabled={table.getRowModel().rows.length === 0}
+        />
+      ),
+
+      cell: ({ row }) => (
+        <Checkbox
+          aria-label="انتخاب ردیف"
+          checked={row.getIsSelected()}
+          disabled={!row.getCanSelect()}
+          onCheckedChange={(checked) => row.toggleSelected(checked === true)}
+        />
+      ),
+    };
+
+    return [selectionColumn, ...columns];
+  }, [columns, enableRowSelection]);
+
+  // Handle selection changes across pages
+  const handleRowSelectionChange = (updater: Updater<RowSelectionState>) => {
+    if (!enableRowSelection || !onSelectionChange) return;
+
+    const nextSelection =
+      typeof updater === "function" ? updater(rowSelection) : updater;
+
+    const nextSelectedIds = Object.keys(nextSelection).filter(
+      (id) => nextSelection[id],
+    );
+
+    onSelectionChange(nextSelectedIds);
+  };
+
   const table = useReactTable({
     data,
-    columns,
+    columns: tableColumns,
+
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
+
     manualPagination: true,
     pageCount: totalPages,
-    initialState: {
+
+    getRowId,
+
+    enableRowSelection,
+    onRowSelectionChange: handleRowSelectionChange,
+
+    state: {
+      rowSelection,
       pagination: {
-        pageIndex: currentPage - 1,
+        pageIndex: Math.max(0, currentPage - 1),
         pageSize: limit,
       },
     },
   });
 
-  if (isLoading) return <TableSkeleton />;
-
   const rows = table.getRowModel().rows;
+  const columnCount = table.getVisibleLeafColumns().length;
 
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
-      <div className="w-full overflow-x-auto">
-        <Table>
-          <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow
-                key={headerGroup.id}
-                className="border-b border-border bg-muted/50 hover:bg-muted/50"
-              >
-                {headerGroup.headers.map((header) => (
-                  <TableHead
-                    key={header.id}
-                    className="h-12 whitespace-nowrap px-4 text-right text-xs font-semibold text-muted-foreground"
-                  >
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
-                  </TableHead>
-                ))}
-              </TableRow>
-            ))}
-          </TableHeader>
-
-          <TableBody>
-            {isError ? (
-              <TableRow>
-                <TableCell colSpan={columns.length} className="h-64 px-4">
-                  <div className="flex flex-col items-center justify-center gap-3">
-                    <div className="flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
-                      <CircleAlert className="size-6" />
-                    </div>
-
-                    <div className="text-center">
-                      <p className="text-sm font-semibold text-foreground">
-                        خطا در دریافت اطلاعات
-                      </p>
-
-                      <p className="mt-1 max-w-sm text-xs leading-6 text-muted-foreground">
-                        {errorMessage ||
-                          "متأسفانه اطلاعات در حال حاضر قابل دریافت نیست. لطفاً دوباره تلاش کنید."}
-                      </p>
-                    </div>
-
-                    <Button variant="outline" size="sm" onClick={onRetry}>
-                      تلاش مجدد
-                    </Button>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ) : rows.length > 0 ? (
-              rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && "selected"}
-                  className="border-b border-border/60 transition-colors hover:bg-muted/30"
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell
-                      key={cell.id}
-                      className="whitespace-nowrap px-4 py-3.5 align-middle"
-                    >
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={columns.length} className="h-64">
-                  <div className="flex flex-col items-center justify-center gap-3">
-                    <div className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                      <SearchX className="size-6" />
-                    </div>
-
-                    <div className="text-center">
-                      <p className="text-sm font-semibold text-foreground">
-                        نتیجه‌ای یافت نشد
-                      </p>
-
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        اطلاعاتی مطابق با فیلترهای انتخاب‌شده وجود ندارد.
-                      </p>
-                    </div>
-                  </div>
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
-
-      {!isError && (
-        <div className="border-t border-border bg-card px-4 py-3">
-          <DataTablePagination table={table} />
+      {/* Toolbar */}
+      {toolbar && (
+        <div className="border-b border-border bg-card p-4 sm:p-5">
+          {toolbar}
         </div>
+      )}
+
+      {/* Loading */}
+      {isLoading ? (
+        <TableSkeleton />
+      ) : (
+        <>
+          {/* Table */}
+          <div className="w-full overflow-x-auto">
+            <Table>
+              <TableHeader>
+                {table.getHeaderGroups().map((headerGroup) => (
+                  <TableRow
+                    key={headerGroup.id}
+                    className="border-b border-border bg-muted/50 hover:bg-muted/50"
+                  >
+                    {headerGroup.headers.map((header) => (
+                      <TableHead
+                        key={header.id}
+                        colSpan={header.colSpan}
+                        className={
+                          header.column.id === "select"
+                            ? "h-12 w-12 px-4"
+                            : "h-12 whitespace-nowrap px-4 text-right   text-100   font-semibold text-muted-foreground"
+                        }
+                      >
+                        {header.isPlaceholder
+                          ? null
+                          : flexRender(
+                              header.column.columnDef.header,
+                              header.getContext(),
+                            )}
+                      </TableHead>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableHeader>
+
+              <TableBody>
+                {isError ? (
+                  <TableRow>
+                    <TableCell colSpan={columnCount} className="h-64 px-4">
+                      <div className="flex flex-col items-center justify-center gap-3">
+                        <div className="flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+                          <CircleAlert className="size-6" />
+                        </div>
+
+                        <div className="text-center">
+                          <p className="  text-200   font-semibold text-foreground">
+                            خطا در دریافت اطلاعات
+                          </p>
+
+                          <p className="mt-1 max-w-sm   text-100   leading-6 text-muted-foreground">
+                            {errorMessage ||
+                              "متأسفانه اطلاعات در حال حاضر قابل دریافت نیست. لطفاً دوباره تلاش کنید."}
+                          </p>
+                        </div>
+
+                        <Button variant="outline" size="sm" onClick={onRetry}>
+                          تلاش مجدد
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ) : rows.length > 0 ? (
+                  rows.map((row) => (
+                    <TableRow
+                      key={row.id}
+                      data-state={row.getIsSelected() ? "selected" : undefined}
+                      className="border-b border-border/60 transition-colors hover:bg-muted/30 data-[state=selected]:bg-primary/5"
+                    >
+                      {row.getVisibleCells().map((cell) => (
+                        <TableCell
+                          key={cell.id}
+                          className="whitespace-nowrap px-4 py-3.5 align-middle"
+                        >
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext(),
+                          )}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={columnCount} className="h-64">
+                      <div className="flex flex-col items-center justify-center gap-3">
+                        <div className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                          <SearchX className="size-6" />
+                        </div>
+
+                        <div className="text-center">
+                          <p className="  text-200   font-semibold text-foreground">
+                            نتیجه‌ای یافت نشد
+                          </p>
+
+                          <p className="mt-1   text-100   text-muted-foreground">
+                            اطلاعاتی مطابق با جستجو یا فیلترهای انتخاب‌شده وجود
+                            ندارد.
+                          </p>
+                        </div>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
+
+          {/* Pagination */}
+          {!isError && (
+            <div className="border-t border-border bg-card px-4 py-3">
+              <DataTablePagination table={table} />
+            </div>
+          )}
+        </>
       )}
     </div>
   );

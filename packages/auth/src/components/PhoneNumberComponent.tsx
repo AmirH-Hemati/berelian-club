@@ -42,7 +42,7 @@ export default function PhoneNumberComponent() {
       />
 
       <div className="-mx-4 -mb-4 mt-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end">
-        <Button type="submit" className="w-full" disabled={isSendingCode}>
+        <Button type="submit" className="h-10 w-full" disabled={isSendingCode}>
           دریافت کد تایید
         </Button>
       </div>

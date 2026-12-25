@@ -159,8 +159,24 @@ export const deleteAppointment = CatchError(
     });
   },
 );
-export const getAppointments = getAll<appointmentDocument>(AppointmentModel);
-export const getAppointment = getOne<appointmentDocument>(AppointmentModel);
+export const getAppointments = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const result = await appointmentService.getAppointments(req.query);
 
+    return res.status(200).json({
+      status: "success",
+      data: result.data,
+      pagination: result.pagination,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getAppointment = getOne<appointmentDocument>(AppointmentModel);
 export const updateAppointment =
   updateOne<appointmentDocument>(AppointmentModel);

@@ -121,7 +121,7 @@ export default function FilterButton({ config, filterOptions = {} }: Props) {
           type="button"
           variant="outline"
           size="sm"
-          className="h-10 gap-2 px-3 text-sm"
+          className="h-10 gap-2 px-3 text-200"
         >
           <SlidersHorizontal className="size-4 text-muted-foreground" />
 

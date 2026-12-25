@@ -42,16 +42,18 @@ export default function SessionReportDialog({
   const form = useForm<SessionReportFormValues>({
     resolver: zodResolver(sessionReportSchema),
     defaultValues: {
-      appointment: appointmentId,
-      userId: userId,
+      appointment: "",
+      userId: "",
       summary: "",
       resultDescription: "",
       notes: "",
       needFollowUp: false,
-      followUpDate: undefined,
-      followUpAction: undefined,
+      followUpDate: "",
+      followUpAction: "",
     },
   });
+
+  console.log(form.formState.errors);
 
   const needFollowUp = form.watch("needFollowUp");
 
@@ -111,7 +113,7 @@ export default function SessionReportDialog({
           <div className="flex items-center justify-between rounded-lg border p-4 bg-muted/30">
             <div>
               <Label className="font-medium">نیاز به پیگیری</Label>
-              <p className="text-sm text-muted-foreground">
+              <p className="  text-200   text-muted-foreground">
                 در صورت نیاز برای این جلسه پیگیری ثبت می‌شود.
               </p>
             </div>
@@ -125,7 +127,7 @@ export default function SessionReportDialog({
 
           {needFollowUp && (
             <div className="space-y-4 p-4 border rounded-lg bg-muted/10">
-              <h4 className="text-sm font-medium">اطلاعات پیگیری</h4>
+              <h4 className="  text-200   font-medium">اطلاعات پیگیری</h4>
 
               <CustomDatePicker
                 control={form.control}

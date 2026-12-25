@@ -48,8 +48,8 @@ function SmsLogDetails({ log }: { log: SmsLog }) {
           {/* وضعیت و گیرنده */}
           <div className="flex items-center justify-between gap-3 rounded-lg bg-muted/50 p-3">
             <div className="space-y-1">
-              <p className="text-xs text-muted-foreground">شماره گیرنده</p>
-              <p dir="ltr" className="text-sm font-semibold">
+              <p className="  text-100   text-muted-foreground">شماره گیرنده</p>
+              <p dir="ltr" className="  text-200   font-semibold">
                 {log.phoneNumber || "—"}
               </p>
             </div>
@@ -61,9 +61,9 @@ function SmsLogDetails({ log }: { log: SmsLog }) {
 
           {/* متن پیامک */}
           <div className="space-y-2">
-            <p className="text-sm font-medium">متن پیامک</p>
+            <p className="  text-200   font-medium">متن پیامک</p>
             <div className="rounded-lg border bg-muted/20 p-3">
-              <p className="whitespace-pre-wrap break-words text-sm leading-7">
+              <p className="whitespace-pre-wrap break-words   text-200   leading-7">
                 {log.message || "متنی ثبت نشده است."}
               </p>
             </div>
@@ -73,7 +73,7 @@ function SmsLogDetails({ log }: { log: SmsLog }) {
 
           {/* اطلاعات ارسال */}
           <div className="space-y-3">
-            <p className="text-sm font-semibold">اطلاعات ارسال</p>
+            <p className="  text-200   font-semibold">اطلاعات ارسال</p>
 
             <DetailItem
               label="شناسه پیامک"
@@ -95,12 +95,12 @@ function SmsLogDetails({ log }: { log: SmsLog }) {
               <Separator />
 
               <div className="space-y-2">
-                <p className="text-sm font-semibold text-destructive">
+                <p className="  text-200   font-semibold text-destructive">
                   جزئیات خطا
                 </p>
 
                 <div className="rounded-lg border border-destructive/20 bg-destructive/5 p-3">
-                  <p className="whitespace-pre-wrap break-words text-sm leading-6 text-destructive">
+                  <p className="whitespace-pre-wrap break-words   text-200   leading-6 text-destructive">
                     {log.errorMessage}
                   </p>
                 </div>
@@ -123,7 +123,7 @@ function DetailItem({
   dir?: "ltr" | "rtl";
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 text-sm">
+    <div className="flex items-start justify-between gap-4   text-200  ">
       <span className="shrink-0 text-muted-foreground">{label}</span>
       <span dir={dir} className="break-all text-left">
         {value || "—"}
@@ -179,10 +179,12 @@ export const columns: ColumnDef<SmsLog>[] = [
         </div>
 
         <div className="flex flex-col">
-          <span dir="ltr" className="text-sm font-medium text-right">
+          <span dir="ltr" className="  text-200   font-medium text-right">
             {row.original.phoneNumber}
           </span>
-          <span className="text-xs text-muted-foreground">گیرنده پیامک</span>
+          <span className="  text-100   text-muted-foreground">
+            گیرنده پیامک
+          </span>
         </div>
       </div>
     ),
@@ -192,7 +194,7 @@ export const columns: ColumnDef<SmsLog>[] = [
     header: "متن پیامک",
     cell: ({ row }) => (
       <div
-        className="max-w-[280px] truncate text-sm text-muted-foreground"
+        className="max-w-[280px] truncate   text-200   text-muted-foreground"
         title={row.original.message}
       >
         {row.original.message || "—"}
@@ -216,7 +218,7 @@ export const columns: ColumnDef<SmsLog>[] = [
     accessorKey: "providerStatusMessage",
     header: "وضعیت مخابرات",
     cell: ({ row }) => (
-      <span className="text-sm text-muted-foreground">
+      <span className="  text-200   text-muted-foreground">
         {row.original.providerStatusMessage || "—"}
       </span>
     ),
@@ -229,7 +231,7 @@ export const columns: ColumnDef<SmsLog>[] = [
 
       return (
         <div className="flex items-center gap-1">
-          <span dir="ltr" className="text-xs text-muted-foreground">
+          <span dir="ltr" className="  text-100   text-muted-foreground">
             {id || "—"}
           </span>
 
@@ -251,7 +253,7 @@ export const columns: ColumnDef<SmsLog>[] = [
     accessorKey: "sentAt",
     header: "زمان ارسال",
     cell: ({ row }) => (
-      <div className="flex min-w-[130px] items-center gap-2 text-xs text-muted-foreground">
+      <div className="flex min-w-[130px] items-center gap-2   text-100   text-muted-foreground">
         <CalendarDays className="size-4 shrink-0" />
         {formatDate(row.original.sentAt)}
       </div>

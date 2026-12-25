@@ -30,12 +30,12 @@ export function CampaignLogsTable({ campaignId }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-semibold">گزارش ارسال پیامک‌ها</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="mt-1   text-100   text-muted-foreground">
             وضعیت ارسال هر پیامک به تفکیک گیرنده
           </p>
         </div>
 
-        <span className="text-xs text-muted-foreground">
+        <span className="  text-100   text-muted-foreground">
           {pagination?.total?.toLocaleString("fa-IR") ?? 0} پیامک
         </span>
       </div>

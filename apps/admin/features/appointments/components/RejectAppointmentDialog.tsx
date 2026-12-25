@@ -51,7 +51,7 @@ export function RejectAppointmentDialog({
         <Button
           disabled={isPending}
           variant="destructive"
-          className="h-11 w-1/2 gap-2 px-5 text-sm font-medium shadow-sm md:w-fit"
+          className="h-11 w-1/2 gap-2 px-5   text-200   font-medium shadow-sm md:w-fit"
         >
           <XCircle className="size-[18px]" />
           رد جلسه

@@ -13,7 +13,7 @@ export default function LearningHeader() {
             محتوای آموزشی من
           </h2>
 
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="mt-1   text-100   text-muted-foreground">
             فایل‌ها و منابع آموزشی ارسال‌شده برای شما
           </p>
         </div>

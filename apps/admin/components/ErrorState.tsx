@@ -31,7 +31,7 @@ export default function ErrorState({
       <div className="max-w-md space-y-2">
         <h2 className="text-lg font-bold">{title}</h2>
 
-        <p className="text-sm leading-7 text-muted-foreground">
+        <p className="  text-200   leading-7 text-muted-foreground">
           {errorMessage}
         </p>
       </div>

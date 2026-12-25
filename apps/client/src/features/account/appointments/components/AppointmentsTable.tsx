@@ -76,7 +76,7 @@ export default function AppointmentsTable() {
                     <p className="font-semibold text-foreground">
                       دریافت اطلاعات با خطا مواجه شد
                     </p>
-                    <p className="mt-1 text-sm text-muted-foreground">
+                    <p className="mt-1   text-200   text-muted-foreground">
                       {error?.response?.data?.message ||
                         "متأسفانه اطلاعات در حال حاضر قابل دریافت نیست. لطفاً دوباره تلاش کنید."}
                     </p>
@@ -100,7 +100,7 @@ export default function AppointmentsTable() {
                     <p className="font-semibold text-foreground">
                       هنوز مشاوره‌ای رزرو نکرده‌اید
                     </p>
-                    <p className="mt-1 text-sm text-muted-foreground">
+                    <p className="mt-1   text-200   text-muted-foreground">
                       پس از رزرو مشاوره، اطلاعات جلسه در این قسمت نمایش داده
                       می‌شود.
                     </p>
@@ -122,7 +122,7 @@ export default function AppointmentsTable() {
                       photo={appointment.consultant.photo}
                     />
                   ) : (
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <div className="flex items-center gap-2   text-200   text-muted-foreground">
                       <div className="flex size-10 items-center justify-center rounded-full bg-muted">
                         <UserRound className="size-5" />
                       </div>
@@ -137,12 +137,12 @@ export default function AppointmentsTable() {
 
                 <TableCell className="px-4 py-4">
                   <div className="flex flex-col gap-2">
-                    <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+                    <div className="flex items-center gap-2   text-200   font-medium text-foreground">
                       <CalendarDays className="size-4 text-muted-foreground" />
                       {convertDate(appointment.appointmentDate)}
                     </div>
 
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <div className="flex items-center gap-2   text-100   text-muted-foreground">
                       <Clock3 className="size-3.5" />
                       {appointment.startAt} تا {appointment.endAt}
                     </div>

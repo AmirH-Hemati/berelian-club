@@ -1,52 +1,74 @@
 "use client";
 
-import { Cake } from "lucide-react";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  cn,
 } from "@repo/ui";
-import BirthdaySmsTemplateSetting from "./BirthdaySmsTemplateSetting";
+
+import type { ReminderConfig } from "../config/reminders.config";
+import type { ReminderTemplateSetting } from "../types/reminder.types";
+
+import ReminderTemplateSettingForm from "./ReminderTemplateSettingForm";
 
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  reminder: ReminderConfig;
+  setting?: ReminderTemplateSetting;
 };
 
-export function BirthdayReminderDialog({ open, onOpenChange }: Props) {
+export function ReminderSettingsDialog({
+  open,
+  onOpenChange,
+  reminder,
+  setting,
+}: Props) {
+  const Icon = reminder.icon;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         dir="rtl"
-        className="
-          w-[calc(100%-2rem)]
-          max-w-6xl!
-          max-h-[90vh]
-          overflow-y-auto
-          gap-0
-          p-0
-        "
+        className="max-h-[90vh] w-[calc(100%-2rem)] max-w-6xl! gap-0 overflow-y-auto p-0"
       >
-        <DialogHeader className="border-b px-6 py-5 text-right">
+        <DialogHeader className="border-b px-4 py-5 text-right sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <Cake className="size-5" />
+            <div
+              className={cn(
+                "flex size-12 shrink-0 items-center justify-center rounded-xl",
+                reminder.background,
+                reminder.color,
+              )}
+            >
+              <Icon className="size-6" />
             </div>
+
             <div className="space-y-1">
               <DialogTitle className="text-base">
-                تنظیم پیامک تبریک تولد
+                تنظیمات {reminder.label}
               </DialogTitle>
-              <DialogDescription>
-                قالب ارسال خودکار در روز تولد کاربران را انتخاب کنید.
+
+              <DialogDescription className="  text-100   leading-6">
+                قالب پیامک و وضعیت ارسال خودکار این رویداد را تنظیم کنید.
               </DialogDescription>
             </div>
           </div>
         </DialogHeader>
 
-        <div className="p-6">
-          <BirthdaySmsTemplateSetting />
+        <div className="p-4 sm:p-6">
+          {open && (
+            <ReminderTemplateSettingForm
+              key={reminder.type}
+              reminder={reminder}
+              setting={setting}
+              onSaved={() => onOpenChange(false)}
+              onCancel={() => onOpenChange(false)}
+            />
+          )}
         </div>
       </DialogContent>
     </Dialog>

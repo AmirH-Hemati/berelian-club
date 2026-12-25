@@ -58,7 +58,7 @@ export default function BankCard({
             </div>
 
             <div className="space-y-1">
-              <p className="text-xs text-muted-foreground">بانک حساب</p>
+              <p className="  text-100   text-muted-foreground">بانک حساب</p>
 
               <h3 className="font-bold">{bankName || "نام بانک"}</h3>
             </div>
@@ -82,9 +82,9 @@ export default function BankCard({
           </div>
 
           <div className="min-w-0 space-y-1">
-            <p className="text-xs text-muted-foreground">نام صاحب حساب</p>
+            <p className="  text-100   text-muted-foreground">نام صاحب حساب</p>
 
-            <p className="truncate text-sm font-semibold">
+            <p className="truncate   text-200   font-semibold">
               {name || "نام صاحب حساب"}
             </p>
           </div>
@@ -96,7 +96,7 @@ export default function BankCard({
             <div className="flex items-center gap-2 text-muted-foreground">
               <Landmark className="size-4" />
 
-              <span className="text-xs font-medium">شماره شبای بانکی</span>
+              <span className="  text-100   font-medium">شماره شبای بانکی</span>
             </div>
 
             <Button
@@ -114,7 +114,7 @@ export default function BankCard({
 
           <p
             dir="ltr"
-            className="break-all text-left font-mono text-sm font-semibold leading-7 tracking-wider"
+            className="break-all text-left font-mono   text-200   font-semibold leading-7 tracking-wider"
           >
             {displayIban || "IR•••• •••• •••• •••• •••• ••••"}
           </p>
@@ -144,10 +144,12 @@ export default function BankCard({
             </div>
 
             <div className="space-y-1">
-              <p className="text-xs text-muted-foreground">وضعیت انتقال وجه</p>
+              <p className="  text-100   text-muted-foreground">
+                وضعیت انتقال وجه
+              </p>
 
               <p
-                className={`text-sm font-semibold ${
+                className={`  text-200   font-semibold ${
                   isTransferable ? "text-emerald-600" : "text-destructive"
                 }`}
               >
@@ -164,7 +166,7 @@ export default function BankCard({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center gap-2 border-t pt-4 text-xs text-muted-foreground">
+        <div className="flex items-center gap-2 border-t pt-4   text-100   text-muted-foreground">
           <ShieldCheck className="size-4 text-emerald-600" />
           اطلاعات حساب از طریق استعلام بانکی دریافت شده است.
         </div>

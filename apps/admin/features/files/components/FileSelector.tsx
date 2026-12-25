@@ -8,20 +8,25 @@ import {
   VideoIcon,
   FileTextIcon,
 } from "lucide-react";
-import { Input } from "@repo/ui";
-import { Tabs, TabsList, TabsTrigger } from "@repo/ui";
-import { ScrollArea } from "@repo/ui";
-import { RadioGroup, RadioGroupItem } from "@repo/ui";
-import { Badge } from "@repo/ui";
-import { cn } from "@repo/ui";
+import {
+  Input,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  ScrollArea,
+  RadioGroup,
+  RadioGroupItem,
+  Badge,
+  cn,
+  Spinner,
+} from "@repo/ui";
 import { formatFileSize } from "@/utils/helper";
 import { FileType } from "@repo/schema";
 import { useFiles } from "../hooks/useFiles";
 import { PaginationControls } from "./PaginationControls";
-import { Spinner } from "@repo/ui";
 
 interface FileSelectorProps {
-  selectedFileId: string;
+  selectedFileId: string | null;
   onSelect: (fileId: string) => void;
 }
 
@@ -60,18 +65,19 @@ export function FileSelector({ selectedFileId, onSelect }: FileSelectorProps) {
   const selectedFile = files?.find((f: FileType) => f._id === selectedFileId);
 
   return (
-    <div className="space-y-3">
-      <div className="relative">
+    <div className="w-full min-w-0 space-y-3 overflow-hidden">
+      {/* <div className="relative min-w-0">
         <Search className="absolute right-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+
         <Input
           placeholder="جستجوی فایل..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="pr-9"
+          className="w-full min-w-0 pr-9"
         />
-      </div>
+      </div> */}
 
-      <Tabs defaultValue="all">
+      {/* <Tabs defaultValue="all" className="w-full min-w-0">
         <TabsList className="w-full">
           <TabsTrigger value="all" className="flex-1">
             همه
@@ -86,39 +92,50 @@ export function FileSelector({ selectedFileId, onSelect }: FileSelectorProps) {
             مستندات
           </TabsTrigger>
         </TabsList>
-      </Tabs>
+      </Tabs> */}
 
-      <ScrollArea className="max-h-72 border rounded-lg p-2">
+      <ScrollArea className="w-full min-w-0 h-72 border rounded-lg p-2 overflow-hidden [&_[data-radix-scroll-area-viewport]>div]:!block">
         {files?.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
             <FileIcon className="size-12 mb-2 opacity-50" />
             <p>هیچ فایلی یافت نشد</p>
           </div>
         ) : (
-          <RadioGroup value={selectedFileId} onValueChange={onSelect}>
-            <div className="space-y-2">
+          <RadioGroup
+            value={selectedFileId ?? ""}
+            onValueChange={onSelect}
+            className="w-full min-w-0"
+          >
+            <div className="w-full min-w-0 space-y-2">
               {files?.map((file: FileType) => (
                 <div
                   key={file._id}
                   className={cn(
+                    "w-full min-w-0 overflow-hidden",
+                    "flex items-center p-3 rounded-lg border cursor-pointer transition-all hover:bg-muted/50",
                     selectedFileId === file._id &&
                       "border-primary bg-primary/5 ring-2 ring-primary/20",
-                    "flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-all hover:bg-muted/50",
                   )}
                   onClick={() => onSelect(file._id)}
                 >
-                  <div className="flex items-center gap-3 flex-1">
+                  <div className="flex items-center gap-3 flex-1 min-w-0">
                     <RadioGroupItem
                       value={file._id}
                       id={file._id}
                       className="shrink-0"
                     />
+
                     <div className="shrink-0">{getFileIcon(file.fileType)}</div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-300 font-medium truncate">
+
+                    <div className="flex-1 min-w-0 overflow-hidden">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span
+                          className="flex-1 min-w-0 truncate text-300 font-medium"
+                          title={file.originalName}
+                        >
                           {file.originalName}
                         </span>
+
                         <Badge
                           variant="secondary"
                           className="shrink-0 text-100"
@@ -126,7 +143,8 @@ export function FileSelector({ selectedFileId, onSelect }: FileSelectorProps) {
                           {getFileTypeLabel(file.fileType)}
                         </Badge>
                       </div>
-                      <div className="flex items-center gap-3 mt-1 text-100 text-muted-foreground">
+
+                      <div className="mt-1 text-100 text-muted-foreground">
                         <span>حجم: {formatFileSize(file.size)}</span>
                       </div>
                     </div>
@@ -144,9 +162,15 @@ export function FileSelector({ selectedFileId, onSelect }: FileSelectorProps) {
       />
 
       {selectedFileId && (
-        <div className="p-3 bg-primary/10 rounded-lg">
+        <div className="min-w-0 overflow-hidden p-3 bg-primary/10 rounded-lg">
           <p className="text-200 font-medium text-primary">فایل انتخاب شده:</p>
-          <p className="text-200">{selectedFile?.originalName}</p>
+
+          <p
+            className="w-full truncate text-200"
+            title={selectedFile?.originalName}
+          >
+            {selectedFile?.originalName}
+          </p>
         </div>
       )}
     </div>

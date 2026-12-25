@@ -352,39 +352,9 @@ export function ChatWindow({
                                   fileId={msg.file._id}
                                   originalName={msg.file.originalName}
                                   source={fileSource}
-                                >
-                                  <div
-                                    className={cn(
-                                      "flex min-w-0 items-center gap-3 rounded-xl p-2 transition-colors",
-                                      isOwn
-                                        ? "bg-white/10 hover:bg-muted"
-                                        : "bg-muted/60 hover:bg-muted",
-                                    )}
-                                  >
-                                    <div
-                                      className={cn(
-                                        "flex size-11 shrink-0 items-center justify-center rounded-xl",
-                                        isOwn
-                                          ? "bg-white/15"
-                                          : "bg-primary/10 text-primary",
-                                      )}
-                                    >
-                                      <FileIcon className="size-5" />
-                                    </div>
-
-                                    <div className="min-w-0 flex-1 text-right">
-                                      <p className="max-w-[200px] truncate text-200 font-medium">
-                                        {msg.file.originalName}
-                                      </p>
-
-                                      <p className="mt-1 text-100 opacity-70">
-                                        {formatFileSize(msg.file.size)}
-                                      </p>
-                                    </div>
-
-                                    <Paperclip className="size-4 shrink-0 opacity-60" />
-                                  </div>
-                                </DownloadButton>
+                                  size={formatFileSize(msg.file.size)}
+                                  isOwn={isOwn}
+                                />
                               ) : (
                                 <p className="break-words whitespace-pre-wrap text-200 leading-7">
                                   {msg.content}

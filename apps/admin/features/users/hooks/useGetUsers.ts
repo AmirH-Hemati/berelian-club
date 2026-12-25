@@ -1,9 +1,11 @@
 "use client";
+
 import { useQuery } from "@tanstack/react-query";
 import { getAllUsers } from "../services/usersServices";
 import { useTableQuery } from "@/hooks/useTableQuery";
 import { useSearchParams } from "next/navigation";
 import { AxiosError } from "axios";
+
 type ApiError = {
   message: string;
 };
@@ -16,10 +18,7 @@ export function useGetUsers() {
     ...tableQuery,
     role: searchParams.get("role") ?? "",
     isActive: searchParams.get("isActive") ?? "",
-    "contractStartDate[gte]": searchParams.get("contractStartDate[gte]") ?? "",
-    "contractStartDate[lt]": searchParams.get("contractStartDate[lt]") ?? "",
-    "contractEndDate[gte]": searchParams.get("contractEndDate[gte]") ?? "",
-    "contractEndDate[lt]": searchParams.get("contractEndDate[lt]") ?? "",
+    sort: searchParams.get("sort") || "-createdAt",
   };
 
   const {

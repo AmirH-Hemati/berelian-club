@@ -47,14 +47,14 @@ export function ChatHeader({
         </Avatar>
 
         <div className="min-w-0">
-          <p className="truncate text-sm font-bold text-foreground sm:text-base">
+          <p className="truncate   text-200   font-bold text-foreground sm:text-base">
             {otherUser?.firstName} {otherUser?.lastName}
           </p>
 
           <div className="mt-1 flex flex-wrap items-center gap-2">
-            <span className="flex items-center gap-1 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1   text-100   text-muted-foreground">
               <FileText className="size-3.5" />
-              درخواست #{requestId.slice(0,6)}
+              درخواست #{requestId.slice(0, 6)}
             </span>
 
             <Badge

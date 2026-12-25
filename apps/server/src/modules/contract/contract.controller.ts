@@ -1,4 +1,4 @@
-import type { Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 
 import CatchError from "../../utils/catchAsync.js";
 import type { UserDocument } from "../../models/user.model.js";
@@ -23,14 +23,11 @@ export const getAllContracts = CatchError(
   async (req: Request, res: Response) => {
     const user = req.user as UserDocument;
 
-    const contracts = await contractService.getAllContracts(user.role);
-
-    res.status(200).json({
+    const result = await contractService.getAllContracts(user.role, req.query);
+    return res.status(200).json({
       status: "success",
-      results: contracts.length,
-      data: {
-        contracts,
-      },
+      data: result.contracts,
+      pagination: result.pagination,
     });
   },
 );
@@ -83,3 +80,21 @@ export const deleteContract = CatchError(
     });
   },
 );
+
+export async function sendContractReminder(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const result = await contractService.sendContractReminder(req.body);
+
+    return res.status(202).json({
+      success: true,
+      message: "پیامک‌ها با موفقیت در صف ارسال قرار گرفتند.",
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+}

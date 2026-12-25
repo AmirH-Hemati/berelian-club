@@ -78,7 +78,7 @@ export default function RequestsTable() {
                       <MoreHorizontalIcon className="size-5" />
                     </div>
 
-                    <p className="text-sm text-muted-foreground">
+                    <p className="  text-200   text-muted-foreground">
                       {error?.message || "خطا در دریافت درخواست‌ها"}
                     </p>
 
@@ -100,11 +100,11 @@ export default function RequestsTable() {
                       <MessageCircle className="size-5" />
                     </div>
 
-                    <p className="text-sm font-medium text-foreground">
+                    <p className="  text-200   font-medium text-foreground">
                       هنوز درخواستی ثبت نکرده‌اید
                     </p>
 
-                    <p className="text-xs text-muted-foreground">
+                    <p className="  text-100   text-muted-foreground">
                       درخواست‌های ثبت‌شده شما در این قسمت نمایش داده می‌شوند.
                     </p>
                   </div>

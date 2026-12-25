@@ -58,9 +58,13 @@ export default function ChatPage({ renderSendFileIconAction }: Props) {
       </div>
     );
   }
-  const otherUser = conversation?.participants?.find(
+  const otherUser = conversation.participants?.find(
     (p: any) => p._id !== user?._id,
   );
+
+  const otherUserName = [otherUser?.firstName, otherUser?.lastName]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <div className="flex flex-col h-[calc(100vh-5rem)]">
@@ -73,14 +77,18 @@ export default function ChatPage({ renderSendFileIconAction }: Props) {
       />
 
       <ChatWindow
-        conversationId={conversation?._id}
+        conversationId={conversation._id}
         currentUser={user}
         isActive={conversation.isActive}
-        sendFileIconAction={renderSendFileIconAction?.({
-          userId: otherUser?._id,
-          userName: otherUser?.firstName + otherUser?.lastName,
-          conversationId: conversation._id,
-        })}
+        sendFileIconAction={
+          otherUser?._id
+            ? renderSendFileIconAction?.({
+                userId: otherUser._id,
+                userName: otherUserName,
+                conversationId: conversation._id,
+              })
+            : undefined
+        }
       />
     </div>
   );

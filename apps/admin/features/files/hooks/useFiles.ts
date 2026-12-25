@@ -17,6 +17,7 @@ export function useFiles() {
     mimeType: searchParams.get("mimeType") ?? "",
     "createdAt[gte]": searchParams.get("createdAt[gte]") ?? "",
     "createdAt[lt]": searchParams.get("createdAt[lt]") ?? "",
+    sort: searchParams.get("sort") || "-createdAt",
   };
 
   const {

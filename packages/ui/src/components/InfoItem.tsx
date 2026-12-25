@@ -15,9 +15,11 @@ export default function InfoItem({
       </div>
 
       <div className="min-w-0 space-y-1">
-        <p className="text-sm text-muted-foreground">{label}</p>
+        <p className="  text-200   text-muted-foreground">{label}</p>
 
-        <div className="text-sm font-medium wrap-break-word">{value || "—"}</div>
+        <div className="  text-200   font-medium wrap-break-word">
+          {value || "—"}
+        </div>
       </div>
     </div>
   );

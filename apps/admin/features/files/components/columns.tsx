@@ -99,13 +99,13 @@ function FileInfo({ file }: { file: FileType }) {
 
       <div className="min-w-0">
         <p
-          className="max-w-64 truncate text-sm font-semibold text-foreground"
+          className="max-w-64 truncate   text-200   font-semibold text-foreground"
           title={file.originalName}
         >
           {file.originalName}
         </p>
 
-        <p className="mt-1 text-xs text-muted-foreground">
+        <p className="mt-1   text-100   text-muted-foreground">
           {formatFileSize(file.size)}
         </p>
       </div>
@@ -194,7 +194,7 @@ export const columns: ColumnDef<FileType>[] = [
     accessorKey: "createdAt",
     header: "تاریخ آپلود",
     cell: ({ row }) => (
-      <div className="whitespace-nowrap text-sm font-medium text-foreground">
+      <div className="whitespace-nowrap   text-200   font-medium text-foreground">
         {formatDate(row.original.createdAt)}
       </div>
     ),

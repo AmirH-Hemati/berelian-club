@@ -31,23 +31,23 @@ export const appointmentFiltersConfig: FilterDefinition = {
       type: "dateRange",
       placeholder: "انتخاب بازه تاریخ",
     },
-    {
-      key: "consultant",
-      label: "فقط نوبت‌های من",
-      type: "assignedToMe",
-    },
-    {
-      key: "investor",
-      label: "سرمایه گذار",
-      type: "combobox",
-      placeholder: "جستجوی سرمایه گذاران...",
-    },
-    {
-      key: "consultant",
-      label: "مشاور",
-      type: "combobox",
-      placeholder: "جستجوی مشاور...",
-    },
+    // {
+    //   key: "consultant",
+    //   label: "فقط نوبت‌های من",
+    //   type: "assignedToMe",
+    // },
+    // {
+    //   key: "investor",
+    //   label: "سرمایه گذار",
+    //   type: "combobox",
+    //   placeholder: "جستجوی سرمایه گذاران...",
+    // },
+    // {
+    //   key: "consultant",
+    //   label: "مشاور",
+    //   type: "combobox",
+    //   placeholder: "جستجوی مشاور...",
+    // },
   ],
 };
 
@@ -84,23 +84,23 @@ export const requestFiltersConfig: FilterDefinition = {
       type: "dateRange",
       placeholder: "انتخاب بازه تاریخ ثبت درخواست",
     },
-    {
-      key: "assignedTo",
-      label: "فقط نوبت‌های من",
-      type: "assignedToMe",
-    },
-    {
-      key: "investor",
-      label: "سرمایه‌گذار",
-      type: "combobox",
-      placeholder: "جستجوی سرمایه‌گذاران...",
-    },
-    {
-      key: "assignedTo",
-      label: "پذیرش‌کننده درخواست",
-      type: "combobox",
-      placeholder: "جستجوی پذیرش‌کنندگان...",
-    },
+    // {
+    //   key: "assignedTo",
+    //   label: "فقط نوبت‌های من",
+    //   type: "assignedToMe",
+    // },
+    // {
+    //   key: "investor",
+    //   label: "سرمایه‌گذار",
+    //   type: "combobox",
+    //   placeholder: "جستجوی سرمایه‌گذاران...",
+    // },
+    // {
+    //   key: "assignedTo",
+    //   label: "پذیرش‌کننده درخواست",
+    //   type: "combobox",
+    //   placeholder: "جستجوی پذیرش‌کنندگان...",
+    // },
   ],
 };
 
@@ -115,7 +115,7 @@ export const userFiltersConfig: FilterDefinition = {
       options: [
         { label: "سرمایه‌گذار", value: "investor" },
         { label: "مشاور", value: "consultant" },
-        { label: "مدیر", value: "reception" },
+        { label: "پذیرش", value: "reception" },
         { label: "مدیر", value: "admin" },
       ],
     },
@@ -128,18 +128,6 @@ export const userFiltersConfig: FilterDefinition = {
         { label: "فعال", value: "true" },
         { label: "غیرفعال", value: "false" },
       ],
-    },
-    {
-      key: "contractStartDate",
-      label: "بازه تاریخ شروع قرارداد",
-      type: "dateRange",
-      placeholder: "انتخاب بازه تاریخ شروع قرارداد",
-    },
-    {
-      key: "contractEndDate",
-      label: "بازه تاریخ پایان قرارداد",
-      type: "dateRange",
-      placeholder: "انتخاب بازه تاریخ پایان قرارداد",
     },
   ],
 };
@@ -221,16 +209,16 @@ export const followupFiltersConfig: FilterDefinition = {
       type: "dateRange",
       placeholder: "انتخاب بازه تاریخ ثبت",
     },
-    {
-      key: "consultant",
-      label: "فقط نوبت‌های من",
-      type: "assignedToMe",
-    },
-    {
-      key: "consultant",
-      label: "مشاور",
-      type: "combobox",
-      placeholder: "جستجوی مشاور...",
-    },
+    // {
+    //   key: "consultant",
+    //   label: "فقط نوبت‌های من",
+    //   type: "assignedToMe",
+    // },
+    // {
+    //   key: "consultant",
+    //   label: "مشاور",
+    //   type: "combobox",
+    //   placeholder: "جستجوی مشاور...",
+    // },
   ],
 };

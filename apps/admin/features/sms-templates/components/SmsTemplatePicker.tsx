@@ -1,4 +1,4 @@
-import { FileText, CheckCircle2, MessageSquareText, Ban } from "lucide-react";
+import { Ban, CheckCircle2, FileText } from "lucide-react";
 
 import {
   Badge,
@@ -7,10 +7,9 @@ import {
   FormMessage,
   RadioGroup,
   RadioGroupItem,
-  cn
+  ShadcnFormField,
+  cn,
 } from "@repo/ui";
-import { ShadcnFormField } from "@repo/ui"; 
-
 
 /* -------------------------------------------------------------------------- */
 /*                                  Skeleton                                  */
@@ -48,10 +47,10 @@ function TemplatesEmpty() {
       <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
         <FileText className="size-6 text-muted-foreground" />
       </div>
-      <p className="mt-1 text-sm font-semibold text-foreground">
+      <p className="mt-1   text-200   font-semibold text-foreground">
         هنوز قالب پیامکی ثبت نشده است
       </p>
-      <p className="max-w-xs text-xs leading-5 text-muted-foreground">
+      <p className="max-w-xs   text-100   leading-5 text-muted-foreground">
         برای استفاده از این بخش، ابتدا از مدیریت پیامک یک قالب ایجاد کنید.
       </p>
     </div>
@@ -106,7 +105,7 @@ function TemplateRow({
         {/* Header row */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="truncate text-sm font-semibold text-foreground">
+            <span className="truncate   text-200   font-semibold text-foreground">
               {template.name}
             </span>
 
@@ -136,7 +135,7 @@ function TemplateRow({
         </div>
 
         {/* Content preview */}
-        <p className="line-clamp-2 whitespace-pre-wrap break-words text-xs leading-6 text-muted-foreground">
+        <p className="line-clamp-2 whitespace-pre-wrap break-words   text-100   leading-6 text-muted-foreground">
           {template.content}
         </p>
       </div>
@@ -173,7 +172,9 @@ export function SmsTemplatePicker({
         <FormItem>
           <div className="mb-3 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <FormLabel className="text-sm font-semibold">{label}</FormLabel>
+              <FormLabel className="  text-200   font-semibold">
+                {label}
+              </FormLabel>
 
               {!isLoading && count > 0 && (
                 <Badge
@@ -197,7 +198,7 @@ export function SmsTemplatePicker({
               onValueChange={field.onChange}
               className="grid gap-2.5"
             >
-              {templates.map((template:any) => (
+              {templates.map((template: any) => (
                 <TemplateRow
                   key={template._id}
                   template={template}

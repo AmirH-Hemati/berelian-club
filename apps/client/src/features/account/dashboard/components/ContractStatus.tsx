@@ -52,7 +52,7 @@ export default function ContractStatus() {
     return (
       <Card className="overflow-hidden shadow-none">
         <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+          <CardTitle className="flex items-center gap-2   text-200   font-semibold">
             <FileCheck className="size-4 text-primary" />
             وضعیت قرارداد
           </CardTitle>
@@ -61,8 +61,8 @@ export default function ContractStatus() {
         <CardContent>
           <div className="flex flex-col items-center justify-center gap-2 rounded-xl bg-muted/30 px-4 py-8 text-center">
             <AlertCircle className="size-8 text-muted-foreground" />
-            <p className="text-sm font-medium">قراردادی ثبت نشده است</p>
-            <p className="text-xs text-muted-foreground">
+            <p className="  text-200   font-medium">قراردادی ثبت نشده است</p>
+            <p className="  text-100   text-muted-foreground">
               برای حساب شما اطلاعات قراردادی وجود ندارد.
             </p>
           </div>
@@ -77,7 +77,8 @@ export default function ContractStatus() {
 
   const remainingDays = contract.contractDaysRemaining ?? 0;
 
-  const statusMeta = CONTRACT_STATUS_META[contract.status as keyof typeof CONTRACT_STATUS_META];
+  const statusMeta =
+    CONTRACT_STATUS_META[contract.status as keyof typeof CONTRACT_STATUS_META];
   const StatusIcon = statusMeta.icon;
 
   return (
@@ -89,11 +90,11 @@ export default function ContractStatus() {
           </div>
 
           <div className="space-y-0.5">
-            <CardTitle className="text-sm font-semibold">
+            <CardTitle className="  text-200   font-semibold">
               وضعیت قرارداد
             </CardTitle>
 
-            <p className="text-xs text-muted-foreground">
+            <p className="  text-100   text-muted-foreground">
               خلاصه وضعیت و مدت اعتبار قرارداد
             </p>
           </div>
@@ -114,10 +115,10 @@ export default function ContractStatus() {
           <div className="rounded-xl bg-muted/40 p-3">
             <div className="mb-2 flex items-center gap-1.5 text-muted-foreground">
               <CalendarDays className="size-3.5" />
-              <span className="text-xs">تاریخ شروع</span>
+              <span className="  text-100  ">تاریخ شروع</span>
             </div>
 
-            <p className="text-sm font-semibold">
+            <p className="  text-200   font-semibold">
               {contract.startDate ? convertDate(contract.startDate) : "—"}
             </p>
           </div>
@@ -125,10 +126,10 @@ export default function ContractStatus() {
           <div className="rounded-xl bg-muted/40 p-3">
             <div className="mb-2 flex items-center gap-1.5 text-muted-foreground">
               <CalendarDays className="size-3.5" />
-              <span className="text-xs">تاریخ پایان</span>
+              <span className="  text-100  ">تاریخ پایان</span>
             </div>
 
-            <p className="text-sm font-semibold">
+            <p className="  text-200   font-semibold">
               {contract.endDate ? convertDate(contract.endDate) : "—"}
             </p>
           </div>
@@ -137,16 +138,16 @@ export default function ContractStatus() {
         {/* Progress */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium">پیشرفت قرارداد</span>
+            <span className="  text-200   font-medium">پیشرفت قرارداد</span>
 
-            <span className="text-sm font-bold tabular-nums text-primary">
+            <span className="  text-200   font-bold tabular-nums text-primary">
               {progress}٪
             </span>
           </div>
 
           <Progress value={progress} className="h-2.5" />
 
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <div className="flex items-center justify-between   text-100   text-muted-foreground">
             <span>شروع قرارداد</span>
             <span>پایان قرارداد</span>
           </div>
@@ -170,7 +171,7 @@ export default function ContractStatus() {
             </div>
 
             <div className="space-y-0.5">
-              <p className="text-xs text-muted-foreground">
+              <p className="  text-100   text-muted-foreground">
                 {contract.status === "active"
                   ? "زمان باقی‌مانده"
                   : contract.status === "not_started"
@@ -178,7 +179,7 @@ export default function ContractStatus() {
                     : "وضعیت قرارداد"}
               </p>
 
-              <p className="text-sm font-semibold">
+              <p className="  text-200   font-semibold">
                 {contract.status === "active"
                   ? remainingDays > 0
                     ? "تا پایان قرارداد"

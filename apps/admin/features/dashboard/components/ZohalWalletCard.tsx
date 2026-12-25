@@ -34,7 +34,7 @@ export default function ZohalWalletCard({
             <Wallet className="size-5" />
           </div>
 
-          <CardTitle className="text-sm font-semibold sm:text-base">
+          <CardTitle className="  text-200   font-semibold sm:text-base">
             کیف پول زحل
           </CardTitle>
         </div>
@@ -59,7 +59,9 @@ export default function ZohalWalletCard({
       <CardContent className="relative flex flex-1 flex-col gap-3 p-4 pt-0">
         {/* Balance */}
         <div className="flex flex-1 flex-col justify-center rounded-xl border border-emerald-500/15 bg-emerald-500/[0.06] px-4 py-4">
-          <p className="mb-1.5 text-xs text-muted-foreground">موجودی کیف پول</p>
+          <p className="mb-1.5   text-100   text-muted-foreground">
+            موجودی کیف پول
+          </p>
 
           {isLoading ? (
             <div className="h-9 w-36 animate-pulse rounded-lg bg-muted" />
@@ -69,10 +71,10 @@ export default function ZohalWalletCard({
                 {currencyFormatter.format(balance)}
               </span>
 
-              <span className="text-xs text-muted-foreground">ریال</span>
+              <span className="  text-100   text-muted-foreground">ریال</span>
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">
+            <p className="  text-200   text-muted-foreground">
               موجودی در دسترس نیست
             </p>
           )}
@@ -80,13 +82,15 @@ export default function ZohalWalletCard({
 
         {/* Status */}
         <div className="flex min-h-10 items-center justify-between rounded-xl border border-border/60 bg-background/40 px-3">
-          <span className="text-xs text-muted-foreground">وضعیت دریافت</span>
+          <span className="  text-100   text-muted-foreground">
+            وضعیت دریافت
+          </span>
 
           {isLoading ? (
             <div className="h-5 w-12 animate-pulse rounded-full bg-muted" />
           ) : (
             <div
-              className={`flex items-center gap-1.5 text-xs font-medium ${
+              className={`flex items-center gap-1.5   text-100   font-medium ${
                 hasBalance
                   ? "text-emerald-600 dark:text-emerald-400"
                   : "text-muted-foreground"

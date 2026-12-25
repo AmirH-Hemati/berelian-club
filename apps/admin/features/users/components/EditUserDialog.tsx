@@ -19,7 +19,7 @@ export default function EditUserDialog({ user }: Props) {
           type="button"
           size="sm"
           variant="outline"
-          className="h-9 gap-2 px-3 text-xs font-medium"
+          className="h-9 gap-2 px-3   text-100   font-medium"
         >
           <Pencil className="size-4" />
           ویرایش

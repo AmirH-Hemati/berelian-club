@@ -40,11 +40,7 @@ export default function AddNewFile() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button
-          type="button"
-          size="lg"
-          className="h-10 gap-2 px-4 text-sm font-medium shadow-sm transition-all hover:shadow-md"
-        >
+        <Button type="button" size="lg" className="h-10">
           <Upload className="size-4" />
           آپلود فایل جدید
         </Button>

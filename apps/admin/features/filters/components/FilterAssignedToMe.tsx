@@ -31,7 +31,10 @@ export default function FilterAssignedToMe({
 
   return (
     <div className="flex items-center justify-between gap-3 ">
-      <Label htmlFor={label} className="cursor-pointer text-sm font-medium">
+      <Label
+        htmlFor={label}
+        className="cursor-pointer   text-200   font-medium"
+      >
         {label}
       </Label>
 

@@ -89,7 +89,7 @@ export default function InputOTPForm({ forwardLink }: Props) {
       <div className="-mx-4 -mb-4 mt-4 flex flex-col gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:justify-end">
         <Button
           type="submit"
-          className="w-full"
+          className="w-full h-10"
           disabled={isVerifingCode || isExpired}
         >
           تایید و ورود

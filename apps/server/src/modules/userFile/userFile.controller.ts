@@ -22,6 +22,26 @@ export const sendFileToUser = CatchError(
     });
   },
 );
+
+export const sendFileToUsers = CatchError(
+  async (req: Request, res: Response) => {
+    const { userIds, fileId } = req.body;
+    const user = req.user as UserDocument;
+
+    const result = await userFileService.sendFileToUsers({
+      userIds,
+      fileId,
+      sentBy: user._id.toString(),
+    });
+
+    return res.status(201).json({
+      status: "success",
+      message: "فایل با موفقیت برای کاربران ارسال شد",
+      data: result,
+    });
+  },
+);
+
 export const sendFileToAllInvestors = CatchError(
   async (req: Request, res: Response) => {
     const { fileId } = req.body;

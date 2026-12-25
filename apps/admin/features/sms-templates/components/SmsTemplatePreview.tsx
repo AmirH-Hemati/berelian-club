@@ -55,10 +55,10 @@ export function SmsTemplatePreview({
         <div className="flex items-center gap-2">
           <Eye className="size-4 text-primary" />
           <div className="space-y-0.5">
-            <CardTitle className="text-sm font-semibold">
+            <CardTitle className="  text-200   font-semibold">
               پیش‌نمایش پیامک
             </CardTitle>
-            <CardDescription className="text-xs">
+            <CardDescription className="  text-100  ">
               نمایش تقریبی پیام برای گیرنده
             </CardDescription>
           </div>
@@ -70,19 +70,19 @@ export function SmsTemplatePreview({
         <div className="grid grid-cols-3 gap-2 rounded-xl border bg-muted/20 p-2.5 text-center">
           <div>
             <p className="text-[10px] text-muted-foreground">نام قالب</p>
-            <p className="mt-0.5 truncate text-xs font-semibold">
+            <p className="mt-0.5 truncate   text-100   font-semibold">
               {name?.trim() || "بدون نام"}
             </p>
           </div>
           <div className="border-x">
             <p className="text-[10px] text-muted-foreground">کاراکتر</p>
-            <p className="mt-0.5 text-xs font-semibold tabular-nums">
+            <p className="mt-0.5   text-100   font-semibold tabular-nums">
               {displayedContent.length}
             </p>
           </div>
           <div>
             <p className="text-[10px] text-muted-foreground">متغیر</p>
-            <p className="mt-0.5 text-xs font-semibold tabular-nums">
+            <p className="mt-0.5   text-100   font-semibold tabular-nums">
               {detectedVariables.length}
             </p>
           </div>
@@ -97,7 +97,9 @@ export function SmsTemplatePreview({
                 <MessageSquareText className="size-4" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-semibold">سامانه پیامکی</p>
+                <p className="truncate   text-100   font-semibold">
+                  سامانه پیامکی
+                </p>
                 <p className="text-[10px] text-muted-foreground">الان</p>
               </div>
             </div>
@@ -107,7 +109,7 @@ export function SmsTemplatePreview({
               {hasContent ? (
                 <div className="flex justify-start">
                   <div className="max-w-[90%] rounded-2xl rounded-tr-sm bg-background px-3 py-2.5 shadow-sm ring-1 ring-border/50">
-                    <p className="whitespace-pre-wrap break-words text-xs leading-6">
+                    <p className="whitespace-pre-wrap break-words   text-100   leading-6">
                       {displayedContent}
                     </p>
                     <p className="mt-1.5 text-[9px] text-muted-foreground">

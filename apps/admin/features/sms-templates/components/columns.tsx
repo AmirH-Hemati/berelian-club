@@ -41,7 +41,7 @@ function TemplateNameCell({ template }: { template: any }) {
             {template.content}
           </p>
         ) : (
-          <p className="mt-1 text-xs text-muted-foreground">بدون توضیح</p>
+          <p className="mt-1   text-100   text-muted-foreground">بدون توضیح</p>
         )}
       </div>
     </div>

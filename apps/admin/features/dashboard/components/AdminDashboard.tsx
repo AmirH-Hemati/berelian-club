@@ -13,6 +13,7 @@ import { useAdminDashboard } from "../hooks/useAdminDashboard";
 import SmsStatusOverview from "./SmsStatusOverview";
 import ZohalWalletCard from "./ZohalWalletCard";
 import { CalendarDays } from "lucide-react";
+import ActivityChart from "./ActivityChart";
 
 export default function AdminDashboard() {
   const { dashboard, isLoading, refetch } = useAdminDashboard();
@@ -43,7 +44,7 @@ export default function AdminDashboard() {
         <div className="space-y-1">
           <h1 className="text-2xl font-bold tracking-tight">داشبورد مدیریت</h1>
 
-          <p className="text-sm text-muted-foreground">
+          <p className="  text-200   text-muted-foreground">
             نمای کلی وضعیت مجموعه برلیان
           </p>
         </div>
@@ -51,7 +52,7 @@ export default function AdminDashboard() {
         <div className="flex items-center gap-2.5 rounded-xl border border-primary/15 bg-primary/5 px-3.5 py-2">
           <CalendarDays className="size-4 text-primary" />
 
-          <span className="text-sm font-medium text-foreground">
+          <span className="  text-200   font-medium text-foreground">
             {new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
               weekday: "long",
               day: "numeric",
@@ -66,8 +67,13 @@ export default function AdminDashboard() {
       {/* Main Statistics */}
       <AdminStats stats={dashboard?.stats} isLoading={isLoading} />
 
+      <ActivityChart
+        appointments={dashboard?.activityChart?.appointments}
+        requests={dashboard?.activityChart?.requests}
+        isLoading={isLoading}
+      />
       {/* Recent Activities */}
-      <section className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
+      <section className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
         <RequestList
           requests={requests}
           isLoading={isLoadingRequests}

@@ -41,7 +41,7 @@ export default function AsyncState<T>({
             خطا در برقراری ارتباط با سرور
           </h2>
 
-          <p className="max-w-sm text-sm text-muted-foreground">
+          <p className="max-w-sm   text-200   text-muted-foreground">
             ارتباط با سرور برقرار نشد. لطفاً دوباره تلاش کنید.
           </p>
         </div>

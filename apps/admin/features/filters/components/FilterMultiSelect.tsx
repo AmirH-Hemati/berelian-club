@@ -3,7 +3,6 @@
 import { Checkbox, Label } from "@repo/ui";
 import { FilterOption } from "../types/filters.types";
 
-
 type Props = {
   label: string;
   options: FilterOption[];
@@ -28,7 +27,7 @@ export default function FilterMultiSelect({
 
   return (
     <div className="space-y-3">
-      <p className="text-sm font-medium">{label}</p>
+      <p className="  text-200   font-medium">{label}</p>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {options.map((option) => (
@@ -43,7 +42,7 @@ export default function FilterMultiSelect({
 
             <Label
               htmlFor={`${label}-${option.value}`}
-              className="cursor-pointer text-sm font-normal"
+              className="cursor-pointer   text-200   font-normal"
             >
               {option.label}
             </Label>

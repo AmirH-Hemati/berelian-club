@@ -95,7 +95,7 @@ export default function UserDataBox({ user }: Props) {
             <div className="flex flex-wrap items-center gap-2">
               <Badge
                 variant="outline"
-                className={`gap-1.5 border text-xs ${roleMeta.className}`}
+                className={`gap-1.5 border   text-100   ${roleMeta.className}`}
               >
                 <RoleIcon className="size-3.5" />
                 {roleMeta.label}

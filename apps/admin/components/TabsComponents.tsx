@@ -63,7 +63,7 @@ export default function TabsComponents() {
           <TabsTrigger
             key={tab.value}
             value={tab.value}
-            className="data-[state=active]:bg-background data-[state=active]:shadow-sm rounded-lg px-3 py-1.5 text-xs font-medium "
+            className="data-[state=active]:bg-background data-[state=active]:shadow-sm rounded-lg px-3 py-1.5   text-100   font-medium "
           >
             <tab.icon className={`size-3.5 ${tab.color}`} />
             {tab.label}

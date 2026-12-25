@@ -25,17 +25,17 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
 
         <CardContent className="space-y-4 text-center">
           <div className="bg-muted/30 rounded-lg p-4 ">
-            <p className="text-sm text-muted-foreground  break-all text-center">
+            <p className="  text-200   text-muted-foreground  break-all text-center">
               {error.message || "خطای ناشناخته"}
             </p>
             {error.digest && (
-              <p className="text-xs text-muted-foreground/70 mt-2">
+              <p className="  text-100   text-muted-foreground/70 mt-2">
                 شناسه خطا: {error.digest}
               </p>
             )}
           </div>
 
-          <p className="text-sm text-muted-foreground text-center">
+          <p className="  text-200   text-muted-foreground text-center">
             متأسفیم، خطایی رخ داده است. لطفاً دوباره تلاش کنید یا به صفحه اصلی
             بازگردید.
           </p>

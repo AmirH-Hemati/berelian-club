@@ -20,7 +20,7 @@ export function TimerButton() {
 
   if (!isExpired) {
     return (
-      <span className="text-xs text-muted-foreground">
+      <span className="  text-100   text-muted-foreground">
         ارسال مجدد کد تا {formattedTime}
       </span>
     );

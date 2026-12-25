@@ -26,7 +26,9 @@ export function ReviewSection({
             <Icon className="size-4" />
           </div>
           <div>
-            <CardTitle className="text-sm font-semibold">{title}</CardTitle>
+            <CardTitle className="  text-200   font-semibold">
+              {title}
+            </CardTitle>
             {description && (
               <p className="mt-0.5 text-[11px] text-muted-foreground">
                 {description}

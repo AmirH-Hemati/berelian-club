@@ -46,16 +46,16 @@ function ConsultantInfo({
   return (
     <div className="flex min-w-40 items-center gap-3">
       <Avatar className="size-10 shrink-0 rounded-xl border border-border">
-        <AvatarFallback className="rounded-xl bg-primary/10 text-xs font-bold text-primary">
+        <AvatarFallback className="rounded-xl bg-primary/10   text-100   font-bold text-primary">
           {initials}
         </AvatarFallback>
       </Avatar>
 
       <div className="min-w-0">
-        <p className="truncate text-sm font-semibold text-foreground">
+        <p className="truncate   text-200   font-semibold text-foreground">
           {fullName}
         </p>
-        <p className="mt-1 text-xs text-muted-foreground">مشاور جلسه</p>
+        <p className="mt-1   text-100   text-muted-foreground">مشاور جلسه</p>
       </div>
     </div>
   );

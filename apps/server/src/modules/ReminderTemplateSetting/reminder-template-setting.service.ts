@@ -1,10 +1,16 @@
 import { Types } from "mongoose";
 
+import type { ClientSession } from "mongoose";
+
 import type {
   ReminderType,
   UpdateReminderTemplateSettingInput,
 } from "./reminder-template-setting.types.js";
+
+import type { SmsTemplateDocument } from "../sms-templates/sms-template.types.js";
+
 import ReminderTemplateSettingModel from "./reminder-template-setting.model.js";
+
 import SmsTemplateModel from "../sms-templates/sms-template.model.js";
 
 class ReminderTemplateSettingService {
@@ -21,6 +27,27 @@ class ReminderTemplateSettingService {
     })
       .populate("smsTemplate")
       .lean();
+  }
+
+  async getActiveTemplate(reminderType: ReminderType, session?: ClientSession) {
+    const setting = await ReminderTemplateSettingModel.findOne({
+      reminderType,
+      isActive: true,
+    })
+      .session(session ?? null)
+      .populate<{
+        smsTemplate: SmsTemplateDocument | null;
+      }>("smsTemplate", "content _id isActive");
+
+    if (!setting?.smsTemplate) {
+      return null;
+    }
+
+    if (!setting.smsTemplate.isActive) {
+      return null;
+    }
+
+    return setting.smsTemplate;
   }
 
   async update(
@@ -40,10 +67,12 @@ class ReminderTemplateSettingService {
     const setting = await ReminderTemplateSettingModel.findOneAndUpdate(
       { reminderType },
       {
-        smsTemplate: data.smsTemplateId,
-        ...(data.isActive !== undefined && {
-          isActive: data.isActive,
-        }),
+        $set: {
+          smsTemplate: data.smsTemplateId,
+          ...(data.isActive !== undefined && {
+            isActive: data.isActive,
+          }),
+        },
       },
       {
         returnDocument: "after",
@@ -56,9 +85,15 @@ class ReminderTemplateSettingService {
   }
 
   async setActive(reminderType: ReminderType, isActive: boolean) {
+    if (typeof isActive !== "boolean") {
+      throw new Error("Invalid isActive value");
+    }
+
     return ReminderTemplateSettingModel.findOneAndUpdate(
       { reminderType },
-      { isActive },
+      {
+        $set: { isActive },
+      },
       {
         returnDocument: "after",
         runValidators: true,

@@ -38,7 +38,7 @@ export default function FilterCombobox({
 
   return (
     <div className="space-y-2">
-      <Label className="text-sm font-medium">{label}</Label>
+      <Label className="  text-200   font-medium">{label}</Label>
 
       <Combobox
         items={options}

@@ -107,7 +107,7 @@ export default function AppointmentDataBox({ appointment }: Props) {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-muted-foreground">
+          <p className="  text-100   text-muted-foreground">
             شناسه نوبت: {appointment._id.slice(0, 6)}
           </p>
         </div>
@@ -225,7 +225,7 @@ export default function AppointmentDataBox({ appointment }: Props) {
           />
 
           <div className="rounded-xl bg-muted/50 p-4">
-            <p className="text-sm leading-7">
+            <p className="  text-200   leading-7">
               {appointment.description || "توضیحاتی ثبت نشده است."}
             </p>
           </div>
@@ -266,11 +266,11 @@ export default function AppointmentDataBox({ appointment }: Props) {
 
               {appointment.rescheduleReason && (
                 <div className="space-y-2 rounded-xl bg-muted/50 p-4">
-                  <p className="text-sm text-muted-foreground">
+                  <p className="  text-200   text-muted-foreground">
                     دلیل تغییر زمان
                   </p>
 
-                  <p className="text-sm leading-7">
+                  <p className="  text-200   leading-7">
                     {appointment.rescheduleReason}
                   </p>
                 </div>
@@ -307,9 +307,11 @@ export default function AppointmentDataBox({ appointment }: Props) {
 
               {appointment.cancellationReason && (
                 <div className="space-y-2 rounded-xl bg-destructive/5 p-4">
-                  <p className="text-sm text-muted-foreground">دلیل لغو نوبت</p>
+                  <p className="  text-200   text-muted-foreground">
+                    دلیل لغو نوبت
+                  </p>
 
-                  <p className="text-sm leading-7">
+                  <p className="  text-200   leading-7">
                     {appointment.cancellationReason}
                   </p>
                 </div>
@@ -345,7 +347,7 @@ export default function AppointmentDataBox({ appointment }: Props) {
               />
 
               <div className="rounded-xl bg-primary/5 p-4">
-                <p className="text-sm leading-7 text-muted-foreground">
+                <p className="  text-200   leading-7 text-muted-foreground">
                   این جلسه با موفقیت تکمیل شده است. در صورت ثبت گزارش جلسه،
                   می‌توانید آن را مشاهده کنید.
                 </p>
@@ -365,7 +367,7 @@ export default function AppointmentDataBox({ appointment }: Props) {
             <Button
               onClick={() => approveAppointment(appointment._id)}
               disabled={isPending}
-              className="h-11 min-w-36 gap-2 px-5 text-sm font-medium shadow-sm"
+              className="h-11 min-w-36 gap-2 px-5   text-200   font-medium shadow-sm"
             >
               <CheckCircle className="size-[18px]" />
               {isPending ? "در حال تأیید..." : "تأیید جلسه"}
@@ -377,7 +379,7 @@ export default function AppointmentDataBox({ appointment }: Props) {
           <Button
             onClick={() => completeAppointment(appointment._id)}
             disabled={isPendingComplete}
-            className="h-11 min-w-36 gap-2 px-5 text-sm font-medium shadow-sm"
+            className="h-11 min-w-36 gap-2 px-5   text-200   font-medium shadow-sm"
           >
             <Check className="size-[18px]" />
             {isPendingComplete ? "در حال تکمیل..." : "جلسه انجام شد"}

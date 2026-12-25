@@ -17,11 +17,15 @@ export default function SearchFilter() {
   const [debounceValue] = useDebounce(searchValue, 300);
 
   useEffect(() => {
+    const nextSearch = debounceValue.trim();
+
+    if (nextSearch === search) return;
+
     updateQueryParams({
-      search: debounceValue.trim(),
+      search: nextSearch,
       page: "1",
     });
-  }, [debounceValue, updateQueryParams]);
+  }, [debounceValue, search, updateQueryParams]);
 
   useEffect(() => {
     setSearchValue(search);
@@ -34,8 +38,8 @@ export default function SearchFilter() {
       <Input
         value={searchValue}
         onChange={(e) => setSearchValue(e.target.value)}
-        placeholder="جستجوی کاربران..."
-        className="h-10 w-full pr-9 pl-9 text-sm"
+        placeholder="جستجو..."
+        className="h-10 w-full pr-9 pl-9   text-200  "
       />
 
       {searchValue && (

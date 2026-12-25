@@ -94,7 +94,7 @@ export default function AppointmentList({
           <div className="space-y-1">
             <CardTitle className="text-base font-bold">{title}</CardTitle>
 
-            <p className="text-xs text-muted-foreground">
+            <p className="  text-100   text-muted-foreground">
               {appointments?.length
                 ? `${appointments.length.toLocaleString("fa-IR")} جلسه`
                 : "بدون جلسه"}
@@ -107,7 +107,7 @@ export default function AppointmentList({
             className="
               shrink-0 rounded-full
               bg-primary/10 px-3 py-1
-              text-xs font-medium text-primary
+                text-100   font-medium text-primary
             "
           >
             نیازمند بررسی
@@ -173,11 +173,11 @@ export default function AppointmentList({
                         </div>
 
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-foreground">
+                          <p className="truncate   text-200   font-semibold text-foreground">
                             {config.label}
                           </p>
 
-                          <p className="mt-1 truncate text-xs text-muted-foreground">
+                          <p className="mt-1 truncate   text-100   text-muted-foreground">
                             {fullName || "سرمایه‌گذار"}
                           </p>
                         </div>
@@ -188,7 +188,7 @@ export default function AppointmentList({
 
                     {/* Description */}
                     {appointment.description && (
-                      <p className="mt-3 line-clamp-2 text-xs leading-6 text-muted-foreground">
+                      <p className="mt-3 line-clamp-2   text-100   leading-6 text-muted-foreground">
                         {appointment.description}
                       </p>
                     )}
@@ -199,7 +199,7 @@ export default function AppointmentList({
                         className="
                           mt-3 flex flex-wrap items-center
                           gap-x-4 gap-y-2
-                          text-xs text-muted-foreground
+                            text-100   text-muted-foreground
                         "
                       >
                         <span className="flex items-center gap-1.5">
@@ -221,7 +221,7 @@ export default function AppointmentList({
                         border-t border-border/50 pt-3
                       "
                     >
-                      <span className="text-xs text-muted-foreground">
+                      <span className="  text-100   text-muted-foreground">
                         {isPending
                           ? "درخواست نیازمند بررسی است"
                           : "اطلاعات جلسه"}
@@ -231,7 +231,7 @@ export default function AppointmentList({
                         href={`/appointments/${appointment._id}`}
                         className="
                           inline-flex items-center gap-1.5
-                          text-xs font-semibold text-primary
+                            text-100   font-semibold text-primary
                           transition-colors hover:text-primary/80
                         "
                       >

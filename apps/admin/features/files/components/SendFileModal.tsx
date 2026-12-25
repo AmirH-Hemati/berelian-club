@@ -78,7 +78,7 @@ export function SendFileModal({
               type="button"
               size="sm"
               variant="outline"
-              className="h-9 gap-2 px-3 text-xs font-medium"
+              className="h-9 gap-2 px-3   text-100   font-medium"
             >
               <Paperclip className="size-4" />
               ارسال فایل

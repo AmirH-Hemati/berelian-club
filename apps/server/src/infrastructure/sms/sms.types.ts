@@ -4,7 +4,20 @@ export type SMS_REMINDER_TYPES =
   | "contract_expiry"
   | "request_approved"
   | "contract_approved"
-  | "new_file_uploaded";
+  | "new_file_uploaded"
+  | "contract_manual"
+  | "consultation_approved";
+
+export interface SmsRecipient {
+  recipientType: "member" | "extra";
+  recipientName: string;
+  phoneNumber: string;
+}
+
+export interface SmsTemplateSnapshot {
+  templateId: string | null;
+  content: string;
+}
 
 export type SmsJobData =
   | {
@@ -16,14 +29,20 @@ export type SmsJobData =
   | {
       source: "reminder";
       reminderType: SMS_REMINDER_TYPES;
+
       recipientId: string;
-      templateSnapshot: {
-        templateId: string;
-        content: string;
-      };
+
+      userId?: string;
+      contractId?: string;
+
+      recipient?: SmsRecipient;
+
+      templateSnapshot: SmsTemplateSnapshot;
+
       deduplicationKey: string;
       localId: string;
     };
+
 export interface KavenegarSendParams {
   receptor: string;
   message: string;

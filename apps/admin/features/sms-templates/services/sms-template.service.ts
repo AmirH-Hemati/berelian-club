@@ -1,3 +1,4 @@
+import { buildQueryParams, GetRequestsParams } from "@/utils/buildQueryParams";
 import { axiosInstance } from "@repo/auth";
 
 export async function createTemplate(data: any) {
@@ -12,8 +13,11 @@ export async function getVariables() {
   return response.data.data;
 }
 
-export async function getAllTemplates() {
-  const response = await axiosInstance.get("/sms-templates");
+export async function getAllTemplates(query: GetRequestsParams) {
+  const params = buildQueryParams({
+    ...query,
+  });
+  const response = await axiosInstance.get(`/sms-templates?${params}`);
 
   return response.data;
 }

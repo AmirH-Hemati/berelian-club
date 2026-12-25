@@ -13,11 +13,12 @@ export function useFollowUps() {
   const query = {
     ...tableQuery,
     status: searchParams.get("status") ?? "",
-    consultant: searchParams.get("consultant") ?? "",
     "dueDate[gte]": searchParams.get("dueDate[gte]") ?? "",
     "dueDate[lt]": searchParams.get("dueDate[lt]") ?? "",
     "createdAt[gte]": searchParams.get("createdAt[gte]") ?? "",
     "createdAt[lt]": searchParams.get("createdAt[lt]") ?? "",
+    sort: searchParams.get("sort") || "-createdAt",
+    consultant: searchParams.get("consultant") ?? "",
   };
 
   const {

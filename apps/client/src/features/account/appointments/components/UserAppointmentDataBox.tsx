@@ -79,7 +79,7 @@ export default function UserAppointmentDataBox({ appointment }: Props) {
           <StatusBadge status={appointment.status} />
         </div>
 
-        <div className="text-xs text-muted-foreground">
+        <div className="  text-100   text-muted-foreground">
           شناسه نوبت: {appointment._id.slice(0, 6)}
         </div>
       </CardHeader>
@@ -160,7 +160,7 @@ export default function UserAppointmentDataBox({ appointment }: Props) {
           />
 
           <div className="rounded-xl bg-muted/50 p-4">
-            <p className="text-sm leading-7">
+            <p className="  text-200   leading-7">
               {appointment.description || "توضیحاتی ثبت نشده است."}
             </p>
           </div>
@@ -201,11 +201,11 @@ export default function UserAppointmentDataBox({ appointment }: Props) {
 
               {appointment.rescheduleReason && (
                 <div className="rounded-xl bg-muted/50 p-4 space-y-2">
-                  <p className="text-sm text-muted-foreground">
+                  <p className="  text-200   text-muted-foreground">
                     دلیل تغییر زمان
                   </p>
 
-                  <p className="text-sm leading-7">
+                  <p className="  text-200   leading-7">
                     {appointment.rescheduleReason}
                   </p>
                 </div>
@@ -244,9 +244,11 @@ export default function UserAppointmentDataBox({ appointment }: Props) {
 
               {appointment.cancellationReason && (
                 <div className="rounded-xl bg-muted/50 p-4 space-y-2">
-                  <p className="text-sm text-muted-foreground">دلیل لغو جلسه</p>
+                  <p className="  text-200   text-muted-foreground">
+                    دلیل لغو جلسه
+                  </p>
 
-                  <p className="text-sm leading-7">
+                  <p className="  text-200   leading-7">
                     {appointment.cancellationReason}
                   </p>
                 </div>
@@ -278,10 +280,10 @@ export default function UserAppointmentDataBox({ appointment }: Props) {
 
             <div className="flex items-center justify-between gap-3 rounded-xl border border-destructive/20 bg-destructive/5 p-4">
               <div className="w-1/2 space-y-1">
-                <p className="text-sm font-medium text-destructive">
+                <p className="  text-200   font-medium text-destructive">
                   حذف نوبت مشاوره
                 </p>
-                <p className="text-xs leading-6 text-muted-foreground">
+                <p className="  text-100   leading-6 text-muted-foreground">
                   امکان حذف نوبت مشاوره تا قبل از بررسی آن وجود دارد.
                 </p>
               </div>

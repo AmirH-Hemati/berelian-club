@@ -18,7 +18,7 @@ export default function LoginForm() {
           <DialogTitle className="text-200 font-mono">
             ورود به حساب کاربری
           </DialogTitle>
-          <DialogDescription className="text-xs md:text-sm">
+          <DialogDescription className="  text-100   md:  text-200  ">
             شماره موبایل خود را که روی آن اکانت دارید را وارد کنید
           </DialogDescription>
         </DialogHeader>

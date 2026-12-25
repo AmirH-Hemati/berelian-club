@@ -13,7 +13,7 @@ export default function RequestsHeader() {
           <h2 className="text-base font-bold text-foreground">
             درخواست‌های من
           </h2>
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="mt-1   text-100   text-muted-foreground">
             پیگیری و مشاهده وضعیت درخواست‌های ثبت‌شده
           </p>
         </div>

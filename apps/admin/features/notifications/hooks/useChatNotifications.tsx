@@ -67,7 +67,7 @@ export function useChatNotifications() {
 
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between gap-2">
-                <p className="truncate text-sm font-bold text-gray-900 dark:text-white">
+                <p className="truncate   text-200   font-bold text-gray-900 dark:text-white">
                   {senderName}
                 </p>
 
@@ -77,7 +77,7 @@ export function useChatNotifications() {
                 </span>
               </div>
 
-              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+              <p className="mt-1   text-100   text-gray-500 dark:text-gray-400">
                 برای شما پیام ارسال کرده است
               </p>
             </div>
@@ -85,14 +85,14 @@ export function useChatNotifications() {
 
           {/* Message */}
           <div className="mt-3 rounded-xl bg-gray-50 px-3 py-2.5 dark:bg-gray-800/80">
-            <p className="line-clamp-2 break-words text-sm leading-6 text-gray-700 dark:text-gray-200">
+            <p className="line-clamp-2 break-words   text-200   leading-6 text-gray-700 dark:text-gray-200">
               {notification.content}
             </p>
           </div>
 
           {/* Footer */}
           <div className="mt-3 flex w-full items-center justify-between">
-            <span className="text-xs font-semibold text-primary">
+            <span className="  text-100   font-semibold text-primary">
               مشاهده گفتگو
             </span>
 

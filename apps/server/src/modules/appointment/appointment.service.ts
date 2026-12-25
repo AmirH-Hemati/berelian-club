@@ -1,7 +1,9 @@
 import type { createAppointmentTypes } from "@repo/schema";
 import mongoose from "mongoose";
 
-import AppointmentModel from "../../models/appointment.model.js";
+import AppointmentModel, {
+  type appointmentDocument,
+} from "../../models/appointment.model.js";
 import { UserService } from "../user/user.service.js";
 import { NotificationService } from "../notification/notification.service.js";
 import { formatPersianDate } from "../../utils/date.js";
@@ -12,6 +14,8 @@ import type { SessionReportService } from "../session-report/session-report.serv
 import type { SmsJobData } from "../../infrastructure/sms/sms.types.js";
 import { SmsRecipientLogModel } from "../../models/sms-recipient-log.model.js";
 import SmsOutboxModel from "../../models/sms-outbox.model.js";
+import reminderTemplateSettingService from "../ReminderTemplateSetting/reminder-template-setting.service.js";
+import UserModel from "../../models/user.model.js";
 
 export class AppointmentService {
   constructor(
@@ -53,6 +57,32 @@ export class AppointmentService {
       throw new AppError("ساعت انتخاب شده خارج از ساعات کاری است", 400);
     }
   }
+
+  getAppointments = async (queryString: Record<string, any>) => {
+    const features = new ApiFeatures<appointmentDocument>(
+      AppointmentModel.find(),
+      queryString,
+    );
+
+    features.filter();
+
+    await features.searchReference(UserModel, "investor", [
+      "firstName",
+      "lastName",
+      "phoneNumber",
+    ]);
+
+    features.sort().fields();
+
+    const pagination = await features.pagination();
+
+    const appointments = await features.query;
+
+    return {
+      data: appointments,
+      pagination,
+    };
+  };
 
   async createAppointment(userId: string, data: createAppointmentTypes) {
     const { appointmentDate, startAt, type, description } = data;
@@ -127,6 +157,7 @@ export class AppointmentService {
             phoneNumber: string;
           };
         }>("investor", "_id phoneNumber");
+
         if (!appointment) {
           const existingAppointment =
             await AppointmentModel.findById(appointmentId).session(session);
@@ -147,82 +178,72 @@ export class AppointmentService {
 
         const userId = appointment.investor._id;
 
-        const localId = `appointment-approved-${appointment._id.toString()}`;
-
-        const templateSnapshot = {
-          templateId: "consultation_approved",
-          content: `سلام {{firstName}} {{lastName}} عزیز
-نوبت مشاوره شما در تاریخ ${formatPersianDate(
-            appointment.appointmentDate,
-          )} با موفقیت تأیید شد.
-برای مشاهده جزئیات نوبت و اطلاعات بیشتر، به پنل کاربری خود مراجعه کنید.`,
-        };
-
-        const jobData: SmsJobData = {
-          source: "reminder",
-          reminderType: "contract_approved",
-          recipientId: userId.toString(),
-          templateSnapshot,
-          deduplicationKey: localId,
-          localId,
-        };
-
-        await SmsRecipientLogModel.create(
-          [
-            {
-              source: "reminder",
-              reminderType: "contract_approved",
-              userId,
-              phoneNumber: appointment?.investor?.phoneNumber,
-              localId,
-              status: "queued",
-            },
-          ],
-          { session },
+        const template = await reminderTemplateSettingService.getActiveTemplate(
+          "consultation_approved",
+          session,
         );
 
-        await SmsOutboxModel.create(
-          [
-            {
-              eventType: "sms.send",
-              source: "reminder",
-              recipientId: userId,
-              localId,
-              payload: jobData,
-              status: "pending",
-              attempts: 0,
-              nextAttemptAt: new Date(),
-            },
-          ],
-          { session },
-        );
+        if (template) {
+          const localId = `appointment-approved-${appointment._id.toString()}`;
 
-        return {
-          appointment,
-          userId: userId.toString(),
-        };
+          const templateSnapshot = {
+            templateId: template._id.toString(),
+            content: template.content,
+          };
+
+          const jobData: SmsJobData = {
+            source: "reminder",
+            reminderType: "consultation_approved",
+            recipientId: userId.toString(),
+            templateSnapshot,
+            deduplicationKey: localId,
+            localId,
+          };
+
+          await SmsRecipientLogModel.create(
+            [
+              {
+                source: "reminder",
+                reminderType: "consultation_approved",
+                userId,
+                phoneNumber: appointment.investor.phoneNumber,
+                localId,
+                status: "queued",
+              },
+            ],
+            { session },
+          );
+
+          await SmsOutboxModel.create(
+            [
+              {
+                eventType: "sms.send",
+                source: "reminder",
+                recipientId: userId,
+                localId,
+                payload: jobData,
+                status: "pending",
+                attempts: 0,
+                nextAttemptAt: new Date(),
+              },
+            ],
+            { session },
+          );
+        }
+
+        return appointment;
       });
 
       if (!result) {
         throw new Error("تأیید نوبت مشاوره با موفقیت انجام نشد");
       }
 
-      await this.notificationService.enqueue({
-        userId: result.userId,
-        title: "تأیید نوبت مشاوره",
-        message: `نوبت مشاوره شما در تاریخ ${formatPersianDate(
-          result.appointment.appointmentDate,
-        )} تأیید شد.`,
-        type: "appointment_approved",
-        link: `/appointments/${result.appointment._id}`,
-        deduplicationKey: `appointment-approved-${result.appointment._id}`,
-      });
-
-      return result.appointment;
+      return result;
     } finally {
       await session.endSession();
     }
   }
+
   async rejectAppointment(
     appointmentId: string,
     reason: string,

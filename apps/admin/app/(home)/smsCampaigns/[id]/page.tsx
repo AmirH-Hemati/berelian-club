@@ -35,7 +35,7 @@ export default function SmsCampaignDetailsPage() {
   if (isError || !campaign) {
     return (
       <div className="flex min-h-[300px] flex-col items-center justify-center gap-3 p-6">
-        <p className="text-sm text-destructive">
+        <p className="  text-200   text-destructive">
           {errorMessage || "اطلاعات کمپین دریافت نشد."}
         </p>
 

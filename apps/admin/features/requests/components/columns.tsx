@@ -54,16 +54,16 @@ function UserInfo({
       <Avatar className="size-10 rounded-xl border border-border">
         <AvatarImage src={imageUrl} />
 
-        <AvatarFallback className="rounded-xl bg-primary/10 text-xs font-bold text-primary">
+        <AvatarFallback className="rounded-xl bg-primary/10   text-100   font-bold text-primary">
           {initials}
         </AvatarFallback>
       </Avatar>
 
       <div className="min-w-0">
-        <p className="truncate text-sm font-semibold text-foreground">
+        <p className="truncate   text-200   font-semibold text-foreground">
           {fullName}
         </p>
-        <p className="mt-1 text-xs text-muted-foreground" dir="ltr">
+        <p className="mt-1   text-100   text-muted-foreground" dir="ltr">
           {phoneNumber || "شماره ثبت نشده"}
         </p>
       </div>
@@ -86,16 +86,16 @@ function ReceptionInfo({
   return (
     <div className="flex min-w-40 items-center gap-3">
       <Avatar className="size-9 rounded-xl border border-border">
-        <AvatarFallback className="rounded-xl bg-muted text-xs font-bold text-muted-foreground">
+        <AvatarFallback className="rounded-xl bg-muted   text-100   font-bold text-muted-foreground">
           {initials}
         </AvatarFallback>
       </Avatar>
 
       <div className="min-w-0">
-        <p className="truncate text-sm font-medium text-foreground">
+        <p className="truncate   text-200   font-medium text-foreground">
           {fullName}
         </p>
-        <p className="mt-1 text-xs text-muted-foreground">مسئول پیگیری</p>
+        <p className="mt-1   text-100   text-muted-foreground">مسئول پیگیری</p>
       </div>
     </div>
   );
@@ -191,7 +191,7 @@ export const columns: ColumnDef<RequestType>[] = [
     accessorKey: "createdAt",
     header: "تاریخ ثبت",
     cell: ({ row }) => (
-      <div className="flex items-center gap-2 whitespace-nowrap text-sm font-medium text-foreground">
+      <div className="flex items-center gap-2 whitespace-nowrap   text-200   font-medium text-foreground">
         <CalendarDays className="size-4 text-muted-foreground" />
         {formatDate(row.original.createdAt)}
       </div>

@@ -14,7 +14,7 @@ type Props = {
 export default function FilterDateRange({ label, value, onChange }: Props) {
   return (
     <div className="space-y-2">
-      <p className="text-sm font-medium">{label}</p>
+      <p className="  text-200   font-medium">{label}</p>
 
       <div className="flex items-center gap-2 rounded-lg border border-input px-3 py-2">
         <CalendarDays className="size-4 shrink-0 text-muted-foreground" />
@@ -44,7 +44,7 @@ export default function FilterDateRange({ label, value, onChange }: Props) {
           format="YYYY/MM/DD"
           rangeHover
           calendarPosition="bottom-right"
-          inputClass="w-full border-none bg-transparent text-sm outline-none"
+          inputClass="w-full border-none bg-transparent   text-200   outline-none"
           placeholder="انتخاب تاریخ شروع و پایان"
         />
       </div>

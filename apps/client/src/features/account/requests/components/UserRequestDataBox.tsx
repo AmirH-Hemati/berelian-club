@@ -69,7 +69,7 @@ export default function UserRequestDataBox({ request }: Props) {
           <StatusBadge status={request.status} />
         </div>
 
-        <div className="text-xs text-muted-foreground">
+        <div className="  text-100   text-muted-foreground">
           شناسه درخواست: {request._id.slice(0, 6)}
         </div>
       </CardHeader>
@@ -98,9 +98,11 @@ export default function UserRequestDataBox({ request }: Props) {
           </div>
 
           <div className="space-y-2">
-            <p className="text-sm text-muted-foreground">توضیحات درخواست</p>
+            <p className="  text-200   text-muted-foreground">
+              توضیحات درخواست
+            </p>
 
-            <div className="rounded-xl bg-muted/50 p-4 text-sm leading-7">
+            <div className="rounded-xl bg-muted/50 p-4   text-200   leading-7">
               {request.description || "توضیحاتی ثبت نشده است."}
             </div>
           </div>
@@ -201,9 +203,11 @@ export default function UserRequestDataBox({ request }: Props) {
 
               {request.cancellationReason && (
                 <div className="rounded-xl bg-muted/50 p-4">
-                  <p className="mb-2 text-sm text-muted-foreground">دلیل لغو</p>
+                  <p className="mb-2   text-200   text-muted-foreground">
+                    دلیل لغو
+                  </p>
 
-                  <p className="text-sm leading-7">
+                  <p className="  text-200   leading-7">
                     {request.cancellationReason}
                   </p>
                 </div>
@@ -228,10 +232,10 @@ export default function UserRequestDataBox({ request }: Props) {
 
             <div className="flex items-center justify-between gap-3 rounded-xl border border-destructive/20 bg-destructive/5 p-4">
               <div className="w-1/2 space-y-1">
-                <p className="text-sm font-medium text-destructive">
+                <p className="  text-200   font-medium text-destructive">
                   حذف درخواست
                 </p>
-                <p className="text-xs leading-6 text-muted-foreground">
+                <p className="  text-100   leading-6 text-muted-foreground">
                   امکان حذف درخواست تا قبل از بررسی آن وجود دارد.
                 </p>
               </div>

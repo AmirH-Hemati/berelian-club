@@ -38,7 +38,7 @@ export default function SessionReportCard({ appointmentId }: Props) {
   return (
     <Card className="border-l-4 border-l-primary my-6">
       <CardHeader className="pb-2 flex flex-wrap items-center justify-between">
-        <CardTitle className="text-sm font-semibold flex items-center gap-2">
+        <CardTitle className="  text-200   font-semibold flex items-center gap-2">
           <FileText className="size-4 text-primary" />
           گزارش جلسه مشاوره
         </CardTitle>
@@ -47,16 +47,16 @@ export default function SessionReportCard({ appointmentId }: Props) {
 
       <CardContent className="space-y-3">
         <div>
-          <p className="text-sm font-medium">خلاصه جلسه</p>
-          <p className="text-sm text-muted-foreground">{report.summary}</p>
+          <p className="  text-200   font-medium">خلاصه جلسه</p>
+          <p className="  text-200   text-muted-foreground">{report.summary}</p>
         </div>
 
         <Separator />
 
         {report.resultDescription && (
           <div>
-            <p className="text-sm font-medium">توضیحات نتیجه</p>
-            <p className="text-sm text-muted-foreground">
+            <p className="  text-200   font-medium">توضیحات نتیجه</p>
+            <p className="  text-200   text-muted-foreground">
               {report.resultDescription}
             </p>
           </div>
@@ -64,8 +64,8 @@ export default function SessionReportCard({ appointmentId }: Props) {
 
         {report.notes && (
           <div>
-            <p className="text-sm font-medium">یادداشت‌ها</p>
-            <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+            <p className="  text-200   font-medium">یادداشت‌ها</p>
+            <p className="  text-200   text-muted-foreground whitespace-pre-wrap">
               {report.notes}
             </p>
           </div>
@@ -73,7 +73,7 @@ export default function SessionReportCard({ appointmentId }: Props) {
 
         <Separator />
 
-        <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-4   text-100   text-muted-foreground">
           <div className="flex items-center gap-1">
             <User className="size-3" />
             <span>

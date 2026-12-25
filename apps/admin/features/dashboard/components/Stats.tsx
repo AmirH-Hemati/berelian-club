@@ -87,7 +87,7 @@ export default function Stats({ items, isLoading = false }: StatsProps) {
 
               {/* Content */}
               <div className="min-w-0 space-y-1">
-                <p className="text-xs font-medium leading-5 text-muted-foreground">
+                <p className="  text-100   font-medium leading-5 text-muted-foreground">
                   {item.title}
                 </p>
 
@@ -99,7 +99,7 @@ export default function Stats({ items, isLoading = false }: StatsProps) {
                   </span>
 
                   {item.suffix && (
-                    <span className="text-xs text-muted-foreground">
+                    <span className="  text-100   text-muted-foreground">
                       {item.suffix}
                     </span>
                   )}

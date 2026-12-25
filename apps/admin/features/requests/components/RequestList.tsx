@@ -98,7 +98,7 @@ export default function RequestList({
           <div className="space-y-1">
             <CardTitle className="text-base font-bold">{title}</CardTitle>
 
-            <p className="text-xs text-muted-foreground">
+            <p className="  text-100   text-muted-foreground">
               {requests?.length
                 ? `${requests.length.toLocaleString("fa-IR")} درخواست`
                 : "بدون درخواست"}
@@ -112,7 +112,7 @@ export default function RequestList({
               shrink-0 rounded-full
               bg-primary/10
               px-3 py-1
-              text-xs font-medium
+                text-100   font-medium
               text-primary
             "
           >
@@ -183,11 +183,11 @@ export default function RequestList({
                         </div>
 
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-foreground">
+                          <p className="truncate   text-200   font-semibold text-foreground">
                             درخواست {config.label}
                           </p>
 
-                          <p className="mt-1 truncate text-xs text-muted-foreground">
+                          <p className="mt-1 truncate   text-100   text-muted-foreground">
                             {fullName || "کاربر"}
                           </p>
                         </div>
@@ -199,7 +199,7 @@ export default function RequestList({
                             shrink-0 rounded-full
                             bg-primary/10
                             px-2.5 py-1
-                            text-xs font-medium
+                              text-100   font-medium
                             text-primary
                           "
                         >
@@ -215,7 +215,7 @@ export default function RequestList({
                       <p
                         className="
                           mt-3 line-clamp-2
-                          text-xs leading-6
+                            text-100   leading-6
                           text-muted-foreground
                         "
                       >
@@ -232,7 +232,7 @@ export default function RequestList({
                         pt-3
                       "
                     >
-                      <span className="text-xs text-muted-foreground">
+                      <span className="  text-100   text-muted-foreground">
                         اطلاعات درخواست
                       </span>
 
@@ -240,7 +240,7 @@ export default function RequestList({
                         href={`/requests/${req._id}`}
                         className="
                           inline-flex items-center gap-1.5
-                          text-xs font-semibold
+                            text-100   font-semibold
                           text-primary
                           transition-colors
                           hover:text-primary/80

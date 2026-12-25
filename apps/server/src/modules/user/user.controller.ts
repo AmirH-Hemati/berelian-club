@@ -54,8 +54,20 @@ export const updateUser = CatchError(async (req, res, next) => {
     },
   });
 });
-export const deleteUser = deleteOne<UserDocument>(userModel);
 
+export const deleteUser = CatchError(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { id } = req.params;
+
+    const result = await userService.deleteUser(id as string);
+
+    return res.status(200).json({
+      success: true,
+      message: "کاربر و اطلاعات وابسته با موفقیت حذف شدند",
+      data: result,
+    });
+  },
+);
 export const setUserId = (req: Request, res: Response, next: NextFunction) => {
   const userId = (req.user as UserDocument)._id.toString();
   if (!req.params.id) req.params.id = userId;

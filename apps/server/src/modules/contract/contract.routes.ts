@@ -9,11 +9,16 @@ import {
   getAllContracts,
   getContract,
   updateContract,
+  sendContractReminder,
 } from "./contract.controller.js";
 
 const router = Router();
 
 router.use(protectedRoute);
+
+router
+  .route("/reminder")
+  .post(requiredPermissions("contracts.update"), sendContractReminder);
 
 router
   .route("/")

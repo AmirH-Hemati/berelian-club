@@ -63,11 +63,11 @@ export function DeleteAppointmentDialog({
               با حذف این نوبت، اطلاعات مرتبط با آن نیز حذف خواهند شد:
             </AlertDialogDescription>
 
-            <ul className="list-disc pr-6 mt-2 space-y-1 text-sm text-muted-foreground">
+            <ul className="list-disc pr-6 mt-2 space-y-1   text-200   text-muted-foreground">
               <li>اطلاعات نوبت مشاوره</li>
               <li>اطلاعات و تاریخ برگزاری جلسه</li>
             </ul>
-            <p className="mt-2 text-sm font-medium text-destructive">
+            <p className="mt-2   text-200   font-medium text-destructive">
               این عمل قابل بازگشت نیست!
             </p>
           </AlertDialogHeader>

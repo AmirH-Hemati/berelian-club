@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const dateStringSchema = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "فرمت تاریخ باید YYYY-MM-DD باشد")
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "فرمت تاریخ باید معتبر باشد")
   .refine((val) => !isNaN(Date.parse(val)), {
     message: "تاریخ معتبر نیست",
   });

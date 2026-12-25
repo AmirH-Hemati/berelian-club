@@ -17,6 +17,8 @@ import { SmsRecipientLogModel } from "../../models/sms-recipient-log.model.js";
 import type { SmsJobData } from "../../infrastructure/sms/sms.types.js";
 import { ConversationModel } from "../../models/conversation.model.js";
 import { MessageModel } from "../../models/message.model.js";
+import reminderTemplateSettingService from "../ReminderTemplateSetting/reminder-template-setting.service.js";
+import UserModel from "../../models/user.model.js";
 
 export const REQUEST_TYPE_LABELS = {
   renew_contract: "تمدید قرارداد",
@@ -83,9 +85,11 @@ export class RequestService {
         ).populate<{
           investor: {
             _id: mongoose.Types.ObjectId;
+            firstName: string;
+            lastName: string;
             phoneNumber: string;
           };
-        }>("investor", "_id phoneNumber");
+        }>("investor", "_id firstName lastName phoneNumber");
 
         if (!request) {
           const existingRequest =
@@ -114,75 +118,68 @@ export class RequestService {
           session,
         );
 
-        const requestTypeLabel = REQUEST_TYPE_LABELS[request.type];
-
-        const localId = `request-approved-${request._id.toString()}`;
-
-        const templateSnapshot = {
-          templateId: "request_approved",
-          content: `سلام {{firstName}} {{lastName}} عزیز
-درخواست ${requestTypeLabel} شما با موفقیت تأیید شد.
-برای مشاهده جزئیات و ادامه مراحل، به پنل کاربری خود مراجعه کنید.`,
-        };
-        const jobData: SmsJobData = {
-          source: "reminder",
-          reminderType: "request_approved",
-          recipientId: userId.toString(),
-          templateSnapshot,
-          deduplicationKey: localId,
-          localId,
-        };
-
-        await SmsRecipientLogModel.create(
-          [
-            {
-              source: "reminder",
-              reminderType: "request_approved",
-              userId,
-              phoneNumber: request?.investor?.phoneNumber,
-              localId,
-              status: "queued",
-            },
-          ],
-          { session },
+        const template = await reminderTemplateSettingService.getActiveTemplate(
+          "request_approved",
+          session,
         );
 
-        await SmsOutboxModel.create(
-          [
-            {
-              eventType: "sms.send",
-              source: "reminder",
-              recipientId: userId,
-              localId,
-              payload: jobData,
-              status: "pending",
-              attempts: 0,
-              nextAttemptAt: new Date(),
-            },
-          ],
-          { session },
-        );
+        if (template) {
+          const localId = `request-approved-${request._id.toString()}`;
+
+          const templateSnapshot = {
+            templateId: template._id.toString(),
+            content: template.content,
+          };
+
+          const jobData: SmsJobData = {
+            source: "reminder",
+            reminderType: "request_approved",
+            recipientId: userId.toString(),
+            templateSnapshot,
+            deduplicationKey: localId,
+            localId,
+          };
+
+          await SmsRecipientLogModel.create(
+            [
+              {
+                source: "reminder",
+                reminderType: "request_approved",
+                userId,
+                phoneNumber: request.investor.phoneNumber,
+                localId,
+                status: "queued",
+              },
+            ],
+            { session },
+          );
+
+          await SmsOutboxModel.create(
+            [
+              {
+                eventType: "sms.send",
+                source: "reminder",
+                recipientId: userId,
+                localId,
+                payload: jobData,
+                status: "pending",
+                attempts: 0,
+                nextAttemptAt: new Date(),
+              },
+            ],
+            { session },
+          );
+        }
 
         return {
           request,
           conversation,
-          userId: userId.toString(),
-          requestTypeLabel,
         };
       });
 
       if (!result) {
         throw new Error("تأیید درخواست با موفقیت انجام نشد");
       }
-
-      await this.notificationService.enqueue({
-        userId: result.userId,
-        title: "درخواست شما تایید شد",
-        message: `درخواست ${result.requestTypeLabel} شما تأیید شد. برای ادامه گفتگو وارد چت شوید.`,
-        type: "request_approved",
-        link: `/chat/${result.request._id}`,
-        deduplicationKey: `request-approved-${result.request._id}`,
-      });
 
       return {
         request: result.request,
@@ -396,6 +393,31 @@ export class RequestService {
       },
     };
   }
+  getRequests = async (queryString: Record<string, any>) => {
+    const features = new ApiFeatures<RequestDocument>(
+      RequestModel.find(),
+      queryString,
+    );
+
+    features.filter();
+
+    await features.searchReference(UserModel, "investor", [
+      "firstName",
+      "lastName",
+      "phoneNumber",
+    ]);
+
+    features.sort().fields();
+
+    const pagination = await features.pagination();
+
+    const requests = await features.query;
+
+    return {
+      data: requests,
+      pagination,
+    };
+  };
 
   async getMyActiveRequests(userId: string, query: Record<string, unknown>) {
     const features = new ApiFeatures(

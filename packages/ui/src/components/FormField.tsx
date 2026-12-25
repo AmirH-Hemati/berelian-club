@@ -29,7 +29,7 @@ export default function FormField<T extends FieldValues>({
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid}>
           <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
-          <InputGroup>
+          <InputGroup className="h-10!">
             <InputGroupAddon>
               <Icon className="size-4" />
             </InputGroupAddon>

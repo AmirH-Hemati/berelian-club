@@ -1,4 +1,7 @@
 import mongoose, { Schema, Types } from "mongoose";
+
+import { REMINDER_TYPES } from "./reminder-template-setting.types.js";
+
 import type { ReminderType } from "./reminder-template-setting.types.js";
 import type { SmsTemplateDocument } from "../sms-templates/sms-template.types.js";
 
@@ -15,7 +18,7 @@ const reminderTemplateSettingSchema =
     {
       reminderType: {
         type: String,
-        enum: ["birthday", "contract_start", "contract_expiry"],
+        enum: [...REMINDER_TYPES],
         required: true,
         unique: true,
       },

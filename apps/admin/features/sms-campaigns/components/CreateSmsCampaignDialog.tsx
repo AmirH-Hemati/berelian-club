@@ -47,12 +47,6 @@ import { useCreateSmsCampaign } from "../hooks/useCreateSmsCampaign";
 
 const recipientOptions = [
   {
-    value: "all",
-    label: "همه کاربران",
-    description: "تمام نقش‌های موجود در سیستم",
-    icon: Users,
-  },
-  {
     value: "investor",
     label: "سرمایه‌گذاران",
     description: "ارسال برای تمام سرمایه‌گذاران",
@@ -163,7 +157,7 @@ export function CreateSmsCampaignDialog() {
                 render={({ field }) => (
                   <FormItem>
                     <div className="mb-3 flex items-center justify-between">
-                      <FormLabel className="text-sm font-semibold">
+                      <FormLabel className="  text-200   font-semibold">
                         مخاطبان پیامک
                       </FormLabel>
                       <Badge variant="secondary" className="gap-1">
@@ -192,7 +186,7 @@ export function CreateSmsCampaignDialog() {
                     </Select>
 
                     <div className="rounded-lg bg-muted/50 px-3 py-2.5">
-                      <p className="text-xs text-muted-foreground">
+                      <p className="  text-100   text-muted-foreground">
                         {
                           recipientOptions?.find((o) => o.value === field.value)
                             ?.description
@@ -236,6 +230,7 @@ export function CreateSmsCampaignDialog() {
             variant="outline"
             onClick={() => setOpen(false)}
             disabled={isPending}
+            className="h-10"
           >
             انصراف
           </Button>
@@ -248,7 +243,7 @@ export function CreateSmsCampaignDialog() {
               templates.length === 0 ||
               !selectedTemplateId
             }
-            className="gap-2"
+            className="gap-2 h-10"
           >
             {isPending ? (
               <>

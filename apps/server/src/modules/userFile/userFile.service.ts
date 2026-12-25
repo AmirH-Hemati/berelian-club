@@ -4,6 +4,7 @@ import { ApiFeatures } from "../../utils/ApiFeatures.js";
 import { AppError } from "../../utils/AppError.js";
 import type { FileService } from "../file/file.service.js";
 import type { NotificationService } from "../notification/notification.service.js";
+import UserModel from "../../models/user.model.js";
 
 type SendFileToUserInput = {
   userId: string;
@@ -16,6 +17,11 @@ type SendFileToRoleInput = {
   sentBy: Types.ObjectId;
   targetRole: "investor";
 };
+interface SendFileToUsersInput {
+  fileId: string;
+  userIds: string[];
+  sentBy: string;
+}
 
 export class UserFileService {
   constructor(
@@ -43,6 +49,57 @@ export class UserFileService {
     return userFile;
   }
 
+  async sendFileToUsers(data: SendFileToUsersInput) {
+    const { fileId, userIds, sentBy } = data;
+
+    // Remove duplicate IDs
+    const uniqueUserIds: string[] = [
+      ...new Set(userIds.map((id) => id.toLowerCase())),
+    ];
+
+    // Check file existence
+    const file = await this.fileService.getFileById(fileId);
+
+    // Check whether all users exist
+    const users = await UserModel.find({
+      _id: { $in: uniqueUserIds },
+    })
+      .select("_id role")
+      .lean();
+
+    if (users.length !== uniqueUserIds.length) {
+      throw new AppError("یک یا چند کاربر یافت نشدند", 404);
+    }
+
+    // Save file assignments
+    const userFiles = await UserFileModel.insertMany(
+      uniqueUserIds.map((userId) => ({
+        user: userId,
+        file: file._id,
+        sentBy,
+      })),
+    );
+
+    // Enqueue notifications
+    await Promise.all(
+      userFiles.map((userFile) =>
+        this.notificationService.enqueue({
+          userId: userFile.user,
+          title: "فایل جدید برای شما ارسال شد",
+          message: `فایل «${file.originalName}» برای شما ارسال شد.`,
+          type: "file_received",
+          link: "/learning",
+          deduplicationKey: `file-received-${userFile._id}`,
+        }),
+      ),
+    );
+
+    return {
+      file: file.originalName,
+      count: userFiles.length,
+      userIds: uniqueUserIds,
+    };
+  }
   async sendFileToRole(data: SendFileToRoleInput) {
     const file = await this.fileService.getFileById(data.fileId);
 

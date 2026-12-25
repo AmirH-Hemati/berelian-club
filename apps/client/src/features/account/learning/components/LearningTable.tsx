@@ -121,11 +121,11 @@ export default function LearningTable() {
                     <CircleAlert className="size-9 text-destructive" />
 
                     <div className="text-center">
-                      <p className="text-sm font-semibold text-foreground">
+                      <p className="  text-200   font-semibold text-foreground">
                         خطا در دریافت فایل‌ها
                       </p>
 
-                      <p className="mt-1 text-xs text-muted-foreground">
+                      <p className="mt-1   text-100   text-muted-foreground">
                         متأسفانه اطلاعات در حال حاضر قابل دریافت نیست. لطفاً
                         دوباره تلاش کنید.
                       </p>
@@ -149,11 +149,11 @@ export default function LearningTable() {
                       <FolderOpen className="size-6" />
                     </div>
 
-                    <p className="text-sm font-semibold text-foreground">
+                    <p className="  text-200   font-semibold text-foreground">
                       هنوز فایلی برای شما ارسال نشده است
                     </p>
 
-                    <p className="text-xs text-muted-foreground">
+                    <p className="  text-100   text-muted-foreground">
                       فایل‌های آموزشی ارسال‌شده در این قسمت نمایش داده می‌شوند.
                     </p>
                   </div>
@@ -174,13 +174,13 @@ export default function LearningTable() {
 
                       <div className="flex min-w-0 flex-col">
                         <span
-                          className="max-w-56 truncate text-sm font-semibold text-foreground"
+                          className="max-w-56 truncate   text-200   font-semibold text-foreground"
                           title={file.file?.originalName}
                         >
                           {file.file?.originalName || "فایل بدون نام"}
                         </span>
 
-                        <span className="mt-1 text-xs text-muted-foreground">
+                        <span className="mt-1   text-100   text-muted-foreground">
                           {formatFileSize(file.file?.size)}
                         </span>
                       </div>
@@ -202,13 +202,13 @@ export default function LearningTable() {
                   {/* Sender */}
                   <TableCell className="px-4 py-4">
                     <div className="flex min-w-36 flex-col">
-                      <span className="text-sm font-medium text-foreground">
+                      <span className="  text-200   font-medium text-foreground">
                         {[file.sentBy?.firstName, file.sentBy?.lastName]
                           .filter(Boolean)
                           .join(" ") || "نامشخص"}
                       </span>
 
-                      <span className="mt-1 text-xs text-muted-foreground">
+                      <span className="mt-1   text-100   text-muted-foreground">
                         ارسال‌کننده فایل
                       </span>
                     </div>

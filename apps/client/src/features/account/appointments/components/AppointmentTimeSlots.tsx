@@ -27,7 +27,7 @@ const AppointmentTimeSlots = ({
       control={control}
       render={({ field, fieldState }) => (
         <div className="space-y-3">
-          <p className="text-sm font-medium">ساعت مشاوره را انتخاب کنید</p>
+          <p className="  text-200   font-medium">ساعت مشاوره را انتخاب کنید</p>
 
           <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
             {timeSlots.map((time) => {
@@ -49,7 +49,7 @@ const AppointmentTimeSlots = ({
           </div>
 
           {fieldState.error && (
-            <p className="text-sm text-destructive">
+            <p className="  text-200   text-destructive">
               {fieldState.error.message}
             </p>
           )}

@@ -15,7 +15,6 @@ import { SMS_QUEUE_NAME } from "./sms.queue.js";
 import { SmsProvider, smsTemplateService } from "../../container/index.js";
 import { attachWorkerLogger } from "../../utils/workerLogger.js";
 
-
 const PROCESSING_TIMEOUT_MS = 15 * 60_000;
 
 interface ClaimedRecipient {
@@ -204,6 +203,14 @@ async function processSmsJob(job: Job<SmsJobData>) {
   try {
     let templateContent: string;
 
+    // فقط برای یادآوری دستی قرارداد
+    const manualRecipient =
+      job.data.source === "reminder" &&
+      job.data.reminderType === "contract_manual"
+        ? job.data.recipient
+        : undefined;
+
+    // دریافت متن قالب
     if (job.data.source === "campaign") {
       const campaign = await SmsCampaignModel.findById(job.data.campaignId)
         .select("templateSnapshot.content")
@@ -220,7 +227,8 @@ async function processSmsJob(job: Job<SmsJobData>) {
       templateContent = job.data.templateSnapshot.content;
     }
 
-    let variables;
+    // دریافت متغیرهای کاربر مرجع
+    let variables: Record<string, string>;
 
     try {
       variables = await smsTemplateService.getUserVariables(recipientId);
@@ -230,8 +238,26 @@ async function processSmsJob(job: Job<SmsJobData>) {
       );
     }
 
+    // شماره مقصد پیش‌فرض برای تمام ارسال‌های قبلی
+    let phoneNumber = variables.phoneNumber;
+
+    // فقط برای ارسال دستی قرارداد
+    if (manualRecipient) {
+      phoneNumber = manualRecipient.phoneNumber;
+
+      variables = {
+        ...variables,
+
+        // اطلاعات گیرنده واقعی
+        recipientName: manualRecipient.recipientName,
+        phoneNumber: manualRecipient.phoneNumber,
+      };
+    }
+
+    // رندر متن پیامک
     const message = renderSmsTemplate(templateContent, variables);
 
+    // ثبت متن نهایی و شماره واقعی مقصد در Log
     const updateResult = await SmsRecipientLogModel.updateOne(
       {
         _id: recipient._id,
@@ -241,7 +267,7 @@ async function processSmsJob(job: Job<SmsJobData>) {
       {
         $set: {
           message,
-          phoneNumber: variables.phoneNumber,
+          phoneNumber,
           errorMessage: null,
         },
       },
@@ -253,7 +279,12 @@ async function processSmsJob(job: Job<SmsJobData>) {
       );
     }
 
-    result = await SmsProvider.sendSms(variables.phoneNumber, message, localId);
+    if (!phoneNumber?.trim()) {
+      throw new UnrecoverableError("Phone number is missing");
+    }
+
+    // ارسال به شماره واقعی گیرنده
+    result = await SmsProvider.sendSms(phoneNumber, message, localId);
   } catch (err) {
     const error = err as Error & {
       code?: string;
@@ -289,9 +320,7 @@ async function processSmsJob(job: Job<SmsJobData>) {
     throw error;
   }
 
-  // عمداً خارج از catch ارسال Provider قرار دارد.
-  // اگر ثبت نتیجه در MongoDB خطا بدهد، آن خطا نباید به‌عنوان
-  // خطای ارسال پیامک تفسیر و در RecipientLog ثبت شود.
+  // ثبت نتیجه ارسال
   await finishRecipient(recipient, "sent", {
     providerMessageId: result.providerMessageId,
     providerStatus: result.providerStatus,

@@ -159,7 +159,7 @@ export default function AdminRescheduleAppointment({
             placeholder="دلیل تغییر زمان را وارد کنید..."
           />
 
-          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-sm text-yellow-700">
+          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3   text-200   text-yellow-700">
             پس از تغییر زمان، به کاربر اطلاع‌رسانی ارسال خواهد شد.
           </div>
 

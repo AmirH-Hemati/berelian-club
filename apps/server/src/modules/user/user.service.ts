@@ -1,5 +1,8 @@
 import type { CheckUserDuplicatesInput } from "@repo/schema";
-import type { ContractStatus } from "../../models/contract.model.js";
+import {
+  ContractModel,
+  type ContractStatus,
+} from "../../models/contract.model.js";
 import UserModel, { type UserRole } from "../../models/user.model.js";
 import { ApiFeatures } from "../../utils/ApiFeatures.js";
 import { AppError } from "../../utils/AppError.js";
@@ -7,6 +10,17 @@ import type ContractService from "../contract/contract.service.js";
 import type { PermissionService } from "../permission/permission.service.js";
 import type { UserBankService } from "../bank/userBank.service.js";
 import mongoose, { Types } from "mongoose";
+import SmsCampaignModel from "../sms-campaigns/sms-campaign.model.js";
+import SmsTemplateModel from "../sms-templates/sms-template.model.js";
+import AppointmentModel from "../../models/appointment.model.js";
+import SessionReportModel from "../../models/sessionReport.model.js";
+import { ConversationModel } from "../../models/conversation.model.js";
+import { MessageModel } from "../../models/message.model.js";
+import UserFileModel from "../../models/userFile.model.js";
+import UserBankModel from "../bank/userBank.model.js";
+import NotificationModel from "../../models/notification.model.js";
+import FollowUpModel from "../../models/followUp.model.js";
+import RequestModel from "../../models/request.model.js";
 
 type CreateUserInput = {
   firstName: string;
@@ -356,5 +370,231 @@ export class UserService {
 
   async countUsersByRole(role: UserRole) {
     return UserModel.countDocuments({ role });
+  }
+
+  async deleteUser(id: string) {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      throw new AppError("شناسه کاربر نامعتبر است", 400);
+    }
+
+    const userId = new mongoose.Types.ObjectId(id);
+
+    return await mongoose.connection.transaction(async (session) => {
+      // 1. بررسی وجود کاربر
+      const user = await UserModel.findById(userId)
+        .select("_id")
+        .session(session);
+
+      if (!user) {
+        throw new AppError("کاربر مورد نظر یافت نشد", 404);
+      }
+
+      // 2. بررسی وابستگی‌های پیامکی
+      const hasCampaign = await SmsCampaignModel.exists({
+        createdBy: userId,
+      }).session(session);
+
+      const hasTemplate = await SmsTemplateModel.exists({
+        createdBy: userId,
+      }).session(session);
+
+      if (hasCampaign || hasTemplate) {
+        throw new AppError(
+          "این کاربر دارای سوابق کمپین یا قالب پیامکی است و امکان حذف آن وجود ندارد",
+          409,
+        );
+      }
+
+      // 3. پیدا کردن درخواست‌های سرمایه‌گذار
+      const requests = await RequestModel.find({
+        investor: userId,
+      })
+        .select("_id")
+        .session(session)
+        .lean();
+
+      const requestIds = requests.map((item) => item._id);
+
+      // 4. پیدا کردن Appointmentهای مرتبط
+      const appointments = await AppointmentModel.find({
+        $or: [{ investor: userId }, { consultant: userId }],
+      })
+        .select("_id")
+        .session(session)
+        .lean();
+
+      const appointmentIds = appointments.map((item) => item._id);
+
+      // 5. پیدا کردن SessionReportهای مرتبط
+      const sessionReports = await SessionReportModel.find({
+        $or: [
+          { user: userId },
+          { consultant: userId },
+          { appointment: { $in: appointmentIds } },
+        ],
+      })
+        .select("_id")
+        .session(session)
+        .lean();
+
+      const sessionReportIds = sessionReports.map((item) => item._id);
+
+      // 6. پیدا کردن Conversationهای مرتبط
+      const conversations = await ConversationModel.find({
+        $or: [{ participants: userId }, { request: { $in: requestIds } }],
+      })
+        .select("_id")
+        .session(session)
+        .lean();
+
+      const conversationIds = conversations.map((item) => item._id);
+
+      // 7. پیدا کردن Messageهای مرتبط
+      const messages = await MessageModel.find({
+        $or: [
+          { sender: userId },
+          { receiver: userId },
+          { conversation: { $in: conversationIds } },
+        ],
+      })
+        .select("_id")
+        .session(session)
+        .lean();
+
+      const messageIds = messages.map((item) => item._id);
+
+      // 8. حذف FollowUpها
+      await FollowUpModel.deleteMany(
+        {
+          $or: [
+            { consultant: userId },
+            { sessionReport: { $in: sessionReportIds } },
+          ],
+        },
+        { session },
+      );
+
+      // 9. حذف SessionReportها
+      await SessionReportModel.deleteMany(
+        {
+          _id: { $in: sessionReportIds },
+        },
+        { session },
+      );
+
+      // 10. حذف Appointmentها
+      await AppointmentModel.deleteMany(
+        {
+          _id: { $in: appointmentIds },
+        },
+        { session },
+      );
+
+      // 11. اصلاح ارجاعات اختیاری Appointment
+      await AppointmentModel.updateMany(
+        { cancelledBy: userId },
+        { $set: { cancelledBy: null } },
+        { session },
+      );
+
+      await AppointmentModel.updateMany(
+        { rescheduledBy: userId },
+        { $set: { rescheduledBy: null } },
+        { session },
+      );
+
+      // 12. اصلاح lastMessage در گفتگوهای باقی‌مانده
+      await ConversationModel.updateMany(
+        {
+          lastMessage: { $in: messageIds },
+        },
+        {
+          $set: { lastMessage: null },
+        },
+        { session },
+      );
+
+      // 13. حذف Messageها
+      await MessageModel.deleteMany(
+        {
+          _id: { $in: messageIds },
+        },
+        { session },
+      );
+
+      // 14. حذف Conversationها
+      await ConversationModel.deleteMany(
+        {
+          _id: { $in: conversationIds },
+        },
+        { session },
+      );
+
+      // 15. حذف Requestهای سرمایه‌گذار
+      await RequestModel.deleteMany(
+        {
+          _id: { $in: requestIds },
+        },
+        { session },
+      );
+
+      // 16. اصلاح assignedTo درخواست‌های باقی‌مانده
+      await RequestModel.updateMany(
+        { assignedTo: userId },
+        {
+          $set: {
+            assignedTo: null,
+            assignedAt: null,
+          },
+        },
+        { session },
+      );
+
+      // 17. اصلاح cancelledBy درخواست‌ها
+      await RequestModel.updateMany(
+        { cancelledBy: userId },
+        {
+          $set: { cancelledBy: null },
+        },
+        { session },
+      );
+
+      // 18. حذف Contractها
+      await ContractModel.deleteMany({ user: userId }, { session });
+
+      // 19. حذف UserFileها
+      await UserFileModel.deleteMany(
+        {
+          $or: [{ user: userId }, { sentBy: userId }],
+        },
+        { session },
+      );
+
+      // 20. حذف اطلاعات بانکی
+      await UserBankModel.deleteMany({ user: userId }, { session });
+
+      // 21. حذف Notificationها
+      await NotificationModel.deleteMany({ user: userId }, { session });
+
+      // 22. اصلاح updatedBy قالب‌های پیامکی
+      await SmsTemplateModel.updateMany(
+        { updatedBy: userId },
+        { $unset: { updatedBy: 1 } },
+        { session },
+      );
+
+      // 23. حذف خود کاربر
+      const deletedUser = await UserModel.findByIdAndDelete(userId, {
+        session,
+      }).select("_id");
+
+      if (!deletedUser) {
+        throw new AppError("حذف کاربر انجام نشد", 500);
+      }
+
+      return {
+        _id: deletedUser._id,
+      };
+    });
   }
 }

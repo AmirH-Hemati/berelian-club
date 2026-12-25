@@ -11,7 +11,7 @@ export default function AppointmentsHeader() {
 
         <div>
           <h2 className="text-base font-bold text-foreground">مشاوره‌های من</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="mt-1   text-100   text-muted-foreground">
             مدیریت و مشاهده وضعیت جلسات مشاوره
           </p>
         </div>

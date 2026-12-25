@@ -87,7 +87,7 @@ function TemplateCell({
       </div>
 
       <div className="min-w-0 flex-1">
-        <p className="truncate text-xs font-semibold text-foreground">
+        <p className="truncate   text-100   font-semibold text-foreground">
           {snapshot?.name || "بدون نام"}
         </p>
         <p className="mt-0.5 line-clamp-1 text-100 leading-4 text-muted-foreground max-w-[280px] truncate  ">
@@ -172,7 +172,7 @@ function CampaignDates({
 
 function RoleCell({ role }: { role: string }) {
   return (
-    <Badge variant="outline" className="gap-1.5 px-2.5 py-1 text-xs">
+    <Badge variant="outline" className="gap-1.5 px-2.5 py-1   text-100  ">
       <Users className="size-3" />
       {roleLabels[role] ?? role}
     </Badge>
@@ -190,7 +190,7 @@ function StatusCell({ status }: { status: string }) {
   return (
     <Badge
       variant="outline"
-      className={`gap-1.5 whitespace-nowrap px-2.5 py-1 text-xs font-medium ${config.className}`}
+      className={`gap-1.5 whitespace-nowrap px-2.5 py-1   text-100   font-medium ${config.className}`}
     >
       <Icon
         className={`size-3.5 ${status === "processing" ? "animate-spin" : ""}`}

@@ -39,7 +39,7 @@ export default function InputMessage({
   return (
     <div className="shrink-0 border-t bg-background/95 px-3 py-3 backdrop-blur-xl sm:px-5">
       {!isActive && (
-        <div className="mx-auto mb-3 max-w-4xl rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-2.5 text-center text-xs text-amber-700 dark:text-amber-400">
+        <div className="mx-auto mb-3 max-w-4xl rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-2.5 text-center   text-100   text-amber-700 dark:text-amber-400">
           این گفتگو غیرفعال است و امکان ارسال پیام وجود ندارد.
         </div>
       )}
@@ -61,7 +61,7 @@ export default function InputMessage({
           placeholder={
             isActive ? "پیام خود را بنویسید..." : "گفتگو غیرفعال است"
           }
-          className="min-h-10 max-h-32 flex-1 resize-none border-0 bg-transparent px-2 py-2.5 text-sm leading-6 shadow-none focus-visible:ring-0"
+          className="min-h-10 max-h-32 flex-1 resize-none border-0 bg-transparent px-2 py-2.5   text-200   leading-6 shadow-none focus-visible:ring-0"
           disabled={isPending || !isActive}
           rows={1}
         />

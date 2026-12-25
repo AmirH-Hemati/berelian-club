@@ -1,151 +1,128 @@
 "use client";
 
-import { useState } from "react";
-import type { ComponentType } from "react";
 import {
-  ArrowLeft,
-  CheckCircle2,
-  Clock,
   Settings2,
+  MessageSquareText,
+  CircleCheck,
+  CircleMinus,
+  CircleAlert,
 } from "lucide-react";
 
-import { Badge, Card, CardContent, cn } from "@repo/ui";
-import { BirthdayReminderDialog } from "./BirthdayReminderDialog";
+import { Badge, Button, Card, CardContent, cn } from "@repo/ui";
 
-type ReminderDialogProps = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-};
+import type { ReminderConfig } from "../config/reminders.config";
+
+import type { ReminderTemplateSetting } from "../types/reminder.types";
 
 type Props = {
-  reminder: {
-    type: string;
-    label: string;
-    description: string;
-    icon: ComponentType<{ className?: string }>;
-    enabled: boolean;
-  };
-  isConfigured?: boolean;
-  isLoading?: boolean;
+  reminder: ReminderConfig;
+  setting?: ReminderTemplateSetting;
+  onSettings: () => void;
 };
 
-const reminderDialogs: Record<
-  string,
-  ComponentType<ReminderDialogProps>
-> = {
-  birthday: BirthdayReminderDialog,
-};
-
-export function ReminderCard({
-  reminder,
-  isConfigured,
-  isLoading,
-}: Props) {
-  const [open, setOpen] = useState(false);
-
+export function ReminderCard({ reminder, setting, onSettings }: Props) {
   const Icon = reminder.icon;
-  const isDisabled = !reminder.enabled;
-  const DialogComponent = reminderDialogs[reminder.type];
 
-  const statusBadge = (() => {
-    if (isDisabled) {
-      return (
-        <Badge variant="outline" className="gap-1 text-[10px]">
-          <Clock className="size-3" />
-          به‌زودی
-        </Badge>
-      );
-    }
+  const template =
+    setting?.smsTemplate && typeof setting.smsTemplate !== "string"
+      ? setting.smsTemplate
+      : null;
 
-    if (isLoading) {
-      return (
-        <Badge variant="outline" className="gap-1 text-[10px]">
-          <span className="size-2 animate-pulse rounded-full bg-muted-foreground/50" />
-          در حال بررسی
-        </Badge>
-      );
-    }
+  const isConfigured = !!setting?.smsTemplate;
 
-    if (isConfigured) {
-      return (
-        <Badge
-          variant="outline"
-          className="gap-1 border-emerald-200 bg-emerald-50 text-[10px] text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-400"
-        >
-          <CheckCircle2 className="size-3" />
-          تنظیم شده
-        </Badge>
-      );
-    }
-
-    return (
-      <Badge
-        variant="outline"
-        className="gap-1 border-amber-200 bg-amber-50 text-[10px] text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-400"
-      >
-        <Settings2 className="size-3" />
-        تنظیم نشده
-      </Badge>
-    );
-  })();
-
-  const card = (
-    <Card
-      className={cn(
-        "h-full transition-all duration-200 bg-muted",
-        isDisabled
-          ? "cursor-not-allowed opacity-60"
-          : "group-hover:border-primary/40 group-hover:shadow-sm",
-      )}
-    >
-      <CardContent className="flex items-center gap-3 p-3.5">
-        <div
-          className={cn(
-            "flex size-10 shrink-0 items-center justify-center rounded-xl",
-            isDisabled
-              ? "bg-muted text-muted-foreground"
-              : "bg-primary/10 text-primary",
-          )}
-        >
-          <Icon className="size-5" />
-        </div>
-
-        <div className="min-w-0 flex-1 space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-sm font-semibold text-foreground">
-              {reminder.label}
-            </h3>
-            {statusBadge}
-          </div>
-
-          <p className="line-clamp-1 text-xs text-muted-foreground">
-            {reminder.description}
-          </p>
-        </div>
-
-        {!isDisabled && DialogComponent && (
-          <ArrowLeft className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-1 group-hover:text-primary" />
-        )}
-      </CardContent>
-    </Card>
-  );
-
-  if (isDisabled || !DialogComponent) {
-    return <div>{card}</div>;
-  }
+  const isActive = isConfigured && !!setting?.isActive && !!template?.isActive;
 
   return (
-    <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="group block h-full w-full text-right"
-        aria-label={`تنظیمات ${reminder.label}`}
-      >
-        {card}
-      </button>
+    <Card
+      dir="rtl"
+      className="
+        h-full overflow-hidden
+        transition-all duration-200
+        hover:border-primary/30
+        hover:shadow-sm
+      "
+    >
+      <CardContent className="flex h-full flex-col gap-4 p-5">
+        {/* Header */}
+        <div className="flex items-start gap-3">
+          <div
+            className={cn(
+              "flex size-12 shrink-0 items-center justify-center rounded-xl",
+              reminder.background,
+              reminder.color,
+            )}
+          >
+            <Icon className="size-6" />
+          </div>
 
-      <DialogComponent open={open} onOpenChange={setOpen} />
-    </>
+          <div className="min-w-0 flex-1 space-y-1">
+            <h3 className="font-bold text-foreground">{reminder.label}</h3>
+
+            <p className="  text-100   leading-6 text-muted-foreground">
+              {reminder.description}
+            </p>
+          </div>
+        </div>
+
+        {/* Status */}
+        <div className="flex items-center justify-between">
+          <span className="  text-100   text-muted-foreground">
+            وضعیت ارسال
+          </span>
+
+          {!isConfigured ? (
+            <Badge variant="outline" className="gap-1">
+              <CircleAlert className="size-3" />
+              تنظیم نشده
+            </Badge>
+          ) : isActive ? (
+            <Badge
+              variant="outline"
+              className="
+                gap-1 border-emerald-200
+                bg-emerald-50 text-emerald-700
+                dark:border-emerald-900
+                dark:bg-emerald-950/40
+                dark:text-emerald-400
+              "
+            >
+              <CircleCheck className="size-3" />
+              فعال
+            </Badge>
+          ) : (
+            <Badge variant="secondary" className="gap-1">
+              <CircleMinus className="size-3" />
+              غیرفعال
+            </Badge>
+          )}
+        </div>
+
+        {/* Selected template */}
+        <div className="flex items-center gap-3 rounded-xl bg-muted/50 p-3">
+          <MessageSquareText className="size-5 shrink-0 text-muted-foreground" />
+
+          <div className="min-w-0 space-y-1">
+            <p className="  text-100   text-muted-foreground">قالب پیامک</p>
+
+            <p className="truncate   text-200   font-medium">
+              {template?.name ??
+                (isConfigured ? "قالب انتخاب‌شده" : "انتخاب نشده")}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-auto">
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full gap-2"
+            onClick={onSettings}
+          >
+            <Settings2 className="size-4" />
+            تنظیمات یادآور
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
   );
 }

@@ -38,7 +38,7 @@ export default function UserFormStepper({ currentStep, steps }: Props) {
               </div>
 
               <span
-                className={`text-xs whitespace-nowrap ${
+                className={`  text-100   whitespace-nowrap ${
                   isActive
                     ? "text-foreground font-semibold"
                     : "text-muted-foreground"

@@ -1,59 +1,123 @@
 "use client";
 
-import { BellRing, Settings2 } from "lucide-react";
-import { remindersConfig } from "../config/reminders.config";
+import { useState } from "react";
+import { BellRing, CircleAlert, RefreshCw } from "lucide-react";
+
+import { Alert, AlertDescription, Button } from "@repo/ui";
+
+import {
+  remindersConfig,
+  type ReminderConfig,
+} from "../config/reminders.config";
+
+import { useReminderSettings } from "../hooks/use-reminder-settings";
 import { ReminderCard } from "./ReminderCard";
-import { useBirthdayTemplateSetting } from "../hooks/use-birthday-template-setting";
+import { ReminderSettingsDialog } from "./BirthdayReminderDialog";
 
 export function RemindersGrid() {
-  const birthdayQuery = useBirthdayTemplateSetting();
+  const {
+    data: settings = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useReminderSettings();
 
-  const isConfiguredByType: Record<string, boolean | undefined> = {
-    birthday: birthdayQuery.isLoading
-      ? undefined
-      : !!birthdayQuery.data?.smsTemplate,
-  };
+  const [selectedReminder, setSelectedReminder] =
+    useState<ReminderConfig | null>(null);
 
-  const isLoadingByType: Record<string, boolean | undefined> = {
-    birthday: birthdayQuery.isLoading,
-  };
+  const getSetting = (type: ReminderConfig["type"]) =>
+    settings.find((setting) => setting.reminderType === type);
 
   return (
-    <section className="space-y-4 border px-4 py-4 rounded-xl bg-card">
-      {/* Section Header */}
-      <div className="flex items-center justify-between gap-3">
+    <section
+      dir="rtl"
+      className="space-y-5 rounded-2xl border bg-card p-4 sm:p-6"
+    >
+      <header className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <BellRing className="size-5" />
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <BellRing className="size-6" />
           </div>
 
           <div className="space-y-1">
-            <h2 className="text-sm font-bold text-foreground">
+            <h1 className="text-lg font-bold text-foreground">
               یادآورهای پیامکی
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              مدیریت و تنظیم پیامک‌های خودکار سیستم
+            </h1>
+
+            <p className="  text-100   leading-6 text-muted-foreground sm:  text-200  ">
+              مدیریت قالب و وضعیت ارسال خودکار پیامک رویدادها
             </p>
           </div>
         </div>
 
-        <div className="hidden items-center gap-1.5 text-xs text-muted-foreground sm:flex">
-          <Settings2 className="size-3.5" />
-          <span>{remindersConfig.length} یادآور</span>
-        </div>
-      </div>
+        <span className="hidden shrink-0 rounded-lg bg-muted px-3 py-1.5   text-100   text-muted-foreground sm:inline-flex">
+          {remindersConfig.length.toLocaleString("fa-IR")} یادآور
+        </span>
+      </header>
 
-      {/* Reminder Cards */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {remindersConfig.map((reminder) => (
-          <ReminderCard
-            key={reminder.type}
-            reminder={reminder}
-            isConfigured={isConfiguredByType[reminder.type]}
-            isLoading={isLoadingByType[reminder.type]}
-          />
-        ))}
-      </div>
+      {isError ? (
+        <Alert variant="destructive">
+          <CircleAlert className="size-4" />
+
+          <AlertDescription className="space-y-3">
+            <p>دریافت تنظیمات یادآورها با خطا مواجه شد.</p>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => refetch()}
+            >
+              <RefreshCw className="ml-2 size-4" />
+              تلاش مجدد
+            </Button>
+          </AlertDescription>
+        </Alert>
+      ) : isLoading ? (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {remindersConfig.map((reminder) => (
+            <div
+              key={reminder.type}
+              className="space-y-4 rounded-xl border p-5"
+              aria-hidden="true"
+            >
+              <div className="flex items-center gap-3">
+                <div className="size-12 animate-pulse rounded-xl bg-muted" />
+
+                <div className="flex-1 space-y-2">
+                  <div className="h-4 w-24 animate-pulse rounded bg-muted" />
+                  <div className="h-3 w-36 animate-pulse rounded bg-muted" />
+                </div>
+              </div>
+
+              <div className="h-16 animate-pulse rounded-xl bg-muted" />
+              <div className="h-9 animate-pulse rounded-lg bg-muted" />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {remindersConfig.map((reminder) => (
+            <ReminderCard
+              key={reminder.type}
+              reminder={reminder}
+              setting={getSetting(reminder.type)}
+              onSettings={() => setSelectedReminder(reminder)}
+            />
+          ))}
+        </div>
+      )}
+
+      {selectedReminder && (
+        <ReminderSettingsDialog
+          open
+          reminder={selectedReminder}
+          setting={getSetting(selectedReminder.type)}
+          onOpenChange={(open) => {
+            if (!open) setSelectedReminder(null);
+          }}
+        />
+      )}
     </section>
   );
 }

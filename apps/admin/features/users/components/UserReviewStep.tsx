@@ -132,7 +132,7 @@ export function UserReviewStep({
           <div className="min-w-0 space-y-1">
             <h3 className="font-semibold">بازبینی نهایی اطلاعات</h3>
 
-            <p className="text-sm leading-6 text-muted-foreground">
+            <p className="  text-200   leading-6 text-muted-foreground">
               اطلاعات ثبت‌شده را بررسی کنید. در صورت نیاز می‌توانید هر بخش را
               پیش از ثبت نهایی ویرایش کنید.
             </p>
@@ -211,20 +211,20 @@ export function UserReviewStep({
                   permissions.map((permission, index) => (
                     <span
                       key={permission ?? index}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-muted px-3 py-2 text-xs font-medium text-foreground"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-muted px-3 py-2   text-100   font-medium text-foreground"
                     >
                       <Check className="size-3.5 text-emerald-600" />
                       {String(permission)}
                     </span>
                   ))
                 ) : (
-                  <p className="text-sm text-muted-foreground">
+                  <p className="  text-200   text-muted-foreground">
                     دسترسی‌ای انتخاب نشده است.
                   </p>
                 )}
               </div>
 
-              <p className="text-xs text-muted-foreground">
+              <p className="  text-100   text-muted-foreground">
                 {permissions.length} سطح دسترسی انتخاب شده است.
               </p>
             </section>
@@ -312,7 +312,7 @@ export function UserReviewStep({
       <div className="flex items-start gap-2.5 rounded-xl bg-muted/50 px-4 py-3">
         <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
 
-        <p className="text-xs leading-6 text-muted-foreground">
+        <p className="  text-100   leading-6 text-muted-foreground">
           با انتخاب گزینه{" "}
           <span className="font-semibold text-foreground">
             {isEditSession ? "ذخیره تغییرات" : "ثبت نهایی کاربر"}

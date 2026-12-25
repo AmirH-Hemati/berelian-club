@@ -77,7 +77,7 @@ function MetricItem({
         )}
       </div>
 
-      <span className="text-xs text-muted-foreground">{title}</span>
+      <span className="  text-100   text-muted-foreground">{title}</span>
     </div>
   );
 }
@@ -107,7 +107,7 @@ export default function SmsStatusOverview({
             <MessageSquareText className="size-5" />
           </div>
 
-          <CardTitle className="text-sm font-semibold sm:text-base">
+          <CardTitle className="  text-200   font-semibold sm:text-base">
             پنل پیامکی
           </CardTitle>
         </div>
@@ -132,7 +132,7 @@ export default function SmsStatusOverview({
       <CardContent className="relative flex flex-1 flex-col gap-3 p-4 pt-0">
         {/* Balance */}
         <div className="flex flex-1 flex-col justify-center rounded-xl border border-blue-500/15 bg-blue-500/[0.06] px-4 py-4">
-          <p className="mb-1.5 text-xs text-muted-foreground">
+          <p className="mb-1.5   text-100   text-muted-foreground">
             اعتبار پنل پیامکی
           </p>
 
@@ -144,10 +144,10 @@ export default function SmsStatusOverview({
                 {numberFormatter.format(balance)}
               </span>
 
-              <span className="text-xs text-muted-foreground">تومان</span>
+              <span className="  text-100   text-muted-foreground">تومان</span>
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">
+            <p className="  text-200   text-muted-foreground">
               موجودی در دسترس نیست
             </p>
           )}
@@ -182,13 +182,15 @@ export default function SmsStatusOverview({
 
         {/* Connection status */}
         <div className="flex min-h-8 items-center justify-between px-1">
-          <span className="text-xs text-muted-foreground">وضعیت اتصال</span>
+          <span className="  text-100   text-muted-foreground">
+            وضعیت اتصال
+          </span>
 
           {isLoading ? (
             <div className="h-4 w-12 animate-pulse rounded bg-muted" />
           ) : (
             <div
-              className={`flex items-center gap-1.5 text-xs font-medium ${status.className}`}
+              className={`flex items-center gap-1.5   text-100   font-medium ${status.className}`}
             >
               <span className={`size-2 rounded-full ${status.dotClassName}`} />
               {status.label}

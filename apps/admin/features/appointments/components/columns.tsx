@@ -60,7 +60,7 @@ function AppointmentActions({ appointment }: { appointment: AppointmentType }) {
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="w-52">
-        <DropdownMenuLabel className="text-xs text-muted-foreground">
+        <DropdownMenuLabel className="  text-100   text-muted-foreground">
           عملیات مشاوره
         </DropdownMenuLabel>
 
@@ -177,12 +177,12 @@ export const columns: ColumnDef<AppointmentType>[] = [
 
       return (
         <div className="flex min-w-36 flex-col gap-1.5">
-          <span className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
+          <span className="flex items-center gap-1.5   text-200   font-semibold text-foreground">
             <CalendarDays className="size-3.5 text-muted-foreground" />
             {formatDate(appointment?.appointmentDate)}
           </span>
 
-          <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <span className="flex items-center gap-1.5   text-100   text-muted-foreground">
             <Clock3 className="size-3.5" />
             {appointment?.startAt} تا {appointment?.endAt}
           </span>
@@ -212,11 +212,11 @@ export const columns: ColumnDef<AppointmentType>[] = [
           </div>
 
           <div className="flex flex-col gap-0.5">
-            <span className="text-sm font-medium text-foreground">
+            <span className="  text-200   font-medium text-foreground">
               {fullName || "تخصیص داده نشده"}
             </span>
 
-            <span className="text-xs text-muted-foreground">
+            <span className="  text-100   text-muted-foreground">
               {consultant ? "مشاور جلسه" : "در انتظار تخصیص"}
             </span>
           </div>

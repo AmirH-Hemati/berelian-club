@@ -139,6 +139,24 @@ export const createRequest = CatchError(async (req: Request, res: Response) => {
     data: request,
   });
 });
+export const getRequests = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const result = await requestService.getRequests(req.query);
+
+    return res.status(200).json({
+      status: "success",
+      data: result.data,
+      pagination: result.pagination,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const getRequest = getOne<RequestDocument>(RequestModel);
-export const getRequests = getAll<RequestDocument>(RequestModel);
+
 export const updateRequest = updateOne<RequestDocument>(RequestModel);
