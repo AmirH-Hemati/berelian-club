@@ -42,8 +42,6 @@ export default function SessionReportDialog({
   const form = useForm<SessionReportFormValues>({
     resolver: zodResolver(sessionReportSchema),
     defaultValues: {
-      appointment: "",
-      userId: "",
       summary: "",
       resultDescription: "",
       notes: "",
@@ -53,7 +51,6 @@ export default function SessionReportDialog({
     },
   });
 
-  console.log(form.formState.errors);
 
   const needFollowUp = form.watch("needFollowUp");
 

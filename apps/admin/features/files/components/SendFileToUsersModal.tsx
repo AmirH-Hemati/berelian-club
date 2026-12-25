@@ -28,12 +28,12 @@ export function SendFileToUsersModal({
 }: SendFileToUsersModalProps) {
   const [selectedFileId, setSelectedFileId] = useState<string | null>(null);
 
-  const { mutate, isPending } = useSendFileToUsers();
+  const { sendFileToUsers, isSending } = useSendFileToUsers();
 
   const handleSend = () => {
     if (!selectedFileId || !selectedIds.length) return;
 
-    mutate(
+    sendFileToUsers(
       {
         fileId: selectedFileId,
         userIds: selectedIds,
@@ -49,7 +49,7 @@ export function SendFileToUsersModal({
   };
 
   const handleOpenChange = (value: boolean) => {
-    if (isPending) return;
+    if (isSending) return;
 
     if (!value) {
       setSelectedFileId(null);
@@ -95,17 +95,17 @@ export function SendFileToUsersModal({
         <DialogFooter className="shrink-0">
           <Button
             variant="outline"
-            disabled={isPending}
+            disabled={isSending}
             onClick={() => handleOpenChange(false)}
           >
             انصراف
           </Button>
 
           <Button
-            disabled={!selectedFileId || !selectedIds.length || isPending}
+            disabled={!selectedFileId || !selectedIds.length || isSending}
             onClick={handleSend}
           >
-            {isPending ? "در حال ارسال..." : "ارسال فایل"}
+            {isSending ? "در حال ارسال..." : "ارسال فایل"}
           </Button>
         </DialogFooter>
       </DialogContent>

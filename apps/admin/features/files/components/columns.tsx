@@ -153,10 +153,11 @@ function FileActions({ file }: { file: FileType }) {
         <DropdownMenuSeparator />
 
         <DropdownMenuItem asChild>
-          <DownloadButton fileId={file._id} originalName={file.originalName}>
-            <FileText className="mr-2 size-4" />
-            دانلود فایل
-          </DownloadButton>
+          <DownloadButton
+            fileId={file._id}
+            originalName={file.originalName}
+            size={formatFileSize(file?.size)}
+          />
         </DropdownMenuItem>
 
         <DropdownMenuSeparator />

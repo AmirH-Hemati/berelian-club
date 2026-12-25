@@ -234,13 +234,10 @@ export default function LearningTable() {
                           <DropdownMenuItem asChild>
                             <DownloadButton
                               fileId={file.file?._id}
+                              size={formatFileSize(file.file?.size)}
                               originalName={file.file?.originalName}
                               source="userFiles"
-                            >
-                              <span className="flex items-center gap-2">
-                                دانلود فایل
-                              </span>
-                            </DownloadButton>
+                            />
                           </DropdownMenuItem>
 
                           <DropdownMenuSeparator />

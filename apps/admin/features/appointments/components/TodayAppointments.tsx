@@ -1,7 +1,7 @@
 "use client";
 
 import AsyncState from "@/components/AsyncState";
-import { formatDate, formatTime } from "@/utils/helper";
+import { formatDate } from "@/utils/helper";
 import { AppointmentType } from "@repo/schema";
 import {
   Card,
@@ -10,7 +10,7 @@ import {
   CardSkeleton,
   CardTitle,
   ScrollArea,
-  StatusBadge
+  StatusBadge,
 } from "@repo/ui";
 import { Calendar, CalendarX } from "lucide-react";
 import { useTodayAppointments } from "../hooks/useTodayAppointments";
@@ -52,7 +52,7 @@ export function TodayAppointments() {
                     </p>
                     <p className="text-100 text-muted-foreground">
                       {formatDate(item.appointmentDate)} -{" "}
-                      {formatTime(item.appointmentDate)}
+                      {formatDate(item.appointmentDate)}
                     </p>
                   </div>
                   <StatusBadge status={item.status} />

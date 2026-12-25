@@ -7,7 +7,8 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useDebounce } from "use-debounce";
 
-export default function SearchFilter() {
+type Props = { placeholder?: string };
+export default function SearchFilter({ placeholder }: Props) {
   const searchParams = useSearchParams();
   const updateQueryParams = useUpdateQueryParams();
 
@@ -38,7 +39,7 @@ export default function SearchFilter() {
       <Input
         value={searchValue}
         onChange={(e) => setSearchValue(e.target.value)}
-        placeholder="جستجو..."
+        placeholder={placeholder ? placeholder : "جستجو..."}
         className="h-10 w-full pr-9 pl-9   text-200  "
       />
 

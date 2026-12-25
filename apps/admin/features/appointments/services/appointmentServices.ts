@@ -65,7 +65,7 @@ export async function getUserAppointments(userId: string) {
   return data.data;
 }
 
-export const createSessionReport = async (data: SessionReportFormValues) => {
+export const createSessionReport = async (data: any) => {
   const { data: response } = await axiosInstance.post("/sessionReports", data);
   return response.data;
 };

@@ -49,7 +49,7 @@ export default function UsersTable() {
         enableRowSelection
         selectedIds={selectedIds}
         onSelectionChange={setSelectedIds}
-        getRowId={(row) => String(row.id)}
+        getRowId={(row: any) => String(row.id)}
         toolbar={
           <div className="flex flex-col gap-4">
             <PageToolbar search={<SearchFilter />}>
