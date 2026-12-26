@@ -233,9 +233,9 @@ export default function LearningTable() {
                         <DropdownMenuContent align="end" className="w-44">
                           <DropdownMenuItem asChild>
                             <DownloadButton
-                              fileId={file.file?._id}
-                              size={formatFileSize(file.file?.size)}
-                              originalName={file.file?.originalName}
+                              variant="menu"
+                              fileId={file.file._id}
+                              originalName={file.file.originalName ?? "file"}
                               source="userFiles"
                             />
                           </DropdownMenuItem>

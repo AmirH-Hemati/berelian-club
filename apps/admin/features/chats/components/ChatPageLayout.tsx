@@ -44,7 +44,7 @@ export default function ChatPageLayout() {
   if (isLoading) return <Spinner />;
 
   return (
-    <div className="flex h-[calc(100dvh-5rem)] flex-col gap-5 overflow-hidden">
+    <div className="flex h-[calc(100dvh-5rem)] flex-col gap-5 ">
       {/* Page Header */}
       <div className="shrink-0">
         <div className="flex items-center gap-3">
@@ -64,7 +64,7 @@ export default function ChatPageLayout() {
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-hidden">
+      <div >
         <ChatLayout
           requests={requests}
           selectedRequestId={requestId}

@@ -10,8 +10,9 @@ type Props = {
   fileId: string;
   originalName: string;
   source?: "files" | "userFiles";
-  size: string;
+  size?: string;
   isOwn?: boolean;
+  variant?: "card" | "menu";
 };
 
 export default function DownloadButton({
@@ -20,6 +21,7 @@ export default function DownloadButton({
   source = "files",
   size,
   isOwn = false,
+  variant = "card",
 }: Props) {
   const [isDownloading, setIsDownloading] = useState(false);
 
@@ -62,6 +64,28 @@ export default function DownloadButton({
     }
   }
 
+  // Dropdown menu variant
+  if (variant === "menu") {
+    return (
+      <button
+        type="button"
+        onClick={handleDownload}
+        disabled={isDownloading}
+        className="flex w-full items-center gap-2"
+        aria-label={`دانلود ${originalName}`}
+      >
+        {isDownloading ? (
+          <Loader2 className="size-4 animate-spin" />
+        ) : (
+          <Download className="size-4" />
+        )}
+
+        <span>{isDownloading ? "در حال دانلود..." : "دانلود فایل"}</span>
+      </button>
+    );
+  }
+
+  // Default card variant
   return (
     <button
       type="button"
@@ -100,8 +124,13 @@ export default function DownloadButton({
             isOwn ? "opacity-75" : "text-muted-foreground",
           )}
         >
-          <span dir="ltr">{size}</span>
-          <span aria-hidden="true">·</span>
+          {size && (
+            <>
+              <span dir="ltr">{size}</span>
+              <span aria-hidden="true">·</span>
+            </>
+          )}
+
           <span>{isDownloading ? "در حال دانلود" : "فایل"}</span>
         </span>
       </span>
