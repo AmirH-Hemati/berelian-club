@@ -154,9 +154,9 @@ function FileActions({ file }: { file: FileType }) {
 
         <DropdownMenuItem asChild>
           <DownloadButton
+            variant="menu"
             fileId={file._id}
             originalName={file.originalName}
-            size={formatFileSize(file?.size)}
           />
         </DropdownMenuItem>
 
