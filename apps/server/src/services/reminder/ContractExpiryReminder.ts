@@ -16,12 +16,17 @@ const REMINDER_TYPE = "contract_expiry" as const;
 const WARNING_DAYS = 2;
 
 function getTehranDateKey(date: Date): string {
-  return new Intl.DateTimeFormat("en-CA", {
+  const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Tehran",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).format(date);
+  }).formatToParts(date);
+
+  const getPart = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((part) => part.type === type)?.value;
+
+  return `${getPart("year")}-${getPart("month")}-${getPart("day")}`;
 }
 
 function getTargetTehranDate(input: Date, days: number): string {
@@ -33,7 +38,6 @@ function getTargetTehranDate(input: Date, days: number): string {
     throw new Error(`Invalid Tehran date: ${dateKey}`);
   }
 
-  // محاسبه روز تقویمی بدون وابستگی به timezone سرور
   const targetDate = new Date(Date.UTC(year, month - 1, day + days));
 
   const targetYear = targetDate.getUTCFullYear();
@@ -45,21 +49,45 @@ function getTargetTehranDate(input: Date, days: number): string {
   return `${targetYear}-${targetMonth}-${targetDay}`;
 }
 
+type QueuedSms = {
+  log: {
+    source: "reminder";
+    reminderType: typeof REMINDER_TYPE;
+    userId: mongoose.Types.ObjectId;
+    phoneNumber: string;
+    message: string;
+    localId: string;
+    status: "queued";
+  };
+
+  outbox: {
+    eventType: "sms.send";
+    source: "reminder";
+    recipientId: mongoose.Types.ObjectId;
+    localId: string;
+    payload: SmsJobData;
+    status: "pending";
+    attempts: number;
+    nextAttemptAt: Date;
+  };
+};
+
 class ContractExpiryReminder {
   async run(input: Date) {
-    // 1. محاسبه تاریخ انقضا، دو روز بعد به وقت تهران
+    // 1. محاسبه تاریخ انقضای قراردادها
     const targetDateKey = getTargetTehranDate(input, WARNING_DAYS);
 
-    // 2. پیدا کردن قراردادهای فعال
-    // تاریخ‌ها String هستند، پس با String مقایسه می‌شوند.
+    // 2. پیدا کردن قراردادها
     const contracts = await ContractModel.find({
       endDate: targetDateKey,
     })
       .populate<{
-        user: UserDocument;
+        user: UserDocument | null;
       }>("user", "firstName lastName isActive phoneNumber")
       .select("_id user endDate")
       .lean();
+
+    console.log(contracts);
 
     if (!contracts.length) {
       console.log(`[ContractExpiry] No contracts expiring on ${targetDateKey}`);
@@ -70,105 +98,219 @@ class ContractExpiryReminder {
       };
     }
 
-    // 3. فیلتر کاربران فعال و دارای شماره موبایل
-    const validContracts = contracts.filter(
-      (contract) =>
-        contract.user?.isActive &&
-        typeof contract.user.phoneNumber === "string" &&
-        contract.user.phoneNumber.trim().length > 0,
-    );
-
-    if (!validContracts.length) {
-      console.log(`[ContractExpiry] No valid users for ${targetDateKey}`);
-
-      return {
-        queued: 0,
-        reason: "no-valid-users",
-      };
-    }
-
-    // 4. جلوگیری از ارسال چند پیامک برای یک کاربر
-    const uniqueContracts = Array.from(
-      new Map(
-        validContracts.map((contract) => [
-          contract.user._id.toString(),
-          contract,
-        ]),
-      ).values(),
-    );
-
-    // 5. دریافت تنظیمات قالب پیامک
+    // 3. دریافت تنظیمات ریماندر
     const reminderSetting = await ReminderTemplateSettingModel.findOne({
       reminderType: REMINDER_TYPE,
       isActive: true,
-    }).populate<{
-      smsTemplate: SmsTemplateDocument;
-    }>("smsTemplate", "content _id isActive");
+    })
+      .populate<{
+        smsTemplate: SmsTemplateDocument | null;
+      }>("smsTemplate", "content _id isActive")
+      .populate<{
+        extraRecipientsTemplate: SmsTemplateDocument | null;
+      }>("extraRecipientsTemplate", "content _id isActive");
 
-    const smsTemplate = reminderSetting?.smsTemplate;
-
-    if (!smsTemplate || !smsTemplate.isActive) {
-      console.log(
-        `[ContractExpiry] Template not configured/inactive (${targetDateKey})`,
-      );
-
+    if (!reminderSetting) {
       return {
         queued: 0,
-        reason: "no-template",
+        reason: "no-setting",
       };
     }
 
-    if (!smsTemplate.content) {
-      throw new Error("Contract expiry SMS template content is empty");
-    }
+    const smsTemplate = reminderSetting.smsTemplate;
 
-    const templateSnapshot = {
-      templateId: smsTemplate._id.toString(),
-      content: smsTemplate.content,
-    };
+    const extraRecipientsTemplate = reminderSetting.extraRecipientsTemplate;
 
-    // 6. ساخت اطلاعات گیرندگان و Outbox
-    const recipients = uniqueContracts.map((contract) => {
-      const recipientId = new mongoose.Types.ObjectId(
-        contract.user._id.toString(),
-      );
+    const extraRecipients = reminderSetting.extraRecipients ?? [];
 
-      const localId = `contract-expiry-sms-${targetDateKey}-${recipientId.toString()}`;
+    // 4. فیلتر قراردادهای دارای صاحب معتبر
+    const validContracts = contracts.filter((contract) => contract.user?._id);
 
-      const jobData: SmsJobData = {
-        source: "reminder",
-        reminderType: REMINDER_TYPE,
-        recipientId: recipientId.toString(),
-        templateSnapshot,
-        deduplicationKey: localId,
-        localId,
-      };
-
+    if (!validContracts.length) {
       return {
-        log: {
-          source: "reminder" as const,
-          reminderType: REMINDER_TYPE,
-          userId: recipientId,
-          phoneNumber: contract.user.phoneNumber,
-          message: "",
-          localId,
-          status: "queued" as const,
-        },
-
-        outbox: {
-          eventType: "sms.send" as const,
-          source: "reminder" as const,
-          recipientId,
-          localId,
-          payload: jobData,
-          status: "pending" as const,
-          attempts: 0,
-          nextAttemptAt: new Date(),
-        },
+        queued: 0,
+        reason: "no-valid-contracts",
       };
-    });
+    }
 
-    // 7. ثبت اتمیک Log و Outbox
+    // 5. جلوگیری از ارسال چند پیامک اصلی
+    // برای یک کاربر با چند قرارداد
+    const uniqueContracts = Array.from(
+      new Map(
+        validContracts
+          .filter(
+            (contract) =>
+              contract.user?.isActive &&
+              typeof contract.user.phoneNumber === "string" &&
+              contract.user.phoneNumber.trim().length > 0,
+          )
+          .map((contract) => [contract.user!._id.toString(), contract]),
+      ).values(),
+    );
+
+    const recipients: QueuedSms[] = [];
+
+    let mainQueued = 0;
+    let extraQueued = 0;
+
+    // 6. پیامک کاربران اصلی قرارداد
+    if (smsTemplate?.isActive && smsTemplate.content?.trim()) {
+      const templateSnapshot = {
+        templateId: smsTemplate._id.toString(),
+        content: smsTemplate.content,
+      };
+
+      for (const contract of uniqueContracts) {
+        const user = contract.user!;
+
+        const recipientId = new mongoose.Types.ObjectId(user._id.toString());
+
+        const localId = `contract-expiry-sms-${targetDateKey}-${recipientId}`;
+
+        const jobData: SmsJobData = {
+          source: "reminder",
+          reminderType: REMINDER_TYPE,
+
+          recipientId: recipientId.toString(),
+
+          templateSnapshot,
+
+          deduplicationKey: localId,
+          localId,
+        };
+
+        recipients.push({
+          log: {
+            source: "reminder",
+            reminderType: REMINDER_TYPE,
+            userId: recipientId,
+            phoneNumber: user.phoneNumber.trim(),
+            message: "",
+            localId,
+            status: "queued",
+          },
+
+          outbox: {
+            eventType: "sms.send",
+            source: "reminder",
+            recipientId,
+            localId,
+            payload: jobData,
+            status: "pending",
+            attempts: 0,
+            nextAttemptAt: new Date(),
+          },
+        });
+
+        mainQueued++;
+      }
+    }
+
+    // 7. پیامک گیرندگان اضافی
+    // برای هر قرارداد، یک پیامک مستقل
+    // به هر گیرنده اضافی ارسال می‌شود.
+    if (
+      extraRecipients.length > 0 &&
+      extraRecipientsTemplate?.isActive &&
+      extraRecipientsTemplate.content?.trim()
+    ) {
+      const templateSnapshot = {
+        templateId: extraRecipientsTemplate._id.toString(),
+
+        content: extraRecipientsTemplate.content,
+      };
+
+      for (const contract of validContracts) {
+        const user = contract.user!;
+
+        // صاحب قرارداد؛ منبع متغیرهای قالب
+        const recipientId = new mongoose.Types.ObjectId(user._id.toString());
+
+        const contractId = contract._id.toString();
+
+        for (const extraRecipient of extraRecipients) {
+          const phoneNumber = extraRecipient.phoneNumber?.trim();
+
+          if (!phoneNumber) {
+            continue;
+          }
+
+          const extraRecipientId = extraRecipient.id?.toString();
+
+          if (!extraRecipientId) {
+            continue;
+          }
+
+          // شناسه مستقل برای هر قرارداد و هر گیرنده
+          const localId =
+            `contract-expiry-extra-${targetDateKey}` +
+            `-${contractId}-${extraRecipientId}`;
+
+          const jobData: SmsJobData = {
+            source: "reminder",
+            reminderType: REMINDER_TYPE,
+
+            // شناسه صاحب قرارداد
+            // برای استخراج متغیرهای قالب
+            recipientId: recipientId.toString(),
+
+            templateSnapshot,
+
+            // مقصد واقعی پیامک
+            extraRecipient: {
+              phoneNumber,
+              recipientName: extraRecipient.name,
+            },
+
+            deduplicationKey: localId,
+            localId,
+          };
+
+          recipients.push({
+            log: {
+              source: "reminder",
+              reminderType: REMINDER_TYPE,
+
+              // صاحب اطلاعات مرجع
+              userId: recipientId,
+
+              // شماره واقعی مقصد
+              phoneNumber,
+
+              message: "",
+              localId,
+              status: "queued",
+            },
+
+            outbox: {
+              eventType: "sms.send",
+              source: "reminder",
+
+              // شناسه صاحب قرارداد
+              recipientId,
+
+              localId,
+              payload: jobData,
+              status: "pending",
+              attempts: 0,
+              nextAttemptAt: new Date(),
+            },
+          });
+
+          extraQueued++;
+        }
+      }
+    }
+
+    // 8. بررسی وجود پیامک
+    if (!recipients.length) {
+      return {
+        queued: 0,
+        reason: "no-valid-recipients-or-templates",
+      };
+    }
+
+    // 9. ثبت اتمیک Log و Outbox
     const session = await mongoose.startSession();
 
     try {
@@ -192,9 +334,11 @@ class ContractExpiryReminder {
         },
         {
           readPreference: "primary",
+
           readConcern: {
             level: "snapshot",
           },
+
           writeConcern: {
             w: "majority",
           },
@@ -205,13 +349,21 @@ class ContractExpiryReminder {
     }
 
     console.log(
-      `[ContractExpiry] Created ${recipients.length} Outbox events for ${targetDateKey} (template ${templateSnapshot.templateId})`,
+      `[ContractExpiry] Queued ${recipients.length} SMS events ` +
+        `for ${targetDateKey} ` +
+        `(main: ${mainQueued}, extra: ${extraQueued})`,
     );
 
     return {
       queued: recipients.length,
+      mainQueued,
+      extraQueued,
       dateKey: targetDateKey,
-      templateId: templateSnapshot.templateId,
+
+      templateId: smsTemplate?._id.toString() ?? null,
+
+      extraRecipientsTemplateId:
+        extraRecipientsTemplate?._id.toString() ?? null,
     };
   }
 }

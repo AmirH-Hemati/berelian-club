@@ -6,6 +6,7 @@ import {
   TrendingDown,
   TrendingUp,
   ArrowLeft,
+  FileX,
 } from "lucide-react";
 
 import {
@@ -35,6 +36,10 @@ export const typesMap = {
   decrease_capital: {
     label: "کاهش سرمایه",
     icon: TrendingDown,
+  },
+  cancel_contract: {
+    label: "لغو قرارداد",
+    icon: FileX,
   },
 };
 

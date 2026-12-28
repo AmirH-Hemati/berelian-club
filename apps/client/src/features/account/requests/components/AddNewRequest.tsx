@@ -79,12 +79,16 @@ export default function AddNewRequest() {
                     <SelectItem value="renew_contract">
                       تمدید قرارداد
                     </SelectItem>
+
                     <SelectItem value="increase_capital">
                       افزایش سرمایه
                     </SelectItem>
+
                     <SelectItem value="decrease_capital">
                       کاهش سرمایه
                     </SelectItem>
+
+                    <SelectItem value="cancel_contract">لغو قرارداد</SelectItem>
                   </SelectContent>
                 </Select>
                 {fieldState.invalid && (

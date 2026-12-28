@@ -184,7 +184,7 @@ export default function ContractReminderPage() {
   return (
     <div dir="rtl" className="space-y-6 p-6">
       <PageHeader
-        title="یادآوری پایان قرارداد"
+        title="مدیریت قراردادها"
         description="مدیریت و انتخاب قراردادها برای ارسال پیامک یادآوری"
         icon={FileSignature}
       />

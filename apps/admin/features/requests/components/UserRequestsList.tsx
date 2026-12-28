@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   FileQuestion,
   FileText,
+  FileX,
   TrendingDown,
   TrendingUp,
   UserRound,
@@ -27,10 +28,7 @@ import { RequestType } from "@repo/schema";
 import AsyncState from "@/components/AsyncState";
 
 export const typesMap = {
-  consultation: {
-    label: "مشاوره با مدیر سبد",
-    icon: UserRound,
-  },
+ 
   renew_contract: {
     label: "تمدید قرار داد",
     icon: FileText,
@@ -42,6 +40,10 @@ export const typesMap = {
   decrease_capital: {
     label: "کاهش سرمایه",
     icon: TrendingDown,
+  },
+  cancel_contract: {
+    label: "لغو قرارداد",
+    icon: FileX,
   },
 };
 

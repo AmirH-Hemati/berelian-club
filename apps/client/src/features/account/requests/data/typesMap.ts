@@ -1,7 +1,4 @@
 export const typesMap = {
-  consultation: {
-    label: "مشاوره با مدیر سبد",
-  },
   renew_contract: {
     label: "تمدید قرار داد",
   },
@@ -10,5 +7,8 @@ export const typesMap = {
   },
   decrease_capital: {
     label: "کاهش سرمایه",
+  },
+  cancel_contract: {
+    label: "لغو قرارداد",
   },
 };

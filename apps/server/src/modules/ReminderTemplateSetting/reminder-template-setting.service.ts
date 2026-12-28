@@ -17,6 +17,7 @@ class ReminderTemplateSettingService {
   async getAll() {
     return ReminderTemplateSettingModel.find()
       .populate("smsTemplate")
+      .populate("extraRecipientsTemplate")
       .sort({ reminderType: 1 })
       .lean();
   }
@@ -26,6 +27,7 @@ class ReminderTemplateSettingService {
       reminderType,
     })
       .populate("smsTemplate")
+      .populate("extraRecipientsTemplate")
       .lean();
   }
 
@@ -54,6 +56,7 @@ class ReminderTemplateSettingService {
     reminderType: ReminderType,
     data: UpdateReminderTemplateSettingInput,
   ) {
+    // Validate main SMS template
     if (!Types.ObjectId.isValid(data.smsTemplateId)) {
       throw new Error("Invalid SMS template ID");
     }
@@ -64,22 +67,84 @@ class ReminderTemplateSettingService {
       throw new Error("SMS template not found");
     }
 
+    // Validate isActive
+    if (data.isActive !== undefined && typeof data.isActive !== "boolean") {
+      throw new Error("Invalid isActive value");
+    }
+
+    const updateData: Record<string, unknown> = {
+      smsTemplate: data.smsTemplateId,
+    };
+
+    if (data.isActive !== undefined) {
+      updateData.isActive = data.isActive;
+    }
+
+    // Validate and normalize extra recipients
+    if (data.extraRecipients !== undefined) {
+      if (!Array.isArray(data.extraRecipients)) {
+        throw new Error("Invalid extra recipients");
+      }
+
+      updateData.extraRecipients = data.extraRecipients
+        .map((recipient) => {
+          if (!recipient || typeof recipient.phoneNumber !== "string") {
+            throw new Error("Invalid extra recipient");
+          }
+
+          if (typeof recipient.id !== "string" || !recipient.id.trim()) {
+            throw new Error("Invalid extra recipient ID");
+          }
+
+          return {
+            id: recipient.id.trim(),
+
+            name:
+              typeof recipient.name === "string" ? recipient.name.trim() : "",
+
+            phoneNumber: recipient.phoneNumber.trim(),
+          };
+        })
+        .filter((recipient) => recipient.phoneNumber.length > 0);
+    }
+
+    // Validate extra recipients template
+    if (data.extraRecipientsTemplateId !== undefined) {
+      if (data.extraRecipientsTemplateId === null) {
+        updateData.extraRecipientsTemplate = null;
+      } else {
+        if (
+          typeof data.extraRecipientsTemplateId !== "string" ||
+          !Types.ObjectId.isValid(data.extraRecipientsTemplateId)
+        ) {
+          throw new Error("Invalid extra recipients template ID");
+        }
+
+        const extraTemplate = await SmsTemplateModel.findById(
+          data.extraRecipientsTemplateId,
+        );
+
+        if (!extraTemplate) {
+          throw new Error("Extra recipients SMS template not found");
+        }
+
+        updateData.extraRecipientsTemplate = data.extraRecipientsTemplateId;
+      }
+    }
+
     const setting = await ReminderTemplateSettingModel.findOneAndUpdate(
       { reminderType },
       {
-        $set: {
-          smsTemplate: data.smsTemplateId,
-          ...(data.isActive !== undefined && {
-            isActive: data.isActive,
-          }),
-        },
+        $set: updateData,
       },
       {
         returnDocument: "after",
         upsert: true,
         runValidators: true,
       },
-    ).populate("smsTemplate");
+    )
+      .populate("smsTemplate")
+      .populate("extraRecipientsTemplate");
 
     return setting;
   }
@@ -98,7 +163,9 @@ class ReminderTemplateSettingService {
         returnDocument: "after",
         runValidators: true,
       },
-    ).populate("smsTemplate");
+    )
+      .populate("smsTemplate")
+      .populate("extraRecipientsTemplate");
   }
 
   async delete(reminderType: ReminderType) {

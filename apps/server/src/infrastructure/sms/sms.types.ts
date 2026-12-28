@@ -41,6 +41,10 @@ export type SmsJobData =
 
       deduplicationKey: string;
       localId: string;
+      extraRecipient?: {
+        phoneNumber: string;
+        recipientName: string;
+      };
     };
 
 export interface KavenegarSendParams {

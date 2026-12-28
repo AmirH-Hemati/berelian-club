@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Moon, Sun, User, LayoutDashboard, UserCircle } from "lucide-react";
+import { Moon, Sun, User } from "lucide-react";
 
 import { LoginForm, useUser, LoginOtpProvider } from "@repo/auth";
 
@@ -11,7 +11,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  DropdownMenuSeparator,
   Button,
   Dialog,
   DialogTrigger,
@@ -19,6 +18,8 @@ import {
 } from "@repo/ui";
 
 import { useTheme } from "next-themes";
+
+const ADMIN_URL = "https://admin.berelianbg.ir";
 
 export default function Header() {
   const { setTheme } = useTheme();
@@ -77,44 +78,17 @@ export default function Header() {
           {isLoading ? (
             <Spinner />
           ) : user ? (
-            isInvestor ? (
-              <Button asChild size="icon" variant="outline">
-                <Link href="/account">
+            <Button asChild size="icon" variant="outline">
+              {isInvestor ? (
+                <Link href="/account" aria-label="حساب کاربری">
                   <User />
                 </Link>
-              </Button>
-            ) : (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button size="icon" variant="outline">
-                    <User />
-                  </Button>
-                </DropdownMenuTrigger>
-
-                <DropdownMenuContent align="end" className="w-48">
-                  <DropdownMenuItem asChild>
-                    <Link
-                      href="https://admin.berelianbg.ir"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2"
-                    >
-                      <LayoutDashboard className="size-4" />
-                      پنل ادمین
-                    </Link>
-                  </DropdownMenuItem>
-
-                  <DropdownMenuSeparator />
-
-                  <DropdownMenuItem asChild>
-                    <Link href="/account" className="flex items-center gap-2">
-                      <UserCircle className="size-4" />
-                      حساب کاربری
-                    </Link>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )
+              ) : (
+                <a href={ADMIN_URL} aria-label="پنل ادمین">
+                  <User />
+                </a>
+              )}
+            </Button>
           ) : (
             <LoginOtpProvider>
               <Dialog>

@@ -4,7 +4,7 @@ import type { ReminderType } from "../config/reminders.config";
 
 import type {
   ReminderTemplateSetting,
-  UpdateReminderTemplateInput,
+  UpdateReminderTemplateSettingInput,
 } from "../types/reminder.types";
 
 const BASE_URL = "/reminder-template-settings";
@@ -27,7 +27,7 @@ export const reminderTemplateSettingsService = {
   // انتخاب یا تغییر تمپلت پیامک
   async update(
     type: ReminderType,
-    data: UpdateReminderTemplateInput,
+    data: UpdateReminderTemplateSettingInput,
   ): Promise<ReminderTemplateSetting> {
     const response = await axiosInstance.put(`${BASE_URL}/${type}`, data);
 

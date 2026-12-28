@@ -11,6 +11,7 @@ export const REQUEST_TYPE_LABELS = {
   renew_contract: "تمدید قرارداد",
   increase_capital: "افزایش سرمایه",
   decrease_capital: "کاهش سرمایه",
+  cancel_contract: "لغو قرارداد",
 } as const;
 
 export const setRequestUserId = (

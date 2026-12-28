@@ -7,6 +7,7 @@ import {
   TrendingUp,
   ArrowLeft,
   UserRound,
+  FileX,
 } from "lucide-react";
 
 import {
@@ -26,10 +27,7 @@ import Link from "next/link";
 import { useRecentRequests } from "../hooks/useRecentRequests";
 
 const typesMap = {
-  consultation: {
-    label: "درخواست مشاوره با مدیر سبد",
-    icon: UserRound,
-  },
+
   renew_contract: {
     label: "تمدید قرارداد",
     icon: FileText,
@@ -41,6 +39,10 @@ const typesMap = {
   decrease_capital: {
     label: "کاهش سرمایه",
     icon: TrendingDown,
+  },
+  cancel_contract: {
+    label: "لغو قرارداد",
+    icon: FileX,
   },
 };
 

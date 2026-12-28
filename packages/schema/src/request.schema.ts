@@ -5,10 +5,10 @@ export const createRequestSchema = z.object({
   type: z
     .enum(
       [
-        "consultation",
         "renew_contract",
         "increase_capital",
         "decrease_capital",
+        "cancel_contract",
       ],
       "لطفا نوع درخواست خود را انتخاب کنید",
     )
@@ -32,7 +32,11 @@ export interface RequestType extends CreateRequestTypes {
     photo: string;
   } | null;
   assignedAt: Date | null;
-  type: "renew_contract" | "increase_capital" | "decrease_capital";
+  type:
+    | "renew_contract"
+    | "increase_capital"
+    | "decrease_capital"
+    | "cancel_contract";
   status: "pending" | "approved" | "completed" | "cancelled";
   cancellationReason?: string;
   cancelledBy?: { firstName: string; lastName: string };

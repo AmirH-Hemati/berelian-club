@@ -35,13 +35,24 @@ export function createReminderWorker() {
         const today = new Date();
         const dateKey = getTehranDateKey(today);
 
+        reminderLogger.info(
+          {
+            jobId: job.id,
+            dateKey,
+            date: today.toISOString(),
+          },
+          "Reminder scan started",
+        );
+
         const jobs = Object.entries(reminderRegistry).map(
           ([type, { retry }]) => ({
             name: `reminder:${type}`,
+
             data: {
               date: today.toISOString(),
               type,
             },
+
             opts: {
               jobId: `reminder-${type}-${dateKey}`,
               attempts: retry.attempts,
@@ -82,7 +93,28 @@ export function createReminderWorker() {
           throw new UnrecoverableError(`Invalid date in job ${job.id}`);
         }
 
-        return await reminderRegistry[type].handler.run(date);
+        reminderLogger.info(
+          {
+            jobId: job.id,
+            type,
+            date: date.toISOString(),
+            dateKey: getTehranDateKey(date),
+          },
+          "Reminder started",
+        );
+
+        const result = await reminderRegistry[type].handler.run(date);
+
+        reminderLogger.info(
+          {
+            jobId: job.id,
+            type,
+            result,
+          },
+          "Reminder completed",
+        );
+
+        return result;
       }
 
       throw new UnrecoverableError(`Unknown reminder job name: ${job.name}`);

@@ -5,7 +5,11 @@ export interface RequestDocument extends mongoose.Document {
   assignedTo: mongoose.Types.ObjectId | null;
   assignedAt: Date | null;
   description: string;
-  type: "renew_contract" | "increase_capital" | "decrease_capital";
+  type:
+    | "renew_contract"
+    | "increase_capital"
+    | "decrease_capital"
+    | "cancel_contract";
   status: "pending" | "approved" | "cancelled" | "completed";
   createdAt: Date;
   updatedAt: Date;
@@ -31,7 +35,12 @@ const requestSchema = new mongoose.Schema<RequestDocument>(
     },
     type: {
       type: String,
-      enum: ["renew_contract", "increase_capital", "decrease_capital"],
+      enum: [
+        "renew_contract",
+        "increase_capital",
+        "decrease_capital",
+        "cancel_contract",
+      ],
       required: true,
     },
     description: {

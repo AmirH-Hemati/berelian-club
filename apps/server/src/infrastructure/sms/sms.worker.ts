@@ -26,6 +26,10 @@ interface ClaimedRecipient {
   processingToken: string;
 }
 
+// ======================================================
+// Claim Recipient
+// ======================================================
+
 async function claimRecipient(
   localId: string,
 ): Promise<ClaimedRecipient | null> {
@@ -59,7 +63,9 @@ async function claimRecipient(
     },
   ).lean();
 
-  if (!log) return null;
+  if (!log) {
+    return null;
+  }
 
   return {
     _id: log._id,
@@ -70,6 +76,10 @@ async function claimRecipient(
     processingToken,
   };
 }
+
+// ======================================================
+// Release Recipient For Retry
+// ======================================================
 
 async function releaseRecipientForRetry(
   recipient: ClaimedRecipient,
@@ -97,6 +107,10 @@ async function releaseRecipientForRetry(
     },
   );
 }
+
+// ======================================================
+// Finish Recipient
+// ======================================================
 
 async function finishRecipient(
   recipient: ClaimedRecipient,
@@ -129,8 +143,11 @@ async function finishRecipient(
         },
       );
 
-      if (!log) return;
+      if (!log) {
+        return;
+      }
 
+      // فقط برای کمپین‌ها شمارنده‌ها آپدیت می‌شوند.
       if (log.source !== "campaign" || !log.campaignId) {
         return;
       }
@@ -176,6 +193,10 @@ async function finishRecipient(
   }
 }
 
+// ======================================================
+// Process SMS Job
+// ======================================================
+
 async function processSmsJob(job: Job<SmsJobData>) {
   const { recipientId, localId } = job.data;
 
@@ -203,14 +224,30 @@ async function processSmsJob(job: Job<SmsJobData>) {
   try {
     let templateContent: string;
 
-    // فقط برای یادآوری دستی قرارداد
+    // --------------------------------------------------
+    // 1. گیرنده ارسال دستی قرارداد
+    // --------------------------------------------------
+
     const manualRecipient =
       job.data.source === "reminder" &&
       job.data.reminderType === "contract_manual"
         ? job.data.recipient
         : undefined;
 
-    // دریافت متن قالب
+    // --------------------------------------------------
+    // 2. گیرنده اضافی ریماندر خودکار قرارداد
+    // --------------------------------------------------
+
+    const extraRecipient =
+      job.data.source === "reminder" &&
+      job.data.reminderType === "contract_expiry"
+        ? job.data.extraRecipient
+        : undefined;
+
+    // --------------------------------------------------
+    // 3. دریافت متن قالب پیامک
+    // --------------------------------------------------
+
     if (job.data.source === "campaign") {
       const campaign = await SmsCampaignModel.findById(job.data.campaignId)
         .select("templateSnapshot.content")
@@ -227,7 +264,16 @@ async function processSmsJob(job: Job<SmsJobData>) {
       templateContent = job.data.templateSnapshot.content;
     }
 
-    // دریافت متغیرهای کاربر مرجع
+    // --------------------------------------------------
+    // 4. دریافت متغیرهای کاربر مرجع
+    // --------------------------------------------------
+
+    // recipientId همیشه شناسه کاربری است که
+    // اطلاعات قالب باید از او استخراج شود.
+    //
+    // برای گیرنده اضافی نیز این شناسه متعلق
+    // به صاحب قرارداد است، نه مدیر.
+
     let variables: Record<string, string>;
 
     try {
@@ -238,26 +284,64 @@ async function processSmsJob(job: Job<SmsJobData>) {
       );
     }
 
-    // شماره مقصد پیش‌فرض برای تمام ارسال‌های قبلی
+    // --------------------------------------------------
+    // 5. تعیین شماره مقصد پیش‌فرض
+    // --------------------------------------------------
+
     let phoneNumber = variables.phoneNumber;
 
-    // فقط برای ارسال دستی قرارداد
+    // --------------------------------------------------
+    // 6. ارسال دستی قرارداد
+    // رفتار قبلی بدون تغییر
+    // --------------------------------------------------
+
     if (manualRecipient) {
       phoneNumber = manualRecipient.phoneNumber;
 
       variables = {
         ...variables,
 
-        // اطلاعات گیرنده واقعی
         recipientName: manualRecipient.recipientName,
         phoneNumber: manualRecipient.phoneNumber,
       };
     }
 
-    // رندر متن پیامک
+    // --------------------------------------------------
+    // 7. گیرندگان اضافی ریماندر خودکار قرارداد
+    // --------------------------------------------------
+
+    if (extraRecipient) {
+      // شماره مقصد واقعی، شماره گیرنده اضافی است.
+      phoneNumber = extraRecipient.phoneNumber;
+
+      // متغیرهای صاحب قرارداد بدون تغییر باقی می‌مانند.
+      // فقط نام گیرنده واقعی را اضافه می‌کنیم.
+      variables = {
+        ...variables,
+        recipientName: extraRecipient.recipientName,
+      };
+    }
+
+    // --------------------------------------------------
+    // 8. رندر متن قالب
+    // --------------------------------------------------
+
     const message = renderSmsTemplate(templateContent, variables);
 
-    // ثبت متن نهایی و شماره واقعی مقصد در Log
+    // --------------------------------------------------
+    // 9. اعتبارسنجی شماره مقصد
+    // --------------------------------------------------
+
+    if (!phoneNumber?.trim()) {
+      throw new UnrecoverableError("Phone number is missing");
+    }
+
+    phoneNumber = phoneNumber.trim();
+
+    // --------------------------------------------------
+    // 10. ثبت متن نهایی و شماره واقعی مقصد در Log
+    // --------------------------------------------------
+
     const updateResult = await SmsRecipientLogModel.updateOne(
       {
         _id: recipient._id,
@@ -279,11 +363,10 @@ async function processSmsJob(job: Job<SmsJobData>) {
       );
     }
 
-    if (!phoneNumber?.trim()) {
-      throw new UnrecoverableError("Phone number is missing");
-    }
+    // --------------------------------------------------
+    // 11. ارسال پیامک به شماره واقعی مقصد
+    // --------------------------------------------------
 
-    // ارسال به شماره واقعی گیرنده
     result = await SmsProvider.sendSms(phoneNumber, message, localId);
   } catch (err) {
     const error = err as Error & {
@@ -320,7 +403,10 @@ async function processSmsJob(job: Job<SmsJobData>) {
     throw error;
   }
 
-  // ثبت نتیجه ارسال
+  // ----------------------------------------------------
+  // 12. ثبت نتیجه ارسال
+  // ----------------------------------------------------
+
   await finishRecipient(recipient, "sent", {
     providerMessageId: result.providerMessageId,
     providerStatus: result.providerStatus,
@@ -335,6 +421,10 @@ async function processSmsJob(job: Job<SmsJobData>) {
     status: "sent",
   };
 }
+
+// ======================================================
+// Create SMS Worker
+// ======================================================
 
 export function createSmsWorker() {
   const smsWorker = new Worker<SmsJobData>(SMS_QUEUE_NAME, processSmsJob, {

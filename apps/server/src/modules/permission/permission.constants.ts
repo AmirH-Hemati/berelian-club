@@ -31,14 +31,14 @@ export const PERMISSIONS = [
   { key: "userBank.inquiry", name: "استعلام اطلاعات بانکی", group: "userBank" },
 
   // Appointments
-  { key: "appointments.read", name: "مشاهده نوبت‌ها", group: "appointments" },
-  { key: "appointments.create", name: "ایجاد نوبت", group: "appointments" },
+  { key: "appointments.read", name: "مشاهده نوبت مشاوره ها", group: "appointments" },
+  { key: "appointments.create", name: "ایجاد نوبت مشاوره", group: "appointments" },
   {
     key: "appointments.update",
-    name: "ویرایش و مدیریت نوبت‌ها",
+    name: "ویرایش و مدیریت نوبت مشاوره ها",
     group: "appointments",
   },
-  { key: "appointments.delete", name: "حذف نوبت‌ها", group: "appointments" },
+  { key: "appointments.delete", name: "حذف نوبت مشاوره ها", group: "appointments" },
 
   // SMS Templates
   {

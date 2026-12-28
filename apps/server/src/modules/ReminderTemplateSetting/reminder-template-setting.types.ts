@@ -8,7 +8,16 @@ export const REMINDER_TYPES = [
 
 export type ReminderType = (typeof REMINDER_TYPES)[number];
 
+export type ExtraRecipient = {
+  id: string;
+  name: string;
+  phoneNumber: string;
+};
+
 export type UpdateReminderTemplateSettingInput = {
   smsTemplateId: string;
   isActive?: boolean;
+
+  extraRecipients?: ExtraRecipient[];
+  extraRecipientsTemplateId?: string | null;
 };

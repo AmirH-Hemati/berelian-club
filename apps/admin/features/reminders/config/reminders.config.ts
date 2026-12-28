@@ -1,7 +1,13 @@
-import { Cake, FileCheck, CalendarCheck, type LucideIcon } from "lucide-react";
+import {
+  Cake,
+  FileCheck,
+  CalendarCheck,
+  CalendarClock,
+  type LucideIcon,
+} from "lucide-react";
 
 export type ReminderType =
-  "birthday" | "request_approved" | "consultation_approved";
+  "birthday" | "request_approved" | "consultation_approved" | "contract_expiry";
 
 export type ReminderConfig = {
   type: ReminderType;
@@ -36,5 +42,14 @@ export const remindersConfig: ReminderConfig[] = [
     icon: CalendarCheck,
     color: "text-violet-600 dark:text-violet-400",
     background: "bg-violet-500/10",
+  },
+  {
+    type: "contract_expiry",
+    label: "یادآوری انقضای قرارداد",
+    description:
+      "ارسال خودکار پیامک به کاربر و گیرندگان اضافی، ۲ روز قبل از پایان قرارداد",
+    icon: CalendarClock,
+    color: "text-amber-600 dark:text-amber-400",
+    background: "bg-amber-500/10",
   },
 ];

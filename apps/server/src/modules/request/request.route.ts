@@ -46,11 +46,7 @@ router.get(
 
 router.get("/:id", authorize("request", "read"), getRequest);
 
-router.delete(
-  "/:id",
-  authorize("request", "delete"),
-  deleteRequest,
-);
+router.delete("/:id", authorize("request", "delete"), deleteRequest);
 
 router.patch(
   "/:id/complete",

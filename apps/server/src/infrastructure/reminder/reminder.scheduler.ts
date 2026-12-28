@@ -1,19 +1,21 @@
 import { logger } from "../../config/logger.js";
 import { reminderQueue } from "./reminder.queue.js";
 
-
 const schedulerLogger = logger.child({
   service: "reminder-scheduler",
   queue: "reminders",
 });
 
 export async function registerReminderScheduler(): Promise<void> {
+  const pattern = "0 0 10 * * *";
+  const tz = "Asia/Tehran";
+
   try {
     await reminderQueue.upsertJobScheduler(
       "daily-reminder-scan",
       {
-        pattern: "0 8 * * *",
-        tz: "Asia/Tehran",
+        pattern,
+        tz,
       },
       {
         name: "scan-reminders",
@@ -24,8 +26,8 @@ export async function registerReminderScheduler(): Promise<void> {
     schedulerLogger.info(
       {
         schedulerId: "daily-reminder-scan",
-        schedule: "0 8 * * *",
-        timezone: "Asia/Tehran",
+        schedule: pattern,
+        timezone: tz,
       },
       "Reminder scheduler registered successfully",
     );

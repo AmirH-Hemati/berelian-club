@@ -10,6 +10,9 @@ const typesMap = {
   decrease_capital: {
     label: "کاهش سرمایه",
   },
+  cancel_contract: {
+    label: "لغو قرارداد",
+  },
 };
 
 type Props = {
