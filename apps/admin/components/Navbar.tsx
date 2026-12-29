@@ -1,11 +1,12 @@
 "use client";
 import {
+  Badge,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@repo/ui";
-import { LogOut, Moon, Sun, User, UserRound } from "lucide-react";
+import { Bell, LogOut, Moon, Sun, User, UserRound } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Avatar, AvatarFallback, AvatarImage } from "@repo/ui";
 import { Button } from "@repo/ui";
@@ -15,9 +16,11 @@ import { Spinner } from "@repo/ui";
 import NotificationsDropdown from "../features/notifications/components/NotificationsDropdown";
 import Link from "next/link";
 import { Suspense } from "react";
+import { useUnreadNotificationsCount } from "@/features/notifications/hooks/useUnreadNotificationsCount";
 export default function Navbar() {
   const { user, isLoading } = useUser();
   const { setTheme } = useTheme();
+  const { unreadCount , isLoading:isUnreading } = useUnreadNotificationsCount();
   const { logout, isLogouting } = useLogout();
 
   const imageUrl = user?.photo
@@ -81,7 +84,7 @@ export default function Navbar() {
             </DropdownMenuTrigger>
           )}
 
-          <DropdownMenuContent className=" w-44" sideOffset={15}>
+          <DropdownMenuContent className="w-48" sideOffset={15}>
             <DropdownMenuItem asChild>
               <Link
                 href="/profile"
@@ -91,12 +94,34 @@ export default function Navbar() {
                 پروفایل
               </Link>
             </DropdownMenuItem>
+
+            <DropdownMenuItem asChild>
+              <Link
+                href="/notifications"
+                className="flex w-full cursor-pointer items-center justify-between"
+              >
+                <span className="flex items-center gap-2">
+                  <Bell className="size-4" />
+                  اعلان‌ها
+                </span>
+
+                {!isUnreading && unreadCount > 0 && (
+                  <Badge
+                    variant="secondary"
+                    className="h-5 min-w-5 justify-center rounded-full bg-primary/10 px-1.5 text-[10px] text-primary"
+                  >
+                    {unreadCount > 99 ? "99+" : unreadCount}
+                  </Badge>
+                )}
+              </Link>
+            </DropdownMenuItem>
+
             <DropdownMenuItem
               variant="destructive"
               disabled={isLogouting}
               onClick={() => logout()}
             >
-              <LogOut />
+              <LogOut className="size-4" />
               خروج از حساب کاربری
             </DropdownMenuItem>
           </DropdownMenuContent>
