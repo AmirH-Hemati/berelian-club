@@ -16,7 +16,6 @@ import { authorize } from "../auth/authorization.middleware.js";
 const router = Router();
 
 router.use(protectedRoute);
-
 router.get("/", requiredPermissions("followUps.read"), getAllFollowUps);
 
 router.get("/today", requiredPermissions("followUps.read"), getTodayFollowUps);

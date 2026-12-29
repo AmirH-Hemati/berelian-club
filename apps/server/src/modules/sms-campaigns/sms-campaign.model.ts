@@ -1,9 +1,6 @@
-import mongoose from "mongoose";
+import mongoose, { Query } from "mongoose";
 
-import type {
-  SmsCampaignDocument,
-  SmsCampaignStatus,
-} from "./sms-campaign.types.js";
+import type { SmsCampaignDocument } from "./sms-campaign.types.js";
 
 const smsCampaignSchema = new mongoose.Schema<SmsCampaignDocument>(
   {
@@ -84,6 +81,13 @@ const smsCampaignSchema = new mongoose.Schema<SmsCampaignDocument>(
   {
     timestamps: true,
     versionKey: false,
+  },
+);
+
+smsCampaignSchema.pre<Query<SmsCampaignDocument, SmsCampaignDocument>>(
+  /^find/,
+  function () {
+    this.populate("createdBy", "firstName lastName photo");
   },
 );
 

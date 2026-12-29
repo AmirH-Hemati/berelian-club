@@ -1,12 +1,17 @@
 import CatchError from "../utils/catchAsync.js";
 import { AppError } from "../utils/AppError.js";
 
+const normalizePermission = (key: string): string => {
+  return key.trim().toLowerCase();
+};
+
 export function requiredPermissions(...requiredPermissions: string[]) {
   return CatchError(async (req, _res, next) => {
     if (!req.user) {
       throw new AppError("ابتدا وارد حساب کاربری شوید", 401);
     }
 
+    // Admin has full access
     if (req.user.role === "admin") {
       return next();
     }
@@ -17,19 +22,19 @@ export function requiredPermissions(...requiredPermissions: string[]) {
     }[];
 
     const activePermissionKeys = new Set(
-      userPermissions
+      (userPermissions ?? [])
         .filter((permission) => permission.isActive)
-        .map((permission) => permission.key),
+        .map((permission) => normalizePermission(permission.key)),
     );
 
     const hasPermission = requiredPermissions.some((permission) =>
-      activePermissionKeys.has(permission),
+      activePermissionKeys.has(normalizePermission(permission)),
     );
 
     if (!hasPermission) {
       throw new AppError("شما اجازه انجام این عملیات را ندارید", 403);
     }
 
-    next();
+    return next();
   });
 }
