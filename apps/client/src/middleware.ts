@@ -6,6 +6,7 @@ const API_URL = process.env.API_URL || "https://api.berelianbg.ir";
 const ADMIN_URL = "https://admin.berelianbg.ir";
 
 export async function middleware(request: NextRequest) {
+  // return NextResponse.next();
   const token = request.cookies.get("token")?.value;
 
   if (!token) {
