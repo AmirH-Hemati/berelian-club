@@ -47,7 +47,7 @@ export function DeleteAppointmentDialog({
           <Button
             variant="destructive"
             size="sm"
-            className={cn(fullWidth && "w-full flex justify-start")}
+            className={cn(fullWidth && "w-full flex justify-start" , "h-10!")}
           >
             <Trash2 className="size-4" />
             حذف نوبت مشاوره

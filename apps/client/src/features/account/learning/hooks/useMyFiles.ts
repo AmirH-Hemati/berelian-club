@@ -2,9 +2,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { getMyFiles } from "../services/learning";
 import { useTableQuery } from "@/hooks/useTableQuery";
+import { useSearchParams } from "next/navigation";
 
 export function useMyFiles() {
-  const query = useTableQuery();
+  const searchParams = useSearchParams();
+  const tableQuery = useTableQuery();
+
+  const query = {
+    ...tableQuery,
+    sort: searchParams.get("sort") || "-createdAt",
+  };
 
   const {
     data = {},
@@ -12,7 +19,7 @@ export function useMyFiles() {
     isError,
     refetch,
   } = useQuery({
-    queryKey: ["userFiles", query.page, query.limit, query.search],
+    queryKey: ["userFiles", query],
     queryFn: () => getMyFiles(query),
   });
 

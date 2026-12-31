@@ -4,14 +4,21 @@ import { useQuery } from "@tanstack/react-query";
 import type { AxiosError } from "axios";
 import { getAppointments } from "../services/appointmentsService";
 import { useTableQuery } from "@/hooks/useTableQuery";
+import { useSearchParams } from "next/navigation";
 
 type ApiError = {
   message: string;
 };
 
 export function useAppointments() {
-  const query = useTableQuery();
+  const searchParams = useSearchParams();
+  const tableQuery = useTableQuery();
 
+  const query = {
+    ...tableQuery,
+    status: searchParams.get("status") ?? "",
+    sort: searchParams.get("sort") || "-createdAt",
+  };
   const {
     data = {},
     isLoading,
@@ -19,7 +26,7 @@ export function useAppointments() {
     refetch,
     error,
   } = useQuery({
-    queryKey: ["appointments", query.page, query.limit, query.search],
+    queryKey: ["appointments", query],
     queryFn: () => getAppointments(query),
   });
 

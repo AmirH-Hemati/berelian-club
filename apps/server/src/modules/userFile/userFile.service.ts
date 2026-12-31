@@ -5,6 +5,7 @@ import { AppError } from "../../utils/AppError.js";
 import type { FileService } from "../file/file.service.js";
 import type { NotificationService } from "../notification/notification.service.js";
 import UserModel from "../../models/user.model.js";
+import { FileModel } from "../../models/file.model.js";
 
 type SendFileToUserInput = {
   userId: string;
@@ -37,12 +38,16 @@ export class UserFileService {
       sentBy: data.sentBy,
     });
 
+    const user = await UserModel.findById(data.userId).select("role");
+
+    const link = user?.role === "investor" ? "/learning" : "/received-files";
+
     await this.notificationService.enqueue({
       userId: data.userId,
       title: "فایل جدید برای شما ارسال شد",
       message: `فایل «${file.originalName}» برای شما ارسال شد.`,
       type: "file_received",
-      link: "/learning",
+      link,
       deduplicationKey: `file-received-${userFile._id}`,
     });
 
@@ -112,43 +117,38 @@ export class UserFileService {
     return file;
   }
 
-  async getUserFiles(
+  getUserFiles = async (
     userId: Types.ObjectId,
     role: string,
-    query: Record<string, unknown>,
-  ) {
+    queryString: Record<string, any>,
+  ) => {
     const features = new ApiFeatures(
       UserFileModel.find({
         $or: [
           { user: userId },
-
           {
             targetRole: role === "investor" ? "investor" : null,
           },
         ],
       }),
-      query,
-    )
-      .filter()
-      .search()
-      .sort()
-      .fields();
+      queryString,
+    );
 
-    const { total, limit, page, totalPages } = await features.pagination();
+    features.filter();
+
+    await features.searchReference(FileModel, "file", ["originalName"]);
+
+    features.sort().fields();
+
+    const pagination = await features.pagination();
 
     const userFiles = await features.query;
 
     return {
-      userFiles,
-
-      pagination: {
-        total,
-        limit,
-        page,
-        totalPages,
-      },
+      data: userFiles,
+      pagination,
     };
-  }
+  };
 
   async getDownloadData(userId: Types.ObjectId, role: string, fileId: string) {
     if (!mongoose.isValidObjectId(fileId)) {

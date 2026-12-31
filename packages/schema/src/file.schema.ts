@@ -63,7 +63,7 @@ export interface FileType {
 export interface UserFileType {
   _id: string;
   file: FileType;
-  sentBy: Pick<UserType, "firstName" | "lastName">;
+  sentBy: Pick<UserType, "firstName" | "lastName" | "photo">;
   createdAt: Date;
   updatedAt: Date;
 }

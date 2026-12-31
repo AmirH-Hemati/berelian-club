@@ -22,13 +22,13 @@ export function PaginationControls({
 
   return (
     <div className="flex items-center justify-between flex-wrap gap-2">
-      <p className="  text-100  ">
+      <p className="text-200">
         صفحه {page} از {totalPages}
       </p>
       <div className="flex items-center gap-2">
         <Button
           variant="outline"
-          size="xs"
+          className="h-10"
           onClick={() => goToPage(page - 1)}
           disabled={page <= 1}
         >
@@ -38,7 +38,7 @@ export function PaginationControls({
 
         <Button
           variant="outline"
-          size="xs"
+          className="h-10"
           onClick={() => goToPage(page + 1)}
           disabled={page >= totalPages}
         >

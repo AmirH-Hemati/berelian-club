@@ -7,6 +7,7 @@ import { SortSelect } from "@/components/SortSelect";
 
 import { useSmsCampaigns } from "../hooks/useSmsCampaigns";
 import { columns } from "./columns";
+import { CampaignMobileCard } from "./CampaignMobileCard";
 
 export default function SmsCampaignsTable() {
   const { campaigns, isLoading, isError, refetch, error, pagination } =
@@ -45,6 +46,12 @@ export default function SmsCampaignsTable() {
           />
         </PageToolbar>
       }
+      renderMobileCard={(item, options) => (
+        <CampaignMobileCard
+          campaign={item}
+         
+        />
+      )}
     />
   );
 }

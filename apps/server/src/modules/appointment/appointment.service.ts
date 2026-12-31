@@ -387,30 +387,36 @@ export class AppointmentService {
 
     return appointment;
   }
-  async getUserAppointments(userId: string, query: Record<string, any>) {
-    const features = new ApiFeatures(
-      AppointmentModel.find({ investor: userId }),
-      query,
-    )
-      .filter()
-      .search()
-      .sort()
-      .fields();
+  getUserAppointments = async (
+    userId: string,
+    queryString: Record<string, any>,
+  ) => {
+    const features = new ApiFeatures<appointmentDocument>(
+      AppointmentModel.find({
+        investor: userId,
+      }),
+      queryString,
+    );
 
-    const { total, limit, page, totalPages } = await features.pagination();
+    features.filter();
+
+    await features.searchReference(UserModel, "consultant", [
+      "firstName",
+      "lastName",
+      "phoneNumber",
+    ]);
+
+    features.sort().fields();
+
+    const pagination = await features.pagination();
 
     const appointments = await features.query;
 
     return {
-      appointments,
-      pagination: {
-        total,
-        limit,
-        page,
-        totalPages,
-      },
+      data: appointments,
+      pagination,
     };
-  }
+  };
 
   async getTodayAppointments() {
     const now = new Date();

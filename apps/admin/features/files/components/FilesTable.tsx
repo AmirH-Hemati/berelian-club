@@ -10,6 +10,7 @@ import { columns } from "./columns";
 import FilterButton from "@/features/filters/components/FilterButton";
 import { fileFiltersConfig } from "@/features/filters/config/filters.config";
 import { SortSelect } from "@/components/SortSelect";
+import { FileMobileCard } from "./FileMobileCard";
 
 export default function FilesTable() {
   const { files, isLoading, pagination, isError, refetch, error } = useFiles();
@@ -42,6 +43,7 @@ export default function FilesTable() {
           <FilterButton config={fileFiltersConfig} />
         </PageToolbar>
       }
+      renderMobileCard={(file) => <FileMobileCard file={file} />}
     />
   );
 }

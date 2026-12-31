@@ -58,7 +58,7 @@ export default function AddNewAppointment() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>ثبت مشاوره جدید</Button>
+        <Button className="h-10">ثبت مشاوره جدید</Button>
       </DialogTrigger>
       <DialogContent className="flex max-h-[90dvh] flex-col gap-0  sm:max-w-lg ">
         <DialogHeader>

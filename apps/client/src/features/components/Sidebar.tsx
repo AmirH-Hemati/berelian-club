@@ -1,6 +1,7 @@
 "use client";
+import Spinner from "@/components/spinner/Spinner";
 import { sidebarItems } from "@/lib/constants/sidebarItems";
-import { useLogout } from "@repo/auth";
+import { useLogout, useUser } from "@repo/auth";
 import {
   cn,
   DropdownMenu,
@@ -26,10 +27,13 @@ import { usePathname } from "next/navigation";
 export function AppSidebar() {
   const pathName = usePathname();
   const { logout, isLogouting } = useLogout();
+  const { user, isLoading } = useUser();
   const { setOpenMobile } = useSidebar();
+
   const handleNavigation = () => {
     setOpenMobile(false);
   };
+
   return (
     <Sidebar side="right" collapsible="icon">
       {/* sidebar Header */}
@@ -37,18 +41,17 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild onClick={handleNavigation}>
-              <Link href="/account">
+              <Link href="/">
                 <Image
                   src="/berelian-logo.svg"
                   alt="لوگوی برلیان"
                   width={42}
                   height={42}
                   priority
-                  className="h-10 w-10 object-contain"
+                  className="size-10 shrink-0 object-contain"
                 />
-                <span className="text-400 font-bold ">
-                  شرکت سبدگردان برلیان
-                </span>
+
+                <span className="font-bold text-400">پنل ادمین برلیان</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -85,15 +88,22 @@ export function AppSidebar() {
 
       {/* sidebar footer */}
 
-      {/* <SidebarFooter>
+      <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <SidebarMenuButton>
-                  <User2 /> امیر حسین همتی
-                  <ChevronUp />
-                </SidebarMenuButton>
+                {isLoading ? (
+                  <Spinner />
+                ) : (
+                  <SidebarMenuButton>
+                    <User2 />
+                    <span>
+                      {user?.firstName} {user?.lastName}
+                    </span>
+                    <ChevronUp />
+                  </SidebarMenuButton>
+                )}
               </DropdownMenuTrigger>
 
               <DropdownMenuContent>
@@ -120,7 +130,7 @@ export function AppSidebar() {
             </DropdownMenu>
           </SidebarMenuItem>
         </SidebarMenu>
-      </SidebarFooter> */}
+      </SidebarFooter>
     </Sidebar>
   );
 }

@@ -5,16 +5,19 @@ import { AxiosError } from "axios";
 
 import { getMyActiveRequests } from "../services/requestServices";
 import { useTableQuery } from "@/hooks/useTableQuery";
+import { useSearchParams } from "next/navigation";
 
 type ApiError = {
   message: string;
 };
 
 export function useMyActiveRequests() {
+  const searchParams = useSearchParams();
   const tableQuery = useTableQuery();
 
   const query = {
     ...tableQuery,
+    sort: searchParams.get("sort") || "-createdAt",
   };
 
   const { data, isLoading, isError, refetch, error } = useQuery({

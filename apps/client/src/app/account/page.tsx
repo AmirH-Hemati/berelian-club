@@ -2,7 +2,6 @@ import Stats from "@/features/account/dashboard/components/Stats";
 
 import ContractStatus from "@/features/account/dashboard/components/ContractStatus";
 
-import NotificationsWidget from "@/features/account/notifications/components/NotificationsList";
 import RecentRequests from "@/features/account/requests/components/RecentRequests";
 import RecentAppointments from "@/features/account/appointments/components/RecentAppointments";
 import Spinner from "@/components/spinner/Spinner";
@@ -19,7 +18,7 @@ export default function DashboardOverview() {
           <RecentAppointments />
         </div>
 
-        <NotificationsWidget />
+        {/* <NotificationsWidget /> */}
       </Suspense>
     </div>
   );

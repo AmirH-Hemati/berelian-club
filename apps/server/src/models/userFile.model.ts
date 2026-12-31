@@ -46,7 +46,7 @@ userFileSchema.pre<Query<UserFileDocument, UserFileDocument[]>>(
     this.populate("file")
       .populate({
         path: "sentBy",
-        select: "firstName lastName",
+        select: "firstName lastName photo",
       })
       .lean();
   },

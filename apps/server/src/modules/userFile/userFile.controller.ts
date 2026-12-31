@@ -75,7 +75,7 @@ export const getUserFiles = CatchError(async (req: Request, res: Response) => {
 
   return res.status(200).json({
     status: "success",
-    data: result.userFiles,
+    data: result.data,
     pagination: result.pagination,
   });
 });

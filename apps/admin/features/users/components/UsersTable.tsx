@@ -14,6 +14,7 @@ import FilterButton from "@/features/filters/components/FilterButton";
 import { userFiltersConfig } from "@/features/filters/config/filters.config";
 import { SortSelect } from "@/components/SortSelect";
 import { SendFileToUsersModal } from "@/features/files/components/SendFileToUsersModal";
+import { UserMobileCard } from "./UserMobileCard";
 
 export default function UsersTable() {
   const { users, pagination, isLoading, isError, refetch, error } =
@@ -73,6 +74,13 @@ export default function UsersTable() {
             />
           </div>
         }
+        renderMobileCard={(user, options) => (
+          <UserMobileCard
+            user={user}
+            isSelected={options.isSelected}
+            onSelectionChange={options.toggleSelected}
+          />
+        )}
       />
 
       <SendFileToUsersModal

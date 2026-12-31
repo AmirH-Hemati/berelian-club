@@ -1,22 +1,13 @@
 "use client";
 
-import { ListFilter } from "lucide-react";
-
 import { DataTable } from "@/components/DataTable";
 import PageToolbar from "@/components/PageToolbar";
 import SearchFilter from "@/components/SearchFilter";
 
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@repo/ui";
-
 import { useSmsTemplates } from "../hooks/useSmsTemplates";
 import { columns } from "./columns";
 import { SortSelect } from "@/components/SortSelect";
+import { TemplateMobileCard } from "./TemplateMobileCard";
 
 export default function SmsTemplatesTable() {
   const { templates, pagination, isLoading, isError, refetch, error } =
@@ -63,6 +54,8 @@ export default function SmsTemplatesTable() {
           />
         </PageToolbar>
       }
+
+      renderMobileCard={(item) => <TemplateMobileCard template={item} />}
     />
   );
 }

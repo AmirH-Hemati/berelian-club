@@ -6,7 +6,16 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@repo/ui";
-import { Bell, LogOut, Moon, Sun, User, UserRound } from "lucide-react";
+import {
+  Bell,
+  ChevronDown,
+  FolderDown,
+  LogOut,
+  Moon,
+  Sun,
+  User,
+  UserRound,
+} from "lucide-react";
 import { useTheme } from "next-themes";
 import { Avatar, AvatarFallback, AvatarImage } from "@repo/ui";
 import { Button } from "@repo/ui";
@@ -17,10 +26,18 @@ import NotificationsDropdown from "../features/notifications/components/Notifica
 import Link from "next/link";
 import { Suspense } from "react";
 import { useUnreadNotificationsCount } from "@/features/notifications/hooks/useUnreadNotificationsCount";
+import { UserType } from "@repo/schema";
+
+const roleLabels: Partial<Record<UserType["role"], string>> = {
+  admin: "مدیر سیستم",
+  reception: "پذیرش",
+  consultant: "مشاور",
+};
+
 export default function Navbar() {
   const { user, isLoading } = useUser();
   const { setTheme } = useTheme();
-  const { unreadCount , isLoading:isUnreading } = useUnreadNotificationsCount();
+  const { unreadCount, isLoading: isUnreading } = useUnreadNotificationsCount();
   const { logout, isLogouting } = useLogout();
 
   const imageUrl = user?.photo
@@ -74,13 +91,31 @@ export default function Navbar() {
           {isLoading ? (
             <Spinner />
           ) : (
-            <DropdownMenuTrigger className="cursor-pointer">
-              <Avatar className="relative size-10 rounded-xl border-border/70 bg-background hover:bg-muted">
-                <AvatarImage src={imageUrl} />
-                <AvatarFallback>
-                  {user?.firstName?.[0] + user?.lastName?.[0]}
-                </AvatarFallback>
-              </Avatar>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="h-12 gap-3 rounded-xl px-2">
+                <ChevronDown className="size-4 text-muted-foreground" />
+
+                <div className="hidden flex-col items-start md:flex">
+                  <span className="text-200 font-medium">
+                    {user?.firstName} {user?.lastName}
+                  </span>
+
+                  <span className="text-xs text-muted-foreground">
+                    {user?.role
+                      ? (roleLabels[user.role as UserType["role"]] ?? "کاربر")
+                      : "کاربر"}
+                  </span>
+                </div>
+
+                <Avatar className="size-10 rounded-xl">
+                  <AvatarImage src={imageUrl} />
+
+                  <AvatarFallback className="rounded-xl bg-primary/10 text-primary">
+                    {user?.firstName?.[0]}
+                    {user?.lastName?.[0]}
+                  </AvatarFallback>
+                </Avatar>
+              </Button>
             </DropdownMenuTrigger>
           )}
 
@@ -113,6 +148,16 @@ export default function Navbar() {
                     {unreadCount > 99 ? "99+" : unreadCount}
                   </Badge>
                 )}
+              </Link>
+            </DropdownMenuItem>
+
+            <DropdownMenuItem asChild>
+              <Link
+                href="/received-files"
+                className="flex cursor-pointer items-center gap-2"
+              >
+                <FolderDown className="size-4" />
+                فایل‌های دریافتی
               </Link>
             </DropdownMenuItem>
 

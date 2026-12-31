@@ -14,6 +14,7 @@ import { Spinner } from "@repo/ui";
 
 import { useAppointments } from "../hooks/useAppointments";
 import { columns } from "./columns";
+import { AppointmentMobileCard } from "./AppointmentMobileCard";
 
 export default function AppointmentsTable() {
   const { appointments, pagination, isLoading, isError, refetch, error } =
@@ -83,6 +84,10 @@ export default function AppointmentsTable() {
           <FilterButton config={appointmentFiltersConfig} />
         </PageToolbar>
       }
+
+      renderMobileCard={(appointment) => (
+        <AppointmentMobileCard appointment={appointment} />
+      )}
     />
   );
 }

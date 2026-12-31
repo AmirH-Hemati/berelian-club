@@ -1,7 +1,7 @@
 "use client";
 
-import SearchFilter from "@/components/SearchFilter";
 import { PaginationControls } from "@/features/files/components/PaginationControls";
+import { RequestType } from "@repo/schema";
 
 import {
   Card,
@@ -11,24 +11,11 @@ import {
   AvatarImage,
   Badge,
 } from "@repo/ui";
+import { ReactNode } from "react";
 
-import type { ReactNode } from "react";
-
-export type ActiveRequest = {
-  _id: string;
-  type: "renew_contract" | "increase_capital" | "decrease_capital";
-  description: string;
-  investor: {
-    _id: string;
-    firstName: string;
-    lastName: string;
-    photo?: string;
-  };
-  unreadCount: number;
-};
-
+type RequestTypeWithUnreadCount = RequestType & { unreadCount: number };
 type Props = {
-  requests: ActiveRequest[];
+  requests: RequestTypeWithUnreadCount[];
   selectedRequestId?: string;
   onSelectRequest: (requestId: string) => void;
   children: ReactNode;
@@ -36,10 +23,11 @@ type Props = {
   totalPages: number;
 };
 
-const requestTypeLabels: Record<ActiveRequest["type"], string> = {
+const requestTypeLabels: Record<RequestType["type"], string> = {
   renew_contract: "تمدید قرارداد",
   increase_capital: "افزایش سرمایه",
   decrease_capital: "کاهش سرمایه",
+  cancel_contract: "لغو قرارداد",
 };
 
 export function ChatLayout({
@@ -53,26 +41,11 @@ export function ChatLayout({
   return (
     <div
       dir="rtl"
-      className="grid h-full min-h-0 grid-cols-1 gap-4 overflow-hidden lg:grid-cols-[2fr_minmax(0,4fr)]"
+      className="grid h-full min-h-0 grid-cols-1 gap-4 overflow-hidden lg:grid-cols-[320px_minmax(0,1fr)]"
     >
       <Card className="flex h-full min-h-0 flex-col overflow-hidden">
-        {/* Header */}
-        <div className="shrink-0 space-y-3 border-b px-4">
-          <div>
-            <h2 className="text-200 font-semibold">درخواست‌ها</h2>
-
-            <p className="mt-1 text-100 text-muted-foreground">
-              برای مشاهده گفتگو، یک درخواست را انتخاب کنید.
-            </p>
-          </div>
-
-          {/* Search */}
-          <SearchFilter />
-        </div>
-
-        {/* Requests List */}
         <ScrollArea className="min-h-0 flex-1">
-          <div className="space-y-1.5 p-2">
+          <div className="space-y-1.5 p-2 divide-y-2">
             {requests.length === 0 ? (
               <p className="py-8 text-center text-200 text-muted-foreground">
                 درخواست فعالی وجود ندارد.
@@ -99,7 +72,7 @@ export function ChatLayout({
                     <div className="flex min-w-0 items-center justify-between gap-2">
                       <div className="flex min-w-0 items-center gap-2">
                         <span
-                          className={`h-2 w-2 shrink-0 rounded-full ${
+                          className={`size-2 shrink-0 rounded-full ${
                             isSelected ? "bg-primary" : "bg-muted-foreground/30"
                           }`}
                         />
@@ -152,7 +125,6 @@ export function ChatLayout({
           </div>
         </ScrollArea>
 
-        {/* Pagination */}
         {totalPages > 1 && (
           <div className="shrink-0 border-t px-3 py-1">
             <PaginationControls page={page} totalPages={totalPages} />
@@ -160,7 +132,6 @@ export function ChatLayout({
         )}
       </Card>
 
-      {/* Chat */}
       <section className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border bg-card">
         {children}
       </section>

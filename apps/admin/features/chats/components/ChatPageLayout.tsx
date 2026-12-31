@@ -6,14 +6,20 @@ import {
   useRouter,
   useSearchParams,
 } from "next/navigation";
-import { Spinner } from "@repo/ui";
+
+import { Spinner, useSidebar } from "@repo/ui";
 import { MessagesSquare } from "lucide-react";
+
+import PageHeader from "@/components/PageHeader";
+import SearchFilter from "@/components/SearchFilter";
+import { SortSelect } from "@/components/SortSelect";
 
 import { useMyActiveRequests } from "@/features/requests/hooks/useMyActiveRequests";
 import { ChatLayout } from "@/features/chats/components/ChatLayout";
 import { ChatPage } from "@repo/chat";
 import { useMarkMessagesAsRead } from "../hooks/useMarkMessagesAsRead";
 import { SendFileModal } from "@/features/files/components/SendFileModal";
+import { useEffect } from "react";
 
 export default function ChatPageLayout() {
   const { requests, pagination, isLoading } = useMyActiveRequests();
@@ -22,8 +28,10 @@ export default function ChatPageLayout() {
   const { requestId } = useParams<{ requestId?: string }>();
   const pathname = usePathname();
   const router = useRouter();
-
   const searchParams = useSearchParams();
+
+  const { setOpen, setOpenMobile, isMobile } = useSidebar();
+
 
   const handleSelectRequest = (selectedRequestId: string) => {
     if (selectedRequestId !== requestId) {
@@ -41,36 +49,54 @@ export default function ChatPageLayout() {
     });
   };
 
-  if (isLoading) return <Spinner />;
+  useEffect(() => {
+    if (isMobile) {
+      setOpenMobile(false);
+    } else {
+      setOpen(false);
+    }
+  }, [isMobile, setOpen, setOpenMobile]);
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-72 items-center justify-center">
+        <Spinner className="size-7" />
+      </div>
+    );
+  }
 
   return (
-    <div className="flex h-[calc(100dvh-5rem)] flex-col gap-5 ">
+    <div
+      dir="rtl"
+      className="flex flex-col gap-5"
+    >
       {/* Page Header */}
-      <div className="shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <MessagesSquare className="size-5" />
-          </div>
+      <PageHeader
+        title="گفتگوهای فعال"
+        description="مشاهده و مدیریت گفتگوهای مربوط به درخواست‌های تأییدشده"
+        icon={MessagesSquare}
+      />
 
-          <div>
-            <h1 className="text-400 font-bold text-foreground">
-              گفتگوهای فعال
-            </h1>
+      {/* Filters */}
+      <div className="flex shrink-0 flex-wrap justify-between items-center gap-3">
+        <SearchFilter />
 
-            <p className="mt-1 text-200 text-muted-foreground">
-              مشاهده و مدیریت گفتگوهای مربوط به درخواست‌های تأییدشده
-            </p>
-          </div>
-        </div>
+        <SortSelect
+          items={[
+            { label: "جدیدترین", value: "-createdAt" },
+            { label: "قدیمی‌ترین", value: "createdAt" },
+          ]}
+        />
       </div>
 
-      <div >
+      {/* Requests & Chat */}
+      <div className="min-h-0 flex-1">
         <ChatLayout
-          requests={requests}
+          requests={requests ?? []}
           selectedRequestId={requestId}
           onSelectRequest={handleSelectRequest}
-          page={pagination?.page}
-          totalPages={pagination?.totalPages}
+          page={pagination?.page ?? 1}
+          totalPages={pagination?.totalPages ?? 1}
         >
           <ChatPage
             renderSendFileIconAction={({

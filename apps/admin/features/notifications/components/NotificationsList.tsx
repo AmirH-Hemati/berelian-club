@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { Badge, Button, Spinner, cn } from "@repo/ui";
+import { Button, Spinner, cn } from "@repo/ui";
 
 import {
   Bell,
@@ -22,8 +22,8 @@ import { useMarkNotificationAsRead } from "../hooks/useMarkNotificationAsRead";
 import { useMyNotifications } from "../hooks/useMyNotifications";
 import { useUnreadNotificationsCount } from "../hooks/useUnreadNotificationsCount";
 
-import { notificationTypes } from "../data/notificationTypes";
 import { PaginationControls } from "@/features/files/components/PaginationControls";
+import { notificationTypes } from "../data/notificationTypes";
 import { NotificationFilter } from "./NotificationFilter";
 
 export default function NotificationsList() {
@@ -36,7 +36,7 @@ export default function NotificationsList() {
 
   const hasNotifications = notifications.length > 0;
   const hasReadNotifications = notifications.some(
-    (notification) => notification.isRead,
+  (notification:any) => notification.isRead,
   );
 
   return (
@@ -44,21 +44,6 @@ export default function NotificationsList() {
       {/* List toolbar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
-          <h2 className="font-semibold text-foreground">اعلان‌های شما</h2>
-
-          {unreadCount > 0 && (
-            <Badge
-              variant="secondary"
-              className="rounded-full bg-primary/10 text-primary"
-            >
-              {unreadCount} خوانده‌نشده
-            </Badge>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <NotificationFilter />
-
           {unreadCount > 0 && (
             <Button
               variant="ghost"
@@ -75,14 +60,13 @@ export default function NotificationsList() {
               خواندن همه
             </Button>
           )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <NotificationFilter />
 
           {hasReadNotifications && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-10 gap-2 text-destructive hover:bg-destructive/10 hover:text-destructive"
-              disabled
-            >
+            <Button variant="destructive" size="sm" className="h-10">
               <Trash2 className="size-4" />
               حذف خوانده‌شده‌ها
             </Button>
@@ -125,7 +109,7 @@ export default function NotificationsList() {
         </div>
       ) : (
         /* Notifications */
-        <div className="space-y-3">
+        <div className="space-y-3 grid grid-cols-1 lg:grid-cols-2 gap-2 ">
           {notifications.map((notif: NotificationType) => {
             const config = notificationTypes[
               notif.type as keyof typeof notificationTypes

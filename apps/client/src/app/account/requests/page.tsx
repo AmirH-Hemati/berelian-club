@@ -5,14 +5,13 @@ import { Suspense } from "react";
 
 export default function Page() {
   return (
-    <div className="mt-4">
-      <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+    <div className="mt-4 space-y-4">
         <RequestsHeader />
 
+      
         <Suspense fallback={<Spinner />}>
           <RequestsTable />
         </Suspense>
-      </div>
     </div>
   );
 }

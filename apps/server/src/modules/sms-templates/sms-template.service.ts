@@ -44,8 +44,8 @@ export class SmsTemplateService {
 
     const templates = await features.query
       .select("-isDeleted")
-      .populate("createdBy", "firstName lastName")
-      .populate("updatedBy", "firstName lastName");
+      .populate("createdBy", "firstName lastName photo")
+      .populate("updatedBy", "firstName lastName photo");
 
     return {
       templates,

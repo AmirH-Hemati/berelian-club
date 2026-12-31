@@ -290,32 +290,36 @@ export class RequestService {
     return request;
   }
 
-  async getUserRequests(userId: string, query: Record<string, unknown>) {
-    const features = new ApiFeatures(
+  getUserRequests = async (
+    userId: string,
+    queryString: Record<string, any>,
+  ) => {
+    const features = new ApiFeatures<RequestDocument>(
       RequestModel.find({
         investor: userId,
       }),
-      query,
-    )
-      .filter()
-      .search()
-      .sort()
-      .fields();
+      queryString,
+    );
 
-    const { total, limit, page, totalPages } = await features.pagination();
+    features.filter();
+
+    await features.searchReference(UserModel, "assignedTo", [
+      "firstName",
+      "lastName",
+      "phoneNumber",
+    ]);
+
+    features.sort().fields();
+
+    const pagination = await features.pagination();
 
     const requests = await features.query;
 
     return {
-      requests,
-      pagination: {
-        totalPages,
-        total,
-        limit,
-        page,
-      },
+      data: requests,
+      pagination,
     };
-  }
+  };
 
   async getTodayRequests() {
     const startOfDay = new Date();

@@ -80,7 +80,7 @@ export const getUserRequests = CatchError(async (req, res) => {
 
   return res.status(200).json({
     status: "success",
-    data: result.requests,
+    data: result.data,
     pagination: result.pagination,
   });
 });
@@ -104,7 +104,7 @@ export const getUserRequestsByParams = CatchError(async (req, res) => {
 
   return res.status(200).json({
     status: "success",
-    data: result.requests,
+    data: result.data,
     pagination: result.pagination,
   });
 });

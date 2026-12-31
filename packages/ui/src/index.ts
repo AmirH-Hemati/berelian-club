@@ -10,6 +10,7 @@ export { default as NotFoundComponent } from "./components/NotFoundComponent";
 export { default as InfoItem } from "./components/InfoItem";
 export { default as SectionTitle } from "./components/SectionTitle";
 
+
 export * from "./components/ui/button";
 export * from "./components/ui/accordion";
 export * from "./components/ui/alert";

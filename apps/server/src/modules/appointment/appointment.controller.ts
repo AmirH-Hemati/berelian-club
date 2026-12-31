@@ -110,12 +110,12 @@ export const getUserAppointmentsController = CatchError(
   async (req: Request, res: Response) => {
     const userId = (req.user as UserDocument)._id.toString();
 
-    const { appointments, pagination } =
+    const { data, pagination } =
       await appointmentService.getUserAppointments(userId, req.query);
 
     return res.status(200).json({
       status: "success",
-      data: appointments,
+      data: data,
       pagination,
     });
   },
@@ -125,12 +125,12 @@ export const getUserAppointmentsByParamsController = CatchError(
   async (req: Request, res: Response) => {
     const userId = req.params.id as string;
 
-    const { appointments, pagination } =
+    const { data, pagination } =
       await appointmentService.getUserAppointments(userId, req.query);
 
     return res.status(200).json({
       status: "success",
-      data: appointments,
+      data: data,
       pagination,
     });
   },

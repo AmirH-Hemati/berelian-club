@@ -13,6 +13,7 @@ import { SortSelect } from "@/components/SortSelect";
 import { QuickFilterSelect } from "@/components/QuickFilterSelect";
 import { useUser } from "@repo/auth";
 import { Spinner } from "@repo/ui";
+import { RequestMobileCard } from "./RequestMobileCard";
 
 export default function RequestsTable() {
   const { requests, pagination, isLoading, isError, refetch, error } =
@@ -90,6 +91,7 @@ export default function RequestsTable() {
           <FilterButton config={requestFiltersConfig} />
         </PageToolbar>
       }
+      renderMobileCard={(request) => <RequestMobileCard request={request} />}
     />
   );
 }

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { UserType } from "./user.schema.js";
 
 export const smsRecipientRoleSchema = z.enum([
   "all",
@@ -29,7 +30,7 @@ export type SmsCampaign = {
     variables: string[];
   };
   recipientRole: "all" | "investor" | "admin" | "consultant" | "reception";
-  createdBy: string;
+  createdBy: UserType;
   totalRecipients: number;
   queuedCount: number;
   sentCount: number;

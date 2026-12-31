@@ -47,7 +47,7 @@ export default function AddNewRequest() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>ثبت درخواست جدید</Button>
+        <Button className="h-10">ثبت درخواست جدید</Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>

@@ -9,5 +9,12 @@ export default function Typebadge<T extends Record<string, { label: string }>>({
   type,
 }: Props<T>) {
   const { label } = types[type];
-  return <Badge variant="secondary">{label}</Badge>;
+  return (
+    <Badge
+      variant="secondary"
+      className="rounded-full px-2.5 py-1 text-[11px] font-medium"
+    >
+      {label}
+    </Badge>
+  );
 }

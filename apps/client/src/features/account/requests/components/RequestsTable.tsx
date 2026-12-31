@@ -7,11 +7,6 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
   Button,
   TableSkeleton,
   StatusBadge,
@@ -19,17 +14,21 @@ import {
 
 import { PaginationControls } from "@/components/PaginationControls";
 
-import { MoreHorizontalIcon, MessageCircle, Eye } from "lucide-react";
-import Link from "next/link";
+import { MoreHorizontalIcon, MessageCircle } from "lucide-react";
+
+import type { RequestType } from "@repo/schema";
 
 import { typesMap } from "../data/typesMap";
 import { useRequests } from "../hooks/useRequests";
 
 import Typebadge from "./Typebadge";
 import ReceptionInfo from "./ReceptionInfo";
+import RequestsToolbar from "./RequestsToolbar";
+import RequestMobileCard from "./RequestMobileCard";
+
 import { convertDate } from "@/utils/helper";
-import { DeleteRequestDialog } from "./DeleteRequestDialog";
-import { RequestType } from "@repo/schema";
+import RequestActions from "./RequestActions";
+import PersonInfo from "@/components/PersonInfo";
 
 export default function RequestsTable() {
   const { requests, pagination, isLoading, isError, error, refetch } =
@@ -38,173 +37,136 @@ export default function RequestsTable() {
   if (isLoading) return <TableSkeleton />;
 
   return (
-    <div className="flex flex-col">
-      <div className="w-full overflow-x-auto">
-        <Table>
-          <TableHeader>
-            <TableRow className="bg-muted/40 hover:bg-muted/40">
-              <TableHead className="h-12 px-4 text-right font-semibold">
-                مسئول پیگیری
-              </TableHead>
+    <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+      {/* Toolbar */}
+      <RequestsToolbar />
 
-              <TableHead className="h-12 px-4 text-right font-semibold">
-                نوع درخواست
-              </TableHead>
+      {/* Error */}
+      {isError ? (
+        <div className="flex flex-col items-center justify-center gap-3 p-6 py-12 text-center">
+          <div className="flex size-11 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+            <MoreHorizontalIcon className="size-5" />
+          </div>
 
-              <TableHead className="h-12 px-4 text-right font-semibold">
-                تاریخ ثبت
-              </TableHead>
+          <p className="text-200 text-muted-foreground">
+            {error?.message || "خطا در دریافت درخواست‌ها"}
+          </p>
 
-              <TableHead className="h-12 px-4 text-right font-semibold">
-                زمان تکمیل
-              </TableHead>
+          <Button variant="outline" size="sm" onClick={() => refetch()}>
+            تلاش مجدد
+          </Button>
+        </div>
+      ) : requests?.length === 0 ? (
+        /* Empty State */
+        <div className="flex flex-col items-center justify-center gap-2 px-4 py-12 text-center">
+          <div className="mb-1 flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+            <MessageCircle className="size-5" />
+          </div>
 
-              <TableHead className="h-12 px-4 text-right font-semibold">
-                وضعیت
-              </TableHead>
+          <p className="text-200 font-medium text-foreground">
+            درخواستی یافت نشد
+          </p>
 
-              <TableHead className="whitespace-nowrap text-center">
-                جزئیات / عملیات
-              </TableHead>
-            </TableRow>
-          </TableHeader>
+          <p className="text-100 text-muted-foreground">
+            درخواست‌های ثبت‌شده شما در این قسمت نمایش داده می‌شوند.
+          </p>
+        </div>
+      ) : (
+        <>
+          {/* Mobile Cards */}
+          <div className="space-y-3 p-3 md:hidden">
+            {requests?.map((request: RequestType) => (
+              <RequestMobileCard key={request._id} request={request} />
+            ))}
+          </div>
 
-          <TableBody>
-            {isError ? (
-              <TableRow>
-                <TableCell colSpan={7} className="h-40 text-center">
-                  <div className="flex flex-col items-center justify-center gap-3">
-                    <div className="flex size-11 items-center justify-center rounded-full bg-destructive/10 text-destructive">
-                      <MoreHorizontalIcon className="size-5" />
-                    </div>
+          {/* Desktop Table */}
+          <div className="hidden w-full overflow-x-auto md:block">
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-muted/40 hover:bg-muted/40">
+                  <TableHead className="h-12 px-4 text-right font-semibold">
+                    مسئول پیگیری
+                  </TableHead>
 
-                    <p className="  text-200   text-muted-foreground">
-                      {error?.message || "خطا در دریافت درخواست‌ها"}
-                    </p>
+                  <TableHead className="h-12 px-4 text-right font-semibold">
+                    نوع درخواست
+                  </TableHead>
 
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => refetch()}
-                    >
-                      تلاش مجدد
-                    </Button>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ) : requests?.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={7} className="h-40 text-center">
-                  <div className="flex flex-col items-center justify-center gap-2">
-                    <div className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                      <MessageCircle className="size-5" />
-                    </div>
+                  <TableHead className="h-12 px-4 text-right font-semibold">
+                    تاریخ ثبت
+                  </TableHead>
 
-                    <p className="  text-200   font-medium text-foreground">
-                      هنوز درخواستی ثبت نکرده‌اید
-                    </p>
+                  <TableHead className="h-12 px-4 text-right font-semibold">
+                    زمان تکمیل
+                  </TableHead>
 
-                    <p className="  text-100   text-muted-foreground">
-                      درخواست‌های ثبت‌شده شما در این قسمت نمایش داده می‌شوند.
-                    </p>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ) : (
-              requests?.map((request: RequestType) => (
-                <TableRow
-                  key={request._id}
-                  className="transition-colors hover:bg-muted/30"
-                >
-                  <TableCell className="px-4 py-4">
-                    <ReceptionInfo
-                      firstName={request.assignedTo?.firstName}
-                      lastName={request.assignedTo?.lastName}
-                      photo={request.assignedTo?.photo}
-                    />
-                  </TableCell>
+                  <TableHead className="h-12 px-4 text-right font-semibold">
+                    وضعیت
+                  </TableHead>
 
-                  <TableCell className="px-4 py-4">
-                    <Typebadge type={request.type} types={typesMap} />
-                  </TableCell>
-
-                  <TableCell className="px-4 py-4">
-                    {convertDate(request.createdAt)}
-                  </TableCell>
-
-                  <TableCell className="px-4 py-4">
-                    {request.completedAt
-                      ? convertDate(request.completedAt)
-                      : "تکمیل نشده است"}
-                  </TableCell>
-
-                  <TableCell className="px-4 py-4">
-                    <StatusBadge status={request.status} />
-                  </TableCell>
-
-                  <TableCell className="px-4 py-4">
-                    <div className="flex justify-center">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="size-9 rounded-lg"
-                          >
-                            <MoreHorizontalIcon className="size-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-
-                        <DropdownMenuContent align="end" className="w-48">
-                          {["approved", "completed"].includes(
-                            request.status,
-                          ) && (
-                            <>
-                              <DropdownMenuItem asChild>
-                                <Link
-                                  href={`/account/chat/${request._id}`}
-                                  className="flex cursor-pointer items-center gap-2"
-                                >
-                                  <MessageCircle className="size-4" />
-                                  مشاهده تاریخچه گفتگو
-                                </Link>
-                              </DropdownMenuItem>
-
-                              <DropdownMenuSeparator />
-                            </>
-                          )}
-                          <DropdownMenuItem asChild>
-                            <Link
-                              href={`requests/${request._id}`}
-                              className="flex cursor-pointer items-center gap-2"
-                            >
-                              <Eye className="size-4" />
-                              مشاهده جزئیات
-                            </Link>
-                          </DropdownMenuItem>
-
-                          {request.status === "pending" && (
-                            <>
-                              <DropdownMenuSeparator />
-                              <DropdownMenuItem asChild>
-                                <DeleteRequestDialog
-                                  fullWidth
-                                  requestId={request._id}
-                                />
-                              </DropdownMenuItem>
-                            </>
-                          )}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                  </TableCell>
+                  <TableHead className="whitespace-nowrap text-center">
+                    جزئیات / عملیات
+                  </TableHead>
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
+              </TableHeader>
 
+              <TableBody>
+                {requests?.map((request: RequestType) => (
+                  <TableRow
+                    key={request._id}
+                    className="transition-colors hover:bg-muted/30"
+                  >
+                    {/* مسئول پیگیری */}
+                    <TableCell className="px-4 py-4">
+                      <PersonInfo
+                        firstName={request.assignedTo?.firstName}
+                        lastName={request.assignedTo?.lastName}
+                        photo={request.assignedTo?.photo}
+                        subtitle="مسئول پیگیری"
+                        fallbackName="در انتظار تخصیص مسئول"
+                      />
+                    </TableCell>
+
+                    {/* نوع درخواست */}
+                    <TableCell className="px-4 py-4">
+                      <Typebadge type={request.type} types={typesMap} />
+                    </TableCell>
+
+                    {/* تاریخ ثبت */}
+                    <TableCell className="px-4 py-4">
+                      {convertDate(request.createdAt)}
+                    </TableCell>
+
+                    {/* زمان تکمیل */}
+                    <TableCell className="px-4 py-4">
+                      {request.completedAt ? (
+                        convertDate(request.completedAt)
+                      ) : (
+                        <span className="text-muted-foreground">
+                          تکمیل نشده است
+                        </span>
+                      )}
+                    </TableCell>
+
+                    {/* وضعیت */}
+                    <TableCell className="px-4 py-4">
+                      <StatusBadge status={request.status} />
+                    </TableCell>
+
+                    {/* عملیات */}
+                    <TableCell className="px-4 py-4">
+                      <RequestActions request={request} />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </>
+      )}
+
+      {/* Pagination */}
       {!isError && (pagination?.totalPages ?? 0) > 1 && (
         <div className="border-t border-border px-4 py-3">
           <PaginationControls

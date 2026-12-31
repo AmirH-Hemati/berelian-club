@@ -45,7 +45,7 @@ export default function AppSidebar() {
     >
       <SidebarHeader className="py-4">
         <SidebarMenu>
-          <SidebarMenuItem >
+          <SidebarMenuItem className="h-10">
             <SidebarMenuButton  asChild onClick={handleNavigation}>
               <Link href="/">
                 <Image
@@ -57,7 +57,7 @@ export default function AppSidebar() {
                   className="size-10 shrink-0 object-contain"
                 />
 
-                <span className="font-bold">پنل ادمین برلیان</span>
+                <span className="font-bold text-400">پنل ادمین برلیان</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

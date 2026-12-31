@@ -3,10 +3,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { getMyNotifications } from "../services/notificationsService";
 import { useTableQuery } from "@/hooks/useTableQuery";
+import { useSearchParams } from "next/navigation";
 
 export function useMyNotifications() {
-  const query = useTableQuery();
+  const searchParams = useSearchParams();
+  const tableQuery = useTableQuery();
 
+  const query = {
+    ...tableQuery,
+    sort: searchParams.get("sort") || "-createdAt",
+  };
   const {
     data = {},
     isLoading,
@@ -14,7 +20,7 @@ export function useMyNotifications() {
     refetch,
     error,
   } = useQuery({
-    queryKey: ["notifications", query.page, query.limit, query.search],
+    queryKey: ["notifications", query],
     queryFn: () => getMyNotifications(query),
   });
 
