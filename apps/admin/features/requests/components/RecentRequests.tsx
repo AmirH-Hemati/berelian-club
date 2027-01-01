@@ -2,6 +2,7 @@
 import {
   FileQuestion,
   FileText,
+  FileX,
   TrendingDown,
   TrendingUp,
   UserRound,
