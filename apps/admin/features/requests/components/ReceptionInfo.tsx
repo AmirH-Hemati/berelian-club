@@ -24,21 +24,25 @@ export function ReceptionInfo({
     : undefined;
 
   return (
-    <div className="flex min-w-0 items-center gap-3">
-      <Avatar className="size-9 shrink-0 rounded-xl border border-border">
-        <AvatarImage src={imageUrl} alt={fullName} />
+    <div className="flex min-w-0 items-center lg:gap-3">
+      {/* Avatar - Desktop Only */}
+      <div className="hidden shrink-0 lg:block">
+        <Avatar className="size-9 rounded-xl border border-border">
+          <AvatarImage src={imageUrl} alt={fullName} />
 
-        <AvatarFallback className="rounded-xl bg-muted text-xs font-bold text-muted-foreground">
-          {initials}
-        </AvatarFallback>
-      </Avatar>
+          <AvatarFallback className="rounded-xl bg-muted text-xs font-bold text-muted-foreground">
+            {initials}
+          </AvatarFallback>
+        </Avatar>
+      </div>
 
+      {/* Reception Information */}
       <div className="min-w-0">
         <p className="truncate text-sm font-medium text-foreground">
           {fullName}
         </p>
 
-        <p className="mt-1 text-xs text-muted-foreground">
+        <p className="mt-1 hidden text-xs text-muted-foreground lg:block">
           {user ? label : "در انتظار تخصیص"}
         </p>
       </div>

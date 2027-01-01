@@ -69,7 +69,7 @@ export function QuickFilterSelect({
 
   return (
     <Select value={selectedValue} onValueChange={handleChange}>
-      <SelectTrigger className="h-10! w-48 gap-2">
+      <SelectTrigger className="h-10!  gap-2">
         <ListFilter className="size-4 shrink-0 text-muted-foreground" />
 
         <SelectValue placeholder={placeholder} />

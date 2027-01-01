@@ -14,3 +14,10 @@ export async function getConsultantDashboard() {
   const { data } = await axiosInstance.get("/dashboard/consultant");
   return data.data;
 }
+
+
+export async function getSidebarStats() {
+  const { data } = await axiosInstance.get("/dashboard/sidebarStats");
+
+  return data.data;
+}

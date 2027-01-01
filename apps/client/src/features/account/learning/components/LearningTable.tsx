@@ -44,17 +44,7 @@ export default function LearningTable() {
       "
     >
       {/* Toolbar */}
-      <div
-        className="
-          rounded-xl border border-border/70
-          bg-card shadow-sm
-          md:rounded-none md:border-0
-          md:border-b md:border-border/60
-          md:shadow-none
-        "
-      >
-        <LearningToolbar />
-      </div>
+      <LearningToolbar />
 
       {/* Error State */}
       {isError ? (

@@ -11,7 +11,7 @@ import { CreateSmsTemplateDialog } from "@/features/sms-templates/components/Cre
 
 export default function SmsTemplatesPage() {
   return (
-    <div dir="rtl" className="space-y-6 p-6">
+    <div dir="rtl" className="space-y-6 mt-5">
       <PageHeader
         title="مدیریت قالب‌های پیامکی"
         description="مشاهده و مدیریت قالب‌های پیامک سامانه"

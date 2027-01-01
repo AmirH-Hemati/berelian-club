@@ -18,7 +18,6 @@ type SidebarItem = {
   icon: LucideIcon;
   href: string;
 };
-
 type SidebarGroup = {
   label: string;
   items: SidebarItem[];

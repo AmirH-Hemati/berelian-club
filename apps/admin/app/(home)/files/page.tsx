@@ -13,17 +13,25 @@ import { SendFileToAllModal } from "@/features/files/components/SendFileToAllMod
 export default function Page() {
   return (
     <div className="mt-5 space-y-6">
-      <PageHeader
-        title="مدیریت فایل‌ها"
-        description="مدیریت، بارگذاری و ارسال فایل‌های آموزشی و منابع کاربران"
-        icon={Files}
-        action={
-          <div className="flex flex-wrap items-center gap-2">
-            <AddNewFile />
-            <SendFileToAllModal />
-          </div>
-        }
-      />
+  <PageHeader
+  title="مدیریت فایل‌ها"
+  description="مدیریت، بارگذاری و ارسال فایل‌های آموزشی و منابع کاربران"
+  icon={Files}
+  action={
+    <div
+      className="
+        flex w-full flex-wrap items-center gap-2
+        max-lg:[&>*]:min-w-[140px]
+        max-lg:[&>*]:flex-1
+        max-lg:[&>*]:basis-[140px]
+        lg:w-auto lg:flex-nowrap lg:justify-end
+      "
+    >
+      <AddNewFile />
+      <SendFileToAllModal />
+    </div>
+  }
+/>
 
       <Suspense fallback={<PageSpinner />}>
         <FilesTable />

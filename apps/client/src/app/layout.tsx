@@ -1,31 +1,42 @@
 import type { Metadata } from "next";
-import { ThemeProvider } from "@/components/providers/ThemeProviders";
-import { DirectionProvider } from "@repo/ui";
-import { cn } from "@repo/ui";
+
 import { Vazirmatn } from "next/font/google";
-import { ToastContainer } from "react-toastify";
-import "./globals.css";
+
+import { ThemeProvider } from "@/components/providers/ThemeProviders";
 import QueryProvider from "@/components/providers/QueryClientProvider";
+import ToastProvider from "@/components/providers/ToastProvider";
+
+import { DirectionProvider } from "@repo/ui";
+
 import { AuthListener } from "@/components/AuthListener";
+
+import "./globals.css";
 
 const vazirmatn = Vazirmatn({
   subsets: ["arabic"],
+  variable: "--font-vazirmatn",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "باشگاه سرمایه گذارانان برلیان",
-    template: "%s | باشگاه سرمایه گذارانان برلیان",
+    default: "باشگاه مشتریان برلیان",
+    template: "%s | باشگاه برلیان",
   },
+
   description:
-    "باشگاه سرمایه گذارانان برلیان؛ مدیریت قراردادها، مشاهده وضعیت قرارداد، پیگیری درخواست‌ها، اعلان‌ها و بهره‌مندی از خدمات اختصاصی اعضا.",
-  applicationName: "باشگاه سرمایه گذارانان برلیان",
+    "باشگاه مشتریان سبدگردان برلیان؛ مدیریت قراردادها، پیگیری درخواست‌ها، دریافت اعلان‌ها و دسترسی به خدمات اختصاصی اعضای باشگاه.",
+
+  applicationName: "باشگاه مشتریان برلیان",
+
   keywords: [
     "برلیان",
-    "باشگاه سرمایه گذارانان",
-    "سرمایه گذاری",
+    "سبدگردان برلیان",
+    "باشگاه مشتریان برلیان",
+    "باشگاه مشتریان",
+    "سرمایه‌گذاری",
     "مدیریت قرارداد",
-    "اعلان ها",
+    "پیگیری درخواست‌ها",
   ],
 };
 
@@ -39,14 +50,12 @@ export default function RootLayout({
       lang="fa"
       dir="rtl"
       suppressHydrationWarning
-      className="scroll-smooth"
+      className={`${vazirmatn.variable} scroll-smooth`}
     >
-      <body
-        suppressHydrationWarning
-        className={cn(vazirmatn.className, "antialiased")}
-      >
+      <body className="font-sans antialiased">
         <QueryProvider>
           <AuthListener />
+
           <DirectionProvider dir="rtl">
             <ThemeProvider
               attribute="class"
@@ -55,20 +64,11 @@ export default function RootLayout({
               disableTransitionOnChange
             >
               {children}
+
+              <ToastProvider />
             </ThemeProvider>
           </DirectionProvider>
         </QueryProvider>
-        <ToastContainer
-          position="top-right"
-          autoClose={5000}
-          hideProgressBar={false}
-          newestOnTop={false}
-          closeOnClick={false}
-          rtl={true}
-          pauseOnFocusLoss
-          draggable
-          pauseOnHover
-        />
       </body>
     </html>
   );

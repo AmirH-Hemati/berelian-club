@@ -28,7 +28,9 @@ export default function HeroSection() {
             </div>
             <div className="w-px h-12 bg-border" />
             <div>
-              <span className="text-500 font-bold text-center block">۱۵۰۰+</span>
+              <span className="text-500 font-bold text-center block">
+                ۱۵۰۰+
+              </span>
               <span>عضو فعال</span>
             </div>
             <div className="w-px h-12 bg-border" />

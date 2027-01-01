@@ -8,7 +8,7 @@ function page() {
   const { user, isLoading } = useUser();
   if (isLoading) return <PageSpinner />;
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 ">
       <ProfileHeader user={user} />
       <PersonalInformation user={user} />
     </div>

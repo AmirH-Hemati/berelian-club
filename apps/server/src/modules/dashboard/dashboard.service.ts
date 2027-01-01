@@ -374,4 +374,16 @@ export class DashboardService {
       })(),
     ];
   }
+
+  async getSidebarStats() {
+    const [pendingRequests, pendingAppointments] = await Promise.all([
+      this.requestService.countNewRequests(),
+      this.appointmentService.countPendingAppointments(),
+    ]);
+
+    return {
+      pendingRequests,
+      pendingAppointments,
+    };
+  }
 }

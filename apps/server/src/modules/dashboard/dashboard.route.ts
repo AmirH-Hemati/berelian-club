@@ -2,6 +2,7 @@ import express from "express";
 import {
   getConsultantDashboardController,
   getReceptionDashboardController,
+  getSidebarStats,
   getStatsAdminDashboard,
   getStatsInvestorDashboard,
 } from "./dashboard.controller.js";
@@ -11,6 +12,8 @@ import { restrictTo } from "../../middlewares/authorization.middleware.js";
 const router = express.Router();
 
 router.use(protectedRoute);
+router.get("/sidebarStats", getSidebarStats);
+
 router.get("/investor", restrictTo("investor"), getStatsInvestorDashboard);
 
 router.get("/admin", restrictTo("admin"), getStatsAdminDashboard);

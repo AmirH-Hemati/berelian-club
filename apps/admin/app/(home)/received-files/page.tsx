@@ -7,7 +7,7 @@ import ReceivedFilesList from "@/features/files/components/ReceivedFilesList ";
 
 export default function ReceivedFilesPage() {
   return (
-    <div className=" space-y-6 p-4 sm:p-6">
+    <div className=" space-y-6 mt-5 ">
       <PageHeader
         title="فایل‌های دریافتی"
         description="مدیریت و دانلود فایل‌هایی که کاربران برای شما ارسال کرده‌اند."

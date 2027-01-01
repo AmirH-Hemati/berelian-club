@@ -42,7 +42,7 @@ export default function Navbar() {
     ? `${process.env.NEXT_PUBLIC_API_URL}/images/users/${user?.photo}`
     : undefined;
   return (
-    <nav className="flex items-center justify-between mb-4 pb-1 border-b">
+    <nav className="flex items-center justify-between mb-4 pb-4 border-b">
       <SidebarTrigger />
       <div className="flex items-center gap-2 md:gap-3">
         {/* notifications */}

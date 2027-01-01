@@ -11,7 +11,7 @@ import SmsCampaignsTable from "@/features/sms-campaigns/components/SmsCampaignsT
 
 export default function SmsCampaignsPage() {
   return (
-    <div dir="rtl" className="space-y-6 p-6">
+    <div dir="rtl" className="space-y-6 mt-5 ">
       <PageHeader
         title="کمپین‌های پیامکی"
         description="مشاهده، پیگیری و ایجاد ارسال گروهی پیامک"

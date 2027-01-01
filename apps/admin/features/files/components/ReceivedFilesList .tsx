@@ -2,18 +2,23 @@
 
 import { Badge, Button, Spinner, DownloadButton } from "@repo/ui";
 
-import { FolderOpen, CircleAlert, RefreshCw } from "lucide-react";
+import { FolderOpen, CircleAlert, RefreshCw, Trash2 } from "lucide-react";
 
 import { useMyFiles } from "../hooks/useMyFiles";
-import { formatFileSize, formatDate } from "@/utils/helper";
-import type { UserFileType } from "@repo/schema";
-import { PaginationControls } from "./PaginationControls";
+import { useDeleteFile } from "../hooks/useDeleteMyFile";
 
+import { formatFileSize, formatDate } from "@/utils/helper";
+
+import type { UserFileType } from "@repo/schema";
+
+import { PaginationControls } from "./PaginationControls";
 import { FILE_TYPE_CONFIG } from "./file-type-config";
 import { SortSelect } from "@/components/SortSelect";
 
 export default function ReceivedFilesList() {
   const { files, pagination, isLoading, isError, refetch } = useMyFiles();
+
+  const { deleteFile, isDeleting } = useDeleteFile();
 
   if (isLoading) {
     return (
@@ -85,6 +90,7 @@ export default function ReceivedFilesList() {
                 key={file._id}
                 className="rounded-2xl border border-border/70 bg-card p-4 transition-all duration-200 hover:border-primary/25 hover:shadow-sm"
               >
+                {/* File information */}
                 <div className="flex items-start gap-3">
                   <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-muted/70">
                     <Icon className={`size-6 ${config.iconClassName}`} />
@@ -113,18 +119,35 @@ export default function ReceivedFilesList() {
                   </div>
                 </div>
 
+                {/* File metadata */}
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                   <span>{formatFileSize(file.file?.size)}</span>
                   <span>{formatDate(file.createdAt)}</span>
                 </div>
 
-                <div className="mt-3 flex justify-end border-t border-border/60 pt-3">
+                {/* File actions */}
+                <div className="mt-3 flex items-center justify-end gap-2 border-t border-border/60 pt-3">
                   <DownloadButton
                     variant="menu"
                     fileId={file.file?._id}
                     originalName={file.file?.originalName ?? "file"}
                     source="userFiles"
                   />
+
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="gap-1.5 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                    disabled={isDeleting}
+                    onClick={() => deleteFile(file._id)}
+                  >
+                    {isDeleting ? (
+                      <Spinner className="size-4" />
+                    ) : (
+                      <Trash2 className="size-4" />
+                    )}
+                    حذف
+                  </Button>
                 </div>
               </div>
             );

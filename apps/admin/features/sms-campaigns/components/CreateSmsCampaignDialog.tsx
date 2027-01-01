@@ -113,7 +113,7 @@ export function CreateSmsCampaignDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="h-10 gap-2">
+        <Button className="h-10 gap-2 w-full sm:w-fit">
           <Plus className="size-4" />
           ایجاد کمپین جدید
         </Button>

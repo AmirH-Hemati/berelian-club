@@ -23,11 +23,13 @@ export function UserMobileCard({
 }: UserMobileCardProps) {
   return (
     <Card
+      dir="rtl"
       data-state={isSelected ? "selected" : undefined}
       className={cn(
         "w-full gap-0 overflow-hidden rounded-xl",
-        "border-border p-3.5 shadow-sm",
-        "transition-colors",
+        "border border-border/70 bg-card p-3.5 shadow-sm",
+        "transition-colors duration-200",
+
         "data-[state=selected]:border-primary/50",
         "data-[state=selected]:bg-primary/5",
       )}
@@ -57,14 +59,15 @@ export function UserMobileCard({
         {/* Email */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
-            <Mail className="size-4" />
+            <Mail className="size-4 shrink-0" />
+
             <span>ایمیل</span>
           </div>
 
           <span
             dir="ltr"
             title={user.email || ""}
-            className="min-w-0 truncate text-sm font-medium"
+            className="min-w-0 truncate text-sm font-medium text-foreground"
           >
             {user.email || "ثبت نشده"}
           </span>
@@ -73,11 +76,15 @@ export function UserMobileCard({
         {/* Phone */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
-            <Phone className="size-4" />
+            <Phone className="size-4 shrink-0" />
+
             <span>شماره موبایل</span>
           </div>
 
-          <span dir="ltr" className="text-sm font-medium tabular-nums">
+          <span
+            dir="ltr"
+            className="text-sm font-medium tabular-nums text-foreground"
+          >
             {user.phoneNumber || "ثبت نشده"}
           </span>
         </div>
@@ -85,7 +92,8 @@ export function UserMobileCard({
         {/* Role */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
-            <ShieldCheck className="size-4" />
+            <ShieldCheck className="size-4 shrink-0" />
+
             <span>نقش کاربر</span>
           </div>
 

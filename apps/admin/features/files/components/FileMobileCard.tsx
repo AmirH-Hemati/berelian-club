@@ -2,7 +2,7 @@
 
 import type { FileType } from "@repo/schema";
 
-import { Card, Checkbox } from "@repo/ui";
+import { Card, Checkbox, cn } from "@repo/ui";
 
 import { CalendarDays, FileText } from "lucide-react";
 
@@ -25,21 +25,32 @@ export function FileMobileCard({
 }: FileMobileCardProps) {
   return (
     <Card
+      dir="rtl"
       data-state={isSelected ? "selected" : undefined}
-      className="w-full gap-0 overflow-hidden rounded-xl border-border p-4 shadow-sm transition-colors data-[state=selected]:border-primary/50 data-[state=selected]:bg-primary/5"
+      className={cn(
+        "w-full gap-0 overflow-hidden rounded-xl",
+        "border border-border/70 bg-card p-3.5 shadow-sm",
+        "transition-colors duration-200",
+
+        "data-[state=selected]:border-primary/50",
+        "data-[state=selected]:bg-primary/5",
+      )}
     >
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
           {onSelectionChange && (
             <Checkbox
               checked={isSelected}
               onCheckedChange={(checked) => onSelectionChange(checked === true)}
               aria-label={`انتخاب فایل ${file.originalName}`}
+              className="shrink-0"
             />
           )}
 
-          <FileInfo file={file} />
+          <div className="min-w-0 flex-1">
+            <FileInfo file={file} />
+          </div>
         </div>
 
         <div className="shrink-0">
@@ -47,12 +58,12 @@ export function FileMobileCard({
         </div>
       </div>
 
-      {/* Information */}
-      <div className="mt-4 space-y-3 border-t border-border pt-4">
+      {/* File Information */}
+      <div className="mt-3 space-y-3 border-t border-border/60 pt-3">
         {/* File Type */}
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <FileText className="size-4" />
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <FileText className="size-4 shrink-0" />
 
             <span>نوع فایل</span>
           </div>
@@ -62,13 +73,13 @@ export function FileMobileCard({
 
         {/* Created At */}
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <CalendarDays className="size-4" />
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <CalendarDays className="size-4 shrink-0" />
 
             <span>تاریخ آپلود</span>
           </div>
 
-          <span className="text-sm font-medium text-foreground">
+          <span className="text-sm font-medium tabular-nums text-foreground">
             {formatDate(file.createdAt)}
           </span>
         </div>

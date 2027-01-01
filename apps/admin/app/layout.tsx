@@ -1,20 +1,28 @@
 import type { Metadata } from "next";
-import { Vazirmatn, Inter } from "next/font/google";
+
+import { Vazirmatn } from "next/font/google";
+
 import "./globals.css";
 
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import QueryProvider from "@/components/providers/QueryProvider";
-import { ToastContainer } from "react-toastify";
-import { cn } from "@repo/ui";
+import ToastProvider from "@/components/providers/ToastProvider";
+
 import { DirectionProvider } from "@repo/ui";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
-
-const vazirmatn = Vazirmatn({ subsets: ["arabic"] });
+const vazirmatn = Vazirmatn({
+  subsets: ["arabic"],
+  variable: "--font-vazirmatn",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  title: "admin panel",
-  description: "this is admin panel for website",
+  title: {
+    default: "پنل مدیریت باشگاه برلیان",
+    template: "%s | باشگاه برلیان",
+  },
+
+  description: "سامانه مدیریت و راهبری باشگاه مشتریان سبدگردان برلیان",
 };
 
 export default function RootLayout({
@@ -27,12 +35,9 @@ export default function RootLayout({
       lang="fa"
       dir="rtl"
       suppressHydrationWarning
-      className={cn("font-sans", inter.variable)}
+      className={vazirmatn.variable}
     >
-      <body
-        className={`${vazirmatn.className} antialiased `}
-        suppressHydrationWarning
-      >
+      <body className="font-sans antialiased" suppressHydrationWarning>
         <DirectionProvider dir="rtl">
           <QueryProvider>
             <ThemeProvider
@@ -43,19 +48,7 @@ export default function RootLayout({
             >
               {children}
 
-              <ToastContainer
-                position="top-right"
-                autoClose={5000}
-                hideProgressBar={false}
-                newestOnTop
-                closeOnClick
-                rtl
-                pauseOnFocusLoss
-                draggable
-                pauseOnHover
-                theme="light"
-                toastClassName="app-toast"
-              />
+              <ToastProvider />
             </ThemeProvider>
           </QueryProvider>
         </DirectionProvider>

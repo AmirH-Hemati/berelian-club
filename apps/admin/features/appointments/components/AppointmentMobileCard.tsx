@@ -27,11 +27,13 @@ export function AppointmentMobileCard({
 }: AppointmentMobileCardProps) {
   return (
     <Card
+      dir="rtl"
       data-state={isSelected ? "selected" : undefined}
       className={cn(
         "w-full gap-0 overflow-hidden rounded-xl",
-        "border-border p-3.5 shadow-sm",
-        "transition-colors",
+        "border border-border/70 bg-card p-3.5 shadow-sm",
+        "transition-colors duration-200",
+
         "data-[state=selected]:border-primary/50",
         "data-[state=selected]:bg-primary/5",
       )}
@@ -60,8 +62,9 @@ export function AppointmentMobileCard({
       <div className="mt-3 space-y-3 border-t border-border/60 pt-3">
         {/* Type */}
         <div className="flex items-center justify-between gap-3">
-          <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
-            <Video className="size-4" />
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Video className="size-4 shrink-0" />
+
             <span>نوع مشاوره</span>
           </div>
 
@@ -70,8 +73,9 @@ export function AppointmentMobileCard({
 
         {/* Status */}
         <div className="flex items-center justify-between gap-3">
-          <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
-            <Activity className="size-4" />
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Activity className="size-4 shrink-0" />
+
             <span>وضعیت مشاوره</span>
           </div>
 
@@ -80,24 +84,26 @@ export function AppointmentMobileCard({
 
         {/* Date */}
         <div className="flex items-center justify-between gap-3">
-          <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
-            <CalendarDays className="size-4" />
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <CalendarDays className="size-4 shrink-0" />
+
             <span>تاریخ مشاوره</span>
           </div>
 
-          <span className="text-sm font-medium tabular-nums">
+          <span className="text-sm font-medium tabular-nums text-foreground">
             {formatDate(appointment.appointmentDate)}
           </span>
         </div>
 
         {/* Time */}
         <div className="flex items-center justify-between gap-3">
-          <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
-            <Clock3 className="size-4" />
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Clock3 className="size-4 shrink-0" />
+
             <span>ساعت مشاوره</span>
           </div>
 
-          <span className="text-sm font-medium tabular-nums">
+          <span className="text-sm font-medium tabular-nums text-foreground">
             {appointment.startAt} تا {appointment.endAt}
           </span>
         </div>
@@ -106,7 +112,8 @@ export function AppointmentMobileCard({
       {/* Consultant */}
       <div className="mt-3 flex items-center justify-between gap-3 border-t border-border/60 pt-3">
         <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
-          <UserRound className="size-4" />
+          <UserRound className="size-4 shrink-0" />
+
           <span>مشاور جلسه</span>
         </div>
 

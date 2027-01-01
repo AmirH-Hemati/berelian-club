@@ -33,11 +33,14 @@ export function RequestMobileCard({
 }: RequestMobileCardProps) {
   return (
     <Card
+      dir="rtl"
       data-state={isSelected ? "selected" : undefined}
       className={cn(
-        "w-full gap-0 overflow-hidden rounded-xl",
-        "border-border p-3.5 shadow-sm",
-        "transition-colors",
+        "w-full gap-0 overflow-hidden",
+        "rounded-xl border border-border/70",
+        "bg-card p-3.5 shadow-sm",
+        "transition-colors duration-200",
+
         "data-[state=selected]:border-primary/50",
         "data-[state=selected]:bg-primary/5",
       )}
@@ -68,6 +71,7 @@ export function RequestMobileCard({
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <ClipboardList className="size-4 shrink-0" />
+
             <span>نوع درخواست</span>
           </div>
 
@@ -78,6 +82,7 @@ export function RequestMobileCard({
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Activity className="size-4 shrink-0" />
+
             <span>وضعیت درخواست</span>
           </div>
 
@@ -88,10 +93,11 @@ export function RequestMobileCard({
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <CalendarDays className="size-4 shrink-0" />
+
             <span>تاریخ ثبت</span>
           </div>
 
-          <span className="text-sm font-medium tabular-nums">
+          <span className="text-sm font-medium tabular-nums text-foreground">
             {formatDate(request.createdAt)}
           </span>
         </div>
@@ -101,6 +107,7 @@ export function RequestMobileCard({
       <div className="mt-3 flex items-center justify-between gap-3 border-t border-border/60 pt-3">
         <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
           <UserRoundCheck className="size-4 shrink-0" />
+
           <span>مسئول پیگیری</span>
         </div>
 

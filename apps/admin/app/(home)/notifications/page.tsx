@@ -5,7 +5,7 @@ import PageHeader from "@/components/PageHeader";
 
 export default function NotificationsPage() {
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-6 p-4 sm:p-6">
+    <div className="space-y-6 mt-5">
       <PageHeader
         title="اعلان‌ها"
         description="تمام پیام‌ها و رویدادهای مرتبط با حساب کاربری شما"

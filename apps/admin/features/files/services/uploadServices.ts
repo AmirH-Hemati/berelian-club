@@ -8,6 +8,15 @@ export async function getMyFiles(query: GetRequestsParams) {
   return data;
 }
 
+
+export const deleteFileApi = async (userFileId: string) => {
+  const { data } = await axiosInstance.delete(
+    `/userFiles/${userFileId}`,
+  );
+
+  return data;
+};
+
 export async function uploadFile(formData: FormData) {
   const { data } = await axiosInstance.post("/files", formData, {
     headers: {

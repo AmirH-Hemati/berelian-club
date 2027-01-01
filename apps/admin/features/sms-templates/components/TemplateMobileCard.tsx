@@ -18,10 +18,13 @@ interface TemplateMobileCardProps {
 export function TemplateMobileCard({ template }: TemplateMobileCardProps) {
   return (
     <Card
-      className={cn(
-        "w-full gap-0 overflow-hidden rounded-xl",
-        "border-border p-3.5 shadow-sm",
-      )}
+      dir="rtl"
+      className="
+        w-full gap-0 overflow-hidden rounded-xl
+        border border-border/70 bg-card
+        p-3.5 shadow-sm
+        transition-colors duration-200
+      "
     >
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
@@ -39,7 +42,8 @@ export function TemplateMobileCard({ template }: TemplateMobileCardProps) {
         {/* Status */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
-            <Activity className="size-4" />
+            <Activity className="size-4 shrink-0" />
+
             <span>وضعیت قالب</span>
           </div>
 
@@ -58,11 +62,12 @@ export function TemplateMobileCard({ template }: TemplateMobileCardProps) {
         {/* Created At */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
-            <CalendarDays className="size-4" />
+            <CalendarDays className="size-4 shrink-0" />
+
             <span>تاریخ ایجاد</span>
           </div>
 
-          <span className="text-sm font-medium tabular-nums">
+          <span className="text-sm font-medium tabular-nums text-foreground">
             {formatDate(template.createdAt)}
           </span>
         </div>
@@ -71,7 +76,8 @@ export function TemplateMobileCard({ template }: TemplateMobileCardProps) {
       {/* Creator */}
       <div className="mt-3 flex items-center justify-between gap-3 border-t border-border/60 pt-3">
         <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
-          <UserRound className="size-4" />
+          <UserRound className="size-4 shrink-0" />
+
           <span>ایجادکننده</span>
         </div>
 

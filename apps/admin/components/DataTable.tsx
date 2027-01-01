@@ -110,9 +110,7 @@ export function DataTable<TData, TValue>({
           aria-label="انتخاب ردیف"
           checked={row.getIsSelected()}
           disabled={!row.getCanSelect()}
-          onCheckedChange={(checked) =>
-            row.toggleSelected(checked === true)
-          }
+          onCheckedChange={(checked) => row.toggleSelected(checked === true)}
         />
       ),
     };
@@ -120,15 +118,11 @@ export function DataTable<TData, TValue>({
     return [selectionColumn, ...columns];
   }, [columns, enableRowSelection]);
 
-  const handleRowSelectionChange = (
-    updater: Updater<RowSelectionState>,
-  ) => {
+  const handleRowSelectionChange = (updater: Updater<RowSelectionState>) => {
     if (!enableRowSelection || !onSelectionChange) return;
 
     const nextSelection =
-      typeof updater === "function"
-        ? updater(rowSelection)
-        : updater;
+      typeof updater === "function" ? updater(rowSelection) : updater;
 
     const nextSelectedIds = Object.keys(nextSelection).filter(
       (id) => nextSelection[id],
@@ -168,10 +162,31 @@ export function DataTable<TData, TValue>({
   const somePageSelected = table.getIsSomePageRowsSelected();
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+    <div
+      dir="rtl"
+      className="
+        flex flex-col gap-3
+
+        md:block md:gap-0
+        md:overflow-hidden md:rounded-xl
+        md:border md:border-border
+        md:bg-card md:shadow-sm
+      "
+    >
       {/* Toolbar */}
       {toolbar && (
-        <div className="border-b border-border bg-card p-4 sm:p-5">
+        <div
+          className="
+            rounded-xl border border-border/70
+            bg-card p-3 shadow-sm
+
+            md:rounded-none md:border-0
+            md:border-b md:border-border
+            md:bg-card md:p-4 md:shadow-none
+
+            sm:md:p-5
+          "
+        >
           {toolbar}
         </div>
       )}
@@ -183,8 +198,23 @@ export function DataTable<TData, TValue>({
         <>
           {/* Error */}
           {isError ? (
-            <div className="flex min-h-64 flex-col items-center justify-center gap-3 p-6">
-              <div className="flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+            <div
+              className="
+                flex min-h-64 flex-col
+                items-center justify-center gap-3
+                rounded-xl border border-border/70
+                bg-card p-6
+
+                md:rounded-none md:border-0
+              "
+            >
+              <div
+                className="
+                  flex size-12 items-center justify-center
+                  rounded-full bg-destructive/10
+                  text-destructive
+                "
+              >
                 <CircleAlert className="size-6" />
               </div>
 
@@ -205,8 +235,22 @@ export function DataTable<TData, TValue>({
             </div>
           ) : rows.length === 0 ? (
             /* Empty State */
-            <div className="flex min-h-64 flex-col items-center justify-center gap-3 p-6">
-              <div className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+            <div
+              className="
+                flex min-h-64 flex-col
+                items-center justify-center gap-3
+                rounded-xl border border-border/70
+                bg-card p-6
+
+                md:rounded-none md:border-0
+              "
+            >
+              <div
+                className="
+                  flex size-12 items-center justify-center
+                  rounded-full bg-muted text-muted-foreground
+                "
+              >
                 <SearchX className="size-6" />
               </div>
 
@@ -224,9 +268,15 @@ export function DataTable<TData, TValue>({
             <>
               {/* Mobile Cards */}
               {renderMobileCard && (
-                <div className="space-y-3 p-3 md:hidden">
+                <div className="space-y-3 md:hidden">
                   {enableRowSelection && (
-                    <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
+                    <div
+                      className="
+                        flex items-center justify-between
+                        rounded-xl border border-border/70
+                        bg-card px-3.5 py-2.5 shadow-sm
+                      "
+                    >
                       <div className="flex items-center gap-2">
                         <Checkbox
                           checked={
@@ -239,7 +289,7 @@ export function DataTable<TData, TValue>({
                           onCheckedChange={(checked) =>
                             table.toggleAllPageRowsSelected(checked === true)
                           }
-                          aria-label="انتخاب همه کاربران"
+                          aria-label="انتخاب همه ردیف‌های صفحه"
                         />
 
                         <span className="text-sm text-muted-foreground">
@@ -257,6 +307,7 @@ export function DataTable<TData, TValue>({
                     <div key={row.id} className="w-full">
                       {renderMobileCard(row.original, {
                         isSelected: row.getIsSelected(),
+
                         toggleSelected: (selected) =>
                           row.toggleSelected(selected),
                       })}
@@ -332,7 +383,16 @@ export function DataTable<TData, TValue>({
 
           {/* Pagination */}
           {!isError && (
-            <div className="border-t border-border bg-card px-4 py-3">
+            <div
+              className="
+                rounded-xl border border-border/70
+                bg-card px-3 py-3 shadow-sm
+
+                md:rounded-none md:border-0
+                md:border-t md:border-border
+                md:px-4 md:py-3 md:shadow-none
+              "
+            >
               <DataTablePagination table={table} />
             </div>
           )}

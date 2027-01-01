@@ -17,6 +17,17 @@ export const getStatsInvestorDashboard = CatchError(
   },
 );
 
+export const getSidebarStats = CatchError(
+  async (req: Request, res: Response) => {
+    const sidebarStats = await dashboardService.getSidebarStats();
+
+    res.status(200).json({
+      status: "success",
+      data: sidebarStats,
+    });
+  },
+);
+
 export const getStatsAdminDashboard = CatchError(
   async (req: Request, res: Response) => {
     const user = req.user as UserDocument;
