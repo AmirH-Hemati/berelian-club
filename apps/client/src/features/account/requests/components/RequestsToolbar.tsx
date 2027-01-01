@@ -47,20 +47,51 @@ export default function RequestsToolbar() {
   };
 
   return (
-    <div className=" flex w-full  flex-col gap-3 border-b border-border p-4 lg:flex-row lg:items-center lg:justify-between">
+    <div
+      dir="rtl"
+      className="
+        flex w-full flex-col gap-3
+        p-3 md:px-4
+        lg:flex-row lg:items-center lg:justify-between
+      "
+    >
       {/* Search */}
-      <div className="w-full lg:max-w-sm">
+      <div className="w-full min-w-0 lg:max-w-sm">
         <SearchFilter placeholder="جستجو در درخواست‌ها..." />
       </div>
 
       {/* Filters */}
-      <div className="grid grid-cols-2 items-center  gap-2 sm:flex">
+      <div
+        className="
+          grid w-full grid-cols-2 gap-2
+          sm:gap-3
+          lg:flex lg:w-auto lg:shrink-0
+        "
+      >
         {/* Sort */}
-        <SortSelect items={sortItems} defaultValue="-createdAt" />
+        <div
+          className="
+            min-w-0
+            [&>*]:w-full
+            lg:[&>*]:w-36
+          "
+        >
+          <SortSelect items={sortItems} defaultValue="-createdAt" />
+        </div>
 
         {/* Status */}
         <Select value={status} onValueChange={handleStatusChange}>
-          <SelectTrigger className="h-10! w-full sm:w-44">
+          <SelectTrigger
+            className="
+              h-10! w-full min-w-0 rounded-lg
+              border-border/70 bg-background
+              text-200 text-foreground
+              transition-colors
+              hover:border-primary/30
+              hover:bg-muted/30
+              lg:w-44
+            "
+          >
             <SelectValue placeholder="وضعیت درخواست" />
           </SelectTrigger>
 

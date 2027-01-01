@@ -16,7 +16,15 @@ const sortItems = [
 
 export default function LearningToolbar() {
   return (
-    <div className="flex flex-col gap-3 border-b border-border p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div
+      dir="rtl"
+      className="
+        flex w-full flex-col gap-3
+        p-3
+        md:flex-row md:items-center md:justify-between
+        md:px-4 md:py-3
+      "
+    >
       {/* Search */}
       <div className="w-full sm:max-w-sm">
         <SearchFilter placeholder="جستجو در فایل‌های آموزشی..." />

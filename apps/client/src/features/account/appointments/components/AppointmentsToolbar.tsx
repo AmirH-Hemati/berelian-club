@@ -48,20 +48,40 @@ export default function AppointmentsToolbar() {
   };
 
   return (
-    <div className="flex flex-col gap-3 border-b border-border p-4 lg:flex-row lg:items-center lg:justify-between">
+    <div
+      dir="rtl"
+      className="
+        flex w-full flex-col gap-3
+        p-3
+        md:flex-row md:items-center md:justify-between
+        md:px-4 md:py-3
+      "
+    >
       {/* Search */}
-      <div className="w-full lg:max-w-sm">
+      <div className="w-full md:max-w-sm">
         <SearchFilter placeholder="جستجو در مشاوره‌ها..." />
       </div>
 
       {/* Filters */}
-      <div className="grid grid-cols-2 items-center gap-2 sm:flex">
+      <div className="grid w-full grid-cols-2 gap-2 md:w-auto">
         {/* Sort */}
-        <SortSelect items={sortItems} defaultValue="-createdAt" />
+        <div className="min-w-0 [&>*]:w-full md:[&>*]:w-40">
+          <SortSelect items={sortItems} defaultValue="-createdAt" />
+        </div>
 
         {/* Status */}
         <Select value={status} onValueChange={handleStatusChange}>
-          <SelectTrigger className="h-10! w-full sm:w-44">
+          <SelectTrigger
+            className="
+              h-10! w-full rounded-lg
+              border-border/70 bg-background
+              text-200 text-foreground
+              transition-colors
+              hover:border-primary/30
+              hover:bg-muted/30
+              md:w-44
+            "
+          >
             <SelectValue placeholder="وضعیت جلسه" />
           </SelectTrigger>
 

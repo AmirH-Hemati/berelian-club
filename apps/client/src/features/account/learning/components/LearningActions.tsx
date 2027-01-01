@@ -10,10 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@repo/ui";
 
-import {
-  MoreHorizontalIcon,
-  Trash2,
-} from "lucide-react";
+import { MoreHorizontalIcon, Trash2 } from "lucide-react";
 
 import type { UserFileType } from "@repo/schema";
 
@@ -32,37 +29,17 @@ export default function LearningActions({
 
   if (!file.file?._id) return null;
 
-  if (mobile) {
-    return (
-      <>
-        <DownloadButton
-          variant="card"
-          fileId={file.file._id}
-          originalName={file.file.originalName ?? "file"}
-          source="userFiles"
-        />
-
-        <Button
-          variant="outline"
-          size="icon"
-          className="size-10 shrink-0 text-destructive hover:text-destructive"
-          disabled={isDeleting}
-          onClick={() => deleteFile(file._id)}
-          aria-label="حذف فایل"
-        >
-          <Trash2 className="size-4" />
-        </Button>
-      </>
-    );
-  }
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
           size="icon"
-          className="size-9 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+          className={
+            mobile
+              ? "size-9 shrink-0 rounded-xl border border-border/60 bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground"
+              : "size-9 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+          }
           aria-label="عملیات فایل"
         >
           <MoreHorizontalIcon className="size-5" />

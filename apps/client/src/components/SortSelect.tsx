@@ -40,7 +40,16 @@ export function SortSelect({
 
   return (
     <Select value={sort} onValueChange={handleSortChange}>
-      <SelectTrigger className="h-10! w-full sm:w-44">
+      <SelectTrigger
+        className="
+  h-10! w-full rounded-lg
+  border-border/70 bg-background
+  text-200 text-foreground
+  transition-colors
+  hover:border-primary/30
+  hover:bg-muted/30
+"
+      >
         <ArrowDownUp className="size-4 shrink-0 text-muted-foreground" />
         <SelectValue placeholder="مرتب‌سازی" />
       </SelectTrigger>

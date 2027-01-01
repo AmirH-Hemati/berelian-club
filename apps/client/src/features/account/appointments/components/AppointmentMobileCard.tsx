@@ -9,7 +9,6 @@ import {
   CalendarCheck,
   Clock3,
   UserRound,
-  Activity,
   Eye,
 } from "lucide-react";
 
@@ -31,61 +30,95 @@ export default function AppointmentMobileCard({
   appointment,
 }: AppointmentMobileCardProps) {
   return (
-    <Card className="w-full gap-0 rounded-2xl border-border p-4 shadow-sm">
+    <Card
+      dir="rtl"
+      className="
+        w-full gap-0 rounded-2xl
+        border-border/80 bg-card
+        p-4 shadow-sm
+      "
+    >
       {/* Appointment Header */}
-      <div className="flex items-center gap-3">
-        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-          <CalendarCheck className="size-5" />
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <div
+          className="
+            flex size-11 shrink-0
+            items-center justify-center
+            rounded-xl border border-primary/10
+            bg-primary/10 text-primary
+          "
+        >
+          <CalendarCheck className="size-5" strokeWidth={1.8} />
         </div>
 
-        <div className="min-w-0 flex-1">
-          <h3 className="text-base font-semibold text-foreground">
+        <div className="min-w-0 flex-1 space-y-1">
+          <h3 className="text-300 font-semibold text-foreground">
             {typesMap[appointment.type]?.label}
           </h3>
 
-          <p className="text-xs text-muted-foreground">جلسه مشاوره</p>
+          <p className="text-100 text-muted-foreground">
+            جلسه مشاوره
+          </p>
         </div>
+              {/* Appointment Status */}
+      <div className="mt-3">
+        <StatusBadge status={appointment.status} />
+      </div>
       </div>
 
+
+
       {/* Appointment Information */}
-      <div className="mt-4 space-y-3 rounded-xl bg-primary/5 p-3">
-        {/* Status */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Activity className="size-4 shrink-0" />
-            <span>وضعیت جلسه</span>
-          </div>
-
-          <StatusBadge status={appointment.status} />
-        </div>
-
+      <div
+        className="
+          mt-3 space-y-3 rounded-xl
+          border border-border/50
+          bg-muted/50 p-3
+          dark:bg-muted/30
+        "
+      >
         {/* Appointment Date */}
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <div
+            className="
+              flex items-center gap-2
+              text-100 text-muted-foreground
+            "
+          >
             <CalendarDays className="size-4 shrink-0" />
             <span>تاریخ جلسه</span>
           </div>
 
-          <span className="text-sm font-medium tabular-nums">
+          <span className="text-200 font-medium tabular-nums text-foreground">
             {convertDate(appointment.appointmentDate)}
           </span>
         </div>
 
         {/* Appointment Time */}
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <div
+            className="
+              flex items-center gap-2
+              text-100 text-muted-foreground
+            "
+          >
             <Clock3 className="size-4 shrink-0" />
             <span>ساعت جلسه</span>
           </div>
 
-          <span className="text-sm font-medium tabular-nums">
+          <span className="text-200 font-medium tabular-nums text-foreground">
             {appointment.startAt} تا {appointment.endAt}
           </span>
         </div>
 
         {/* Consultant */}
         <div className="flex items-center justify-between gap-3">
-          <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
+          <div
+            className="
+              flex shrink-0 items-center gap-2
+              text-100 text-muted-foreground
+            "
+          >
             <UserRound className="size-4 shrink-0" />
             <span>مشاور</span>
           </div>
@@ -103,9 +136,24 @@ export default function AppointmentMobileCard({
       </div>
 
       {/* Actions */}
-      <div className="mt-4 flex items-center gap-2 border-t border-border/60 pt-3">
-        <Button asChild variant="outline" className="h-10 flex-1">
-          <Link href={`appointments/${appointment._id}`}>
+      <div
+        className="
+          mt-3 flex items-center gap-2
+          border-t border-border/60 pt-3
+        "
+      >
+        <Button
+          asChild
+          variant="outline"
+          className="
+            h-10 flex-1 gap-2 rounded-lg
+            border-border/80 bg-muted/30
+            text-200 font-medium text-foreground
+            hover:border-primary/30
+            hover:bg-primary/5 hover:text-primary
+          "
+        >
+          <Link href={`/account/appointments/${appointment._id}`}>
             <Eye className="size-4" />
             مشاهده جزئیات
           </Link>

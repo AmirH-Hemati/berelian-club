@@ -14,15 +14,15 @@ export default function LoginHeroButton() {
         <Button
           asChild
           size="lg"
-          className="gap-2 px-8 shadow-lg shadow-primary/20"
+          className="gap-2 px-8 shadow-lg shadow-primary/20 h-10"
         >
-          <Link href="/account">وورد به پنل اختصاصی</Link>
+          <Link href="/account">ورود به پنل اختصاصی</Link>
         </Button>
       ) : (
         <LoginOtpProvider>
           <Dialog>
             <DialogTrigger asChild>
-              <Button>وورد به پنل اختصاصی</Button>
+              <Button className="h-10">ورود به پنل اختصاصی</Button>
             </DialogTrigger>
             <LoginForm />
           </Dialog>

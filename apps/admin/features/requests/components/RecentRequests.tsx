@@ -18,7 +18,7 @@ import {
   CardHeader,
   CardTitle,
   CardSkeleton,
-  StatusBadge
+  StatusBadge,
 } from "@repo/ui";
 import { formatDate } from "@/utils/helper";
 import { RequestType } from "@repo/schema";
@@ -26,10 +26,6 @@ import { useRouter } from "next/navigation";
 import { useRecentRequests } from "../hooks/useRecentRequests";
 
 export const typesMap = {
-  consultation: {
-    label: "درخواست مشاوره با مدیر سبد",
-    icon: UserRound,
-  },
   renew_contract: {
     label: "درخواست تمدید قرارداد",
     icon: FileText,
@@ -41,6 +37,10 @@ export const typesMap = {
   decrease_capital: {
     label: "درخواست کاهش سرمایه",
     icon: TrendingDown,
+  },
+  cancel_contract: {
+    label: "لغو قرارداد",
+    icon: FileX,
   },
 };
 

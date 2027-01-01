@@ -23,7 +23,7 @@ export default function HeroSection() {
 
           <div className="flex items-center gap-6  text-muted-foreground pt-2">
             <div>
-              <span className="text-500 font-bold text-center  block">۱۲+</span>
+              <span className="text-500 font-bold text-center  block">6+</span>
               <span>سال تجربه</span>
             </div>
             <div className="w-px h-12 bg-border" />
