@@ -22,10 +22,10 @@ import { useMarkNotificationAsRead } from "../hooks/useMarkNotificationAsRead";
 import { useMyNotifications } from "../hooks/useMyNotifications";
 import { useUnreadNotificationsCount } from "../hooks/useUnreadNotificationsCount";
 
-import { PaginationControls } from "@/components/PaginationControls";
 
 import { notificationTypes } from "../data/notificationTypes";
 import { NotificationFilter } from "./NotificationFilter";
+import { PaginationControls } from "../../files/components/PaginationControls";
 
 export default function NotificationsList() {
   const { notifications, pagination, isLoading, isError, refetch } =
